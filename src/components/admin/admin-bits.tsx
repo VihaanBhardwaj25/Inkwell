@@ -227,11 +227,15 @@ export function TestAIButton({ className }: { className?: string }) {
               )}
               {result.errors.length > 0 && (
                 <ul className="mt-2 space-y-1 pl-[25px] text-[12px] leading-snug text-ink-2">
-                  {result.errors.map((e) => (
-                    <li key={e} className="break-words">
-                      {e}
-                    </li>
-                  ))}
+                  {result.errors.map((e) => {
+                    // Provider SDKs sometimes include terminal colour codes; strip them for display.
+                    const clean = e.replace(/\u001b\[[0-9;]*m/g, "").replace(/\[(?:\d+;)*\d+m/g, "");
+                    return (
+                      <li key={e} className="line-clamp-4 break-words" title={clean}>
+                        {clean}
+                      </li>
+                    );
+                  })}
                 </ul>
               )}
             </div>

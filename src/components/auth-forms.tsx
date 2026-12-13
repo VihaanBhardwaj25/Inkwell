@@ -194,7 +194,7 @@ export function LoginForm({ redirectTo }: { redirectTo: string }) {
         </Link>
       </p>
 
-      <div className="mt-10">
+      <div className="mt-9">
         <div className="flex items-center gap-4 text-[13px] text-ink-3">
           <span className="h-px flex-1 bg-hair" />
           Or use a demo account
@@ -208,7 +208,7 @@ export function LoginForm({ redirectTo }: { redirectTo: string }) {
                 <button
                   type="button"
                   onClick={() => fill(d.email, d.password)}
-                  className={clsx("flex min-h-[68px] w-full items-center gap-3.5 px-4 py-3 text-left transition-colors duration-200", active ? "bg-accent/[0.06]" : "hover:bg-tile-2")}
+                  className={clsx("flex min-h-[64px] w-full items-center gap-3.5 px-4 py-2.5 text-left transition-colors duration-200", active ? "bg-accent/[0.06]" : "hover:bg-tile-2")}
                   aria-pressed={active}
                   data-testid={`demo-${d.label.toLowerCase().replace(/\s+/g, "-")}`}
                 >
@@ -258,6 +258,12 @@ function Requirement({ ok, children }: { ok: boolean; children: ReactNode }) {
 export function SignupForm({ redirectTo }: { redirectTo: string }) {
   const [state, action, pending] = useActionState<AuthFormState, FormData>(signup, undefined);
   const [pw, setPw] = useState("");
+  // React resets the form after each submission, so clear the live password checks with it.
+  const [seenState, setSeenState] = useState(state);
+  if (seenState !== state) {
+    setSeenState(state);
+    setPw("");
+  }
   return (
     <div>
       <form action={action} className="space-y-3.5" noValidate>

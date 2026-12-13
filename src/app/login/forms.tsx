@@ -2,9 +2,13 @@ import { AuthShell } from "@/components/auth-shell";
 import { LoginForm, SignupForm } from "@/components/auth-forms";
 
 export function AuthForms({ mode, redirectTo }: { mode: "login" | "signup"; redirectTo: string }) {
-  const hint = redirectTo && redirectTo !== "/" ? " to continue where you left off" : "";
+  const continuing = Boolean(redirectTo && redirectTo !== "/");
   return mode === "login" ? (
-    <AuthShell mode="login" title="Sign in to InkWell" intro={`Sign in${hint}. Your cart, orders and reviews are saved to your account.`}>
+    <AuthShell
+      mode="login"
+      title="Sign in to InkWell"
+      intro={continuing ? "Sign in to continue where you left off. Your cart, orders and reviews are saved to your account." : "Your cart, orders and reviews are saved to your account."}
+    >
       <LoginForm redirectTo={redirectTo} />
     </AuthShell>
   ) : (

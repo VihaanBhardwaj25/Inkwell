@@ -8,9 +8,21 @@ const PANEL = {
 };
 
 const COLUMNS = [
-  { offset: "translate-y-16", delay: "0s", items: ["/products/classmate-pulse-hardbound-journal-a5.webp", "/products/staedtler-triplus-fineliner-10.webp"] },
-  { offset: "translate-y-0", delay: "-2.3s", items: ["/products/pilot-kakuno-fountain-pen-fine.webp", "/products/kokuyo-campus-notebook-b5-dotted.webp"] },
-  { offset: "translate-y-28", delay: "-4.6s", items: ["/products/tombow-dual-brush-pens-pastel-10.webp", "/products/faber-castell-textliner-highlighters-5.webp"] },
+  {
+    offset: "translate-y-14",
+    delay: "0s",
+    items: ["/products/classmate-pulse-hardbound-journal-a5.webp", "/products/staedtler-triplus-fineliner-10.webp", "/products/camlin-oil-pastels-50.webp"],
+  },
+  {
+    offset: "translate-y-0",
+    delay: "-2.3s",
+    items: ["/products/pilot-kakuno-fountain-pen-fine.webp", "/products/kokuyo-campus-notebook-b5-dotted.webp", "/products/faber-castell-grip-x5-pack-5.webp"],
+  },
+  {
+    offset: "translate-y-24",
+    delay: "-4.6s",
+    items: ["/products/tombow-dual-brush-pens-pastel-10.webp", "/products/faber-castell-textliner-highlighters-5.webp", "/products/camlin-artist-watercolour-cakes-18.webp"],
+  },
 ];
 
 export function AuthShell({ title, intro, children, mode = "login" }: { title: string; intro: string; children: ReactNode; mode?: "login" | "signup" }) {
@@ -22,7 +34,8 @@ export function AuthShell({ title, intro, children, mode = "login" }: { title: s
           <h2 className="t-display max-w-[12ch]">{panel.title}</h2>
           <p className="t-lead mt-4 max-w-[26rem]">{panel.lead}</p>
         </div>
-        <div className="relative mt-auto grid min-h-[360px] grid-cols-3 gap-4 px-10 pt-10 xl:gap-5 xl:px-14">
+        <div className="relative mt-12 min-h-[340px] flex-1">
+          <div className="absolute inset-x-10 top-0 grid grid-cols-3 gap-4 xl:inset-x-14 xl:gap-5">
           {COLUMNS.map((col) => (
             <div key={col.delay} className={`${col.offset} space-y-4 xl:space-y-5`}>
               {col.items.map((src) => (
@@ -34,20 +47,21 @@ export function AuthShell({ title, intro, children, mode = "login" }: { title: s
               ))}
             </div>
           ))}
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-tile to-transparent" />
+          </div>
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-tile to-transparent" />
         </div>
       </aside>
 
-      <div className="flex justify-center px-3 pb-6 pt-10 sm:pt-16 lg:items-center lg:py-16">
+      <div className="flex justify-center px-3 pb-6 pt-10 sm:pt-16 lg:items-center lg:py-12">
         <div className="w-full max-w-[400px] animate-fade-up">
           <div className="flex justify-center">
-            <span className="grid h-14 w-14 place-items-center rounded-[18px] bg-ink text-white shadow-[0_10px_24px_-12px_rgb(0_0_0/0.5)]">
-              <InkWellMark size={28} />
+            <span className="grid h-[52px] w-[52px] place-items-center rounded-[16px] bg-ink text-white shadow-[0_10px_24px_-12px_rgb(0_0_0/0.5)]">
+              <InkWellMark size={26} />
             </span>
           </div>
-          <h1 className="t-headline mt-7 text-center">{title}</h1>
+          <h1 className="t-headline mt-6 text-center">{title}</h1>
           <p className="mx-auto mt-3 max-w-[22rem] text-center text-[17px] leading-[1.47] text-ink-2">{intro}</p>
-          <div className="mt-9">{children}</div>
+          <div className="mt-8">{children}</div>
         </div>
       </div>
     </div>
