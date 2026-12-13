@@ -14,9 +14,23 @@ export function ClassListBuyBar({ targetId, classListId, name, price }: { target
   useEffect(() => {
     const el = document.getElementById(targetId);
     if (!el) return;
-    const io = new IntersectionObserver(([e]) => setShow(!e.isIntersecting && e.boundingClientRect.top < 0), { rootMargin: "-52px 0px 0px 0px" });
-    io.observe(el);
-    return () => io.disconnect();
+    let frame = 0;
+    // A scroll check (not an IntersectionObserver) so fast flings and jumps past the CTA still count.
+    const check = () => {
+      frame = 0;
+      setShow(el.getBoundingClientRect().bottom < 52);
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(check);
+    };
+    check();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      if (frame) cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
   }, [targetId]);
 
   return (
@@ -30,7 +44,7 @@ export function ClassListBuyBar({ targetId, classListId, name, price }: { target
           exit={{ opacity: 0, y: 16 }}
           transition={{ type: "spring", stiffness: 380, damping: 36 }}
         >
-          <div className="glass-strong flex items-center justify-between gap-3 rounded-full py-1.5 pl-5 pr-1.5 shadow-float ring-1 ring-black/[0.06] sm:rounded-none sm:border-b sm:border-hair sm:px-0 sm:py-2 sm:shadow-none sm:ring-0">
+          <div className="glass-strong flex items-center justify-between gap-3 rounded-full !bg-white/90 py-1.5 pl-5 pr-1.5 shadow-float ring-1 ring-black/[0.06] sm:rounded-none sm:border-b sm:border-hair sm:px-0 sm:py-2 sm:shadow-none sm:ring-0">
             <div className="mx-auto flex w-full max-w-[1240px] items-center justify-between gap-3 sm:px-6">
               <div className="min-w-0 leading-tight">
                 <p className="truncate text-[14px] font-semibold sm:text-[17px] sm:tracking-[-0.018em]">{name}</p>

@@ -20,7 +20,7 @@ export function StatusPill({ status }: { status: OrderStatus }) {
     <span
       className={clsx(
         "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-[5px] text-[12px] font-semibold leading-none",
-        status === "placed" && "bg-tile text-ink-2",
+        status === "placed" && "bg-ink/[0.07] text-ink",
         status === "packed" && "bg-warning/[0.08] text-warning",
         status === "shipped" && "bg-accent/[0.08] text-accent",
         status === "delivered" && "bg-success/[0.09] text-success",

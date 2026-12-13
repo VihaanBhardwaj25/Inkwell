@@ -26,7 +26,7 @@ export function LabelPreview({ name, compact }: { name: string; compact?: boolea
       aria-label={`Label preview: ${shown}`}
       className={clsx(
         "group/label relative isolate overflow-hidden bg-white",
-        compact ? "w-[232px] rounded-[12px]" : "w-full max-w-[340px] rounded-[16px]",
+        compact ? "w-full max-w-[232px] rounded-[12px]" : "w-full max-w-[340px] rounded-[16px]",
       )}
       style={{
         aspectRatio: "2.6 / 1",

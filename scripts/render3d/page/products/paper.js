@@ -727,9 +727,7 @@ export function journal(p) {
     text(ctx, p.art.label ?? "PULSE", W / 2, H * 0.42, { size: 1.5 * k, weight: 700, color: M.shade(c, -0.22), align: "center", spacing: 0.5 * k });
     text(ctx, "classmate", W / 2, H - 1.8 * k, { size: 0.5 * k, weight: 700, color: "rgba(255,255,255,0.55)", align: "center", spacing: 0.06 * k });
   });
-  const boardTop = M.phys
-    ? null
-    : new THREE.MeshPhysicalMaterial({ color: 0xffffff, map: art, roughness: 0.82, bumpMap: linen, bumpScale: 0.8, sheen: 0.4, sheenColor: new THREE.Color(M.shade(c, 0.4)), sheenRoughness: 0.6 });
+  const boardTop = new THREE.MeshPhysicalMaterial({ color: 0xffffff, map: art, roughness: 0.82, bumpMap: linen, bumpScale: 0.8, sheen: 0.4, sheenColor: new THREE.Color(M.shade(c, 0.4)), sheenRoughness: 0.6 });
   const boardSide = new THREE.MeshPhysicalMaterial({ color: new THREE.Color(c), roughness: 0.85, bumpMap: linen, bumpScale: 0.6, sheen: 0.4, sheenColor: new THREE.Color(M.shade(c, 0.4)) });
   const pages = M.paper("#f8f5ec");
   const parts = [];
@@ -799,10 +797,7 @@ export function examPad(p) {
   const rivets = [-3.2, 3.2].map((x) => mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.08, 24), steel, { pos: [x, t + 0.2, -d / 2 + 1.4] }));
   const roll = mesh(new THREE.CylinderGeometry(0.28, 0.28, 9.0, 32).rotateZ(Math.PI / 2), steel, { pos: [0, t + 0.3, -d / 2 + 1.05] });
   const pad = mesh(rbox(7.0, 0.12, 0.7, 0.05, 3), M.rubber("#1e2227"), { pos: [0, t + 0.05, -d / 2 + 2.95] });
-  // a few answer sheets clipped on
-  const sheets = mesh(slab(21.0, 29.7, 0.06, { r: 0.05, bevel: 0.01, bevelSegs: 1 }), [M.paper("#fbfbf8"), edgeMat({ lines: 6 })]);
-  sheets.position.set(0.0, t, 1.0);
-  const g = group([board, sheets, clipBase, clipLever, roll, pad, ...rivets]);
+  const g = group([board, clipBase, clipLever, roll, pad, ...rivets]);
   g.rotation.y = deg(-20);
   return { object: g };
 }

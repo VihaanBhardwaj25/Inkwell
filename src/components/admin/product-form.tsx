@@ -414,11 +414,7 @@ export function ProductForm({
                 <SaveStatus tone="idle">{v.isActive ? "Goes live when created" : "Will be created hidden"}</SaveStatus>
               )}
               {viewHref && (
-                <Link
-                  href={viewHref}
-                  target="_blank"
-                  className="mt-0.5 inline-flex items-center gap-0.5 text-[13px] text-link hover:underline xl:mt-3"
-                >
+                <Link href={viewHref} target="_blank" className="mt-0.5 inline-flex items-center gap-0.5 text-[13px] text-link hover:underline xl:mt-3">
                   View on storefront <ArrowUpRight size={13} aria-hidden />
                 </Link>
               )}

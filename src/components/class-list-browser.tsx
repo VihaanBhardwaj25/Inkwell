@@ -179,7 +179,7 @@ export function ClassListBrowser({ lists }: { lists: ClientClassList[] }) {
             exit={{ y: 110, opacity: 0 }}
             transition={{ type: "spring", stiffness: 380, damping: 36 }}
           >
-            <div className="glass-strong pointer-events-auto flex max-w-full items-center gap-1.5 rounded-full p-1.5 pl-2 shadow-float ring-1 ring-black/[0.06] sm:gap-2 sm:p-2 sm:pl-2.5">
+            <div className="glass-strong pointer-events-auto flex max-w-full items-center !bg-white/90 gap-1.5 rounded-full p-1.5 pl-2 shadow-float ring-1 ring-black/[0.06] sm:gap-2 sm:p-2 sm:pl-2.5">
               <div className="flex shrink-0 -space-x-3">
                 <AnimatePresence initial={false}>
                   {selected.map((l) => (
