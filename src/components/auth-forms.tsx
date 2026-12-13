@@ -4,7 +4,7 @@ import clsx from "clsx";
 import { AlertCircle, Check, ChevronRight, Eye, EyeOff, ShieldCheck, ShoppingBag, UserRound } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
-import { useActionState, useRef, useState, type ReactNode, type Ref } from "react";
+import { useActionState, useRef, useState, type InputHTMLAttributes, type ReactNode, type Ref } from "react";
 import { login, signup, type AuthFormState } from "@/app/actions/auth";
 
 const DEMOS = [
@@ -45,7 +45,7 @@ function FloatingField({
   inputRef,
   className,
   ...input
-}: React.InputHTMLAttributes<HTMLInputElement> & {
+}: InputHTMLAttributes<HTMLInputElement> & {
   id: string;
   label: string;
   error?: string;
