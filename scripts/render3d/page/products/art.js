@@ -130,11 +130,9 @@ export function watercolourPans(p) {
   const lidG = group([lid, st]);
   // hinge at the back edge: rotate around x so the lid stands leaning back
   const hinge = group([lidG]);
-  lidG.position.set(0, 0, (d - 1.5) / 2);
-  lidG.rotation.x = 0;
-  hinge.rotation.x = deg(-72);
+  lidG.position.set(0, 0, -(d - 1.5) / 2);
+  hinge.rotation.x = deg(64);
   hinge.position.set(0, h, -d / 2);
-  // flip so the inside faces forward: lid built upside (inside up) then rotated about back edge
   const g = group([baseG, hinge]);
   g.rotation.y = deg(-20);
   return { object: g };
