@@ -36,7 +36,8 @@ export default async function ShopPage({ searchParams }: { searchParams: SP }) {
           <div className="max-w-2xl animate-fade-up">
             <h1 className="t-headline">{cat ? cat.label : "Shop all"}</h1>
             <p className="t-lead mt-2.5">
-              {cat ? `${cat.blurb}.` : "Every pen, page and pigment we stock."} Buy 10 or more of anything and save 10%.
+              {cat ? `${cat.blurb}.` : "Every pen, page and pigment we stock."} <br className="hidden sm:block" />
+              Buy 10 or more of anything and save 10%.
             </p>
           </div>
           <ShopKitPrompt className="hidden shrink-0 animate-fade-up pb-1 [animation-delay:120ms] md:block" />

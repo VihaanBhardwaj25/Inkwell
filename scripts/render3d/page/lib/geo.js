@@ -201,8 +201,8 @@ export function roundedRectShape(w, d, r) {
 
 /**
  * Extrude a 2D shape (in the XZ plane, shape +y = world −z) upward to height h with a rounded
- * bevel. Base at y = 0. Group 0 = top/bottom caps (uv normalised to the w×d bounding box),
- * group 1 = sides (u = perimeter param, v = y / h).
+ * bevel. Base at y = 0. Material index 0 = top cap (uv normalised to the w×d bounding box,
+ * v = 1 at the far/−z edge), index 1 = sides + bottom (sides: u = perimeter param, v = y / h).
  */
 export function extrudeUp(shape, h, o = {}) {
   const bevel = Math.min(o.bevel ?? 0.05, h / 2 - 1e-4);
@@ -234,6 +234,13 @@ export function extrudeUp(shape, h, o = {}) {
     else uv.setXY(i, (x - bb.min.x + (bb.max.z - z)) / (w + d), y / h);
   }
   uv.needsUpdate = true;
+  // regroup: 0 = top cap, 1 = sides (+ bottom cap, rarely visible)
+  const half = capCount / 2;
+  const side = g.groups[1];
+  g.clearGroups();
+  g.addGroup(half, half, 0);
+  g.addGroup(0, half, o.bottomIndex ?? 1);
+  g.addGroup(side.start, side.count, 1);
   return g;
 }
 

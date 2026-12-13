@@ -47,13 +47,13 @@ export function Receipt({ order, linkProducts = true }: { order: FullOrder; link
             <th scope="col" className="pb-3 font-medium">
               Item
             </th>
-            <th scope="col" className="w-12 pb-3 text-right font-medium sm:w-16">
+            <th scope="col" className="hidden w-16 pb-3 text-right font-medium sm:table-cell">
               Qty
             </th>
             <th scope="col" className="hidden w-28 pb-3 text-right font-medium sm:table-cell">
               Price
             </th>
-            <th scope="col" className="w-24 pb-3 text-right font-medium sm:w-32">
+            <th scope="col" className="w-[84px] pb-3 text-right font-medium sm:w-32">
               Amount
             </th>
           </tr>
@@ -61,8 +61,8 @@ export function Receipt({ order, linkProducts = true }: { order: FullOrder; link
         <tbody>
           {order.items.map((i) => (
             <tr key={i.id} className="border-b border-hair align-top" data-testid="receipt-line">
-              <td className="py-4 pr-3">
-                <div className="flex gap-3.5">
+              <td className="py-4 pr-2 sm:pr-3">
+                <div className="flex gap-3 sm:gap-3.5">
                   <span className="relative block h-12 w-12 shrink-0 overflow-hidden rounded-[12px] bg-tile sm:h-14 sm:w-14 sm:rounded-[14px]">
                     <ProductImage src={i.imageUrl} alt="" sizes="56px" />
                   </span>
@@ -74,9 +74,9 @@ export function Receipt({ order, linkProducts = true }: { order: FullOrder; link
                     ) : (
                       <span className="font-medium leading-snug tracking-[-0.012em]">{i.name}</span>
                     )}
-                    <span className="block text-[13px] text-ink-3">
-                      {i.brand}
-                      <span className="sm:hidden"> · {formatINR(i.unitPrice)} each</span>
+                    <span className="block text-[13px] text-ink-3">{i.brand}</span>
+                    <span className="block text-[13px] text-ink-2 sm:hidden" data-tabular>
+                      Qty {i.quantity} · {formatINR(i.unitPrice)} each
                     </span>
                     {i.discount > 0 && (
                       <span className="mt-1 block text-[13px] font-medium text-success" data-testid="receipt-bulk" data-tabular>
@@ -86,7 +86,7 @@ export function Receipt({ order, linkProducts = true }: { order: FullOrder; link
                   </span>
                 </div>
               </td>
-              <td className="py-4 pt-[18px] text-right" data-tabular>
+              <td className="hidden py-4 pt-[18px] text-right sm:table-cell" data-tabular>
                 {i.quantity}
               </td>
               <td className="hidden py-4 pt-[18px] text-right text-ink-2 sm:table-cell" data-tabular>
