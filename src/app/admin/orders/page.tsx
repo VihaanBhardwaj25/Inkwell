@@ -129,7 +129,7 @@ export default async function AdminOrders({ searchParams }: { searchParams: Prom
                         <Tag size={12} className="shrink-0 text-ink-3" aria-hidden />
                         <span className="truncate">{o.labelName}</span>
                       </span>
-                      <span className="text-[12px] text-ink-3">+{formatINR(o.labelFee)}</span>
+                      <span className="whitespace-nowrap text-[12px] text-ink-3">+{formatINR(o.labelFee)}</span>
                     </span>
                   ) : (
                     <span className="text-ink-3">—</span>

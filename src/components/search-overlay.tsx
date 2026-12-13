@@ -142,7 +142,7 @@ export function SearchOverlay({ open, onClose }: { open: boolean; onClose: () =>
       <div id={listId} className="max-h-[min(62vh,560px)] overflow-y-auto overscroll-contain px-2.5 pb-3 pt-2 sm:px-4 sm:pb-4">
         {/* Empty: quick links + popular searches */}
         {!showResults && !loading && (
-          <div className="grid gap-x-8 gap-y-5 px-2.5 pt-3 sm:grid-cols-[1.1fr_1fr] sm:px-3">
+          <div className="grid gap-x-8 gap-y-6 px-0 pt-3 sm:grid-cols-[1.1fr_1fr] sm:px-3">
             <section>
               <p className="t-micro mb-1.5 px-3 font-medium text-ink-3">Quick links</p>
               <ul role="listbox" aria-label="Quick links">
@@ -181,8 +181,8 @@ export function SearchOverlay({ open, onClose }: { open: boolean; onClose: () =>
                 })}
               </ul>
             </section>
-            <section className="sm:border-l sm:border-black/[0.06] sm:pl-8">
-              <p className="t-micro mb-3 font-medium text-ink-3 sm:mt-0">Popular searches</p>
+            <section className="order-first px-3 sm:order-none sm:border-l sm:border-black/[0.06] sm:pl-8 sm:pr-0">
+              <p className="t-micro mb-3 font-medium text-ink-3">Popular searches</p>
               <div className="flex flex-wrap gap-2">
                 {SUGGESTIONS.map((s) => (
                   <button
@@ -196,7 +196,7 @@ export function SearchOverlay({ open, onClose }: { open: boolean; onClose: () =>
                   </button>
                 ))}
               </div>
-              <p className="t-small mt-6 text-ink-2">
+              <p className="t-small mt-6 hidden text-ink-2 sm:block">
                 Buy 10 or more of any item and save 10%. Applied automatically in your cart.
               </p>
             </section>
@@ -250,7 +250,7 @@ export function SearchOverlay({ open, onClose }: { open: boolean; onClose: () =>
                         <ProductImage src={p.imageUrl} alt="" sizes="56px" />
                       </span>
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate text-[15px] tracking-[-0.012em] text-ink">
+                        <span className="line-clamp-2 text-[15px] leading-snug tracking-[-0.012em] text-ink sm:line-clamp-1">
                           <Highlight text={p.name} term={term} />
                         </span>
                         <span className="t-small block truncate text-ink-2">
