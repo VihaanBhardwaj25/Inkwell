@@ -10,7 +10,7 @@ export function ForbiddenView() {
   return (
     <div className="mx-auto flex min-h-[70dvh] max-w-[680px] flex-col items-center justify-center px-5 py-20 text-center sm:py-28" data-testid="forbidden">
       <div className="relative animate-fade-up">
-        <p className="select-none bg-gradient-to-b from-ink via-ink/80 to-ink/15 bg-clip-text text-[clamp(112px,22vw,200px)] font-bold leading-[0.9] tracking-[-0.065em] text-transparent">
+        <p className="select-none bg-gradient-to-b from-ink via-ink/80 to-ink/15 bg-clip-text text-[clamp(112px,22vw,200px)] font-bold leading-[0.9] tracking-[-0.045em] text-transparent">
           <span className="sr-only">Error </span>403
         </p>
         <span aria-hidden className="glass-strong absolute -right-3 -top-2 grid h-14 w-14 place-items-center rounded-full text-ink shadow-float ring-1 ring-black/[0.05] sm:-right-5 sm:h-16 sm:w-16">

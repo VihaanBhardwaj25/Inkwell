@@ -417,7 +417,7 @@ export function ProductForm({
                 <Link
                   href={viewHref}
                   target="_blank"
-                  className="mt-0.5 hidden items-center gap-0.5 text-[13px] text-link hover:underline sm:inline-flex xl:mt-3"
+                  className="mt-0.5 inline-flex items-center gap-0.5 text-[13px] text-link hover:underline xl:mt-3"
                 >
                   View on storefront <ArrowUpRight size={13} aria-hidden />
                 </Link>

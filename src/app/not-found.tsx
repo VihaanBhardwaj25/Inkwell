@@ -4,7 +4,7 @@ import Link from "next/link";
 export default function NotFound() {
   return (
     <div className="mx-auto flex min-h-[70dvh] max-w-[680px] flex-col items-center justify-center px-5 py-20 text-center sm:py-28" data-testid="not-found">
-      <p className="select-none bg-gradient-to-b from-ink via-ink/80 to-ink/15 bg-clip-text text-[clamp(112px,22vw,200px)] font-bold leading-[0.9] tracking-[-0.065em] text-transparent animate-fade-up">
+      <p className="select-none bg-gradient-to-b from-ink via-ink/80 to-ink/15 bg-clip-text text-[clamp(112px,22vw,200px)] font-bold leading-[0.9] tracking-[-0.045em] text-transparent animate-fade-up">
         <span className="sr-only">Error </span>404
       </p>
       <h1 className="t-headline mt-6 animate-fade-up" style={{ animationDelay: "80ms" }}>We can&apos;t find that page.</h1>

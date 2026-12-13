@@ -13,7 +13,7 @@ import { formatINR } from "@/lib/money";
 
 export const metadata: Metadata = { title: "Orders" };
 
-const TH = "sticky top-[52px] z-10 border-b border-hair bg-white/80 py-3 text-[12px] font-medium text-ink-3 backdrop-blur-xl backdrop-saturate-150";
+const TH = "sticky top-[52px] z-10 bg-white py-3 text-[12px] font-medium text-ink-3 shadow-[inset_0_-1px_0_rgb(0_0_0/0.08)]";
 
 export default async function AdminOrders({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
   await requireAdmin("/admin/orders");

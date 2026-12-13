@@ -15,7 +15,7 @@ import { formatINR } from "@/lib/money";
 
 export const metadata: Metadata = { title: "Products" };
 
-const TH = "sticky top-[52px] z-10 border-b border-hair bg-white/80 py-3 text-[12px] font-medium text-ink-3 backdrop-blur-xl backdrop-saturate-150";
+const TH = "sticky top-[52px] z-10 bg-white py-3 text-[12px] font-medium text-ink-3 shadow-[inset_0_-1px_0_rgb(0_0_0/0.08)]";
 
 export default async function AdminProducts({ searchParams }: { searchParams: Promise<{ q?: string; filter?: string }> }) {
   await requireAdmin("/admin/products");
@@ -75,7 +75,7 @@ export default async function AdminProducts({ searchParams }: { searchParams: Pr
                     <div className="min-w-0">
                       <Link
                         href={`/admin/products/${p.id}`}
-                        className="line-clamp-2 font-medium leading-snug text-ink hover:text-link md:line-clamp-1 md:max-w-[22rem]"
+                        className="line-clamp-2 font-medium leading-snug text-ink hover:text-link md:max-w-[22rem] xl:line-clamp-1"
                       >
                         {p.name}
                       </Link>
