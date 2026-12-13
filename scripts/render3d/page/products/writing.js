@@ -118,8 +118,8 @@ export function fountainPen(p) {
   const capG = group([cap, inner]);
 
   // flats: barrel lies on its 0° face; cap lies on its flat (+x side → down)
-  const penObj = place(pen, { yaw: 24, roll: 0, x: 0.4, z: 0.9 });
-  const capObj = place(capG, { yaw: 24, roll: 0 });
+  const penObj = place(pen, { yaw: 38, roll: 0, x: 0.4, z: 0.9 });
+  const capObj = place(capG, { yaw: 38, roll: 0 });
   // cap behind the pen, toward the barrel end, nose pointing the same way
   capObj.position.set(-2.9, capObj.position.y, -1.6);
   return { object: group([penObj, capObj]) };

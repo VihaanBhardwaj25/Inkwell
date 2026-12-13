@@ -25,9 +25,9 @@ export const RIG = {
   ground: { opacity: 0.0 },
   // ground shadow layers (heights/blur in units of the scene's footprint size)
   contact: [
-    { height: 0.035, blur: 0.004, darkness: 0.9, opacity: 1.0 },
-    { height: 0.2, blur: 0.025, darkness: 0.42, opacity: 1.0 },
-    { height: 0.6, blur: 0.06, darkness: 0.22, opacity: 1.0, directional: true },
+    { height: 0.04, blur: 0.012, darkness: 0.85, opacity: 1.0 },
+    { height: 0.25, blur: 0.035, darkness: 0.5, opacity: 1.0 },
+    { height: 0.8, blur: 0.06, darkness: 0.3, opacity: 1.0, directional: true },
   ],
   camera: { fov: 22, elev: 30, azim: 0 },
 };
