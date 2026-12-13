@@ -108,9 +108,9 @@ export async function generateStructured<S extends z.ZodType>(opts: {
     } catch (err) {
       const status = statusOf(err);
       console.warn(`[ai] ${c.label} failed${status ? ` (${status})` : ""}: ${(err as Error).message?.slice(0, 240)}`);
-      if (status === 401 || status === 402 || status === 403 || status === 404) {
-        cooldownUntil.set(c.id, Date.now() + 5 * 60_000);
-      }
+      // Credential/billing problems won't fix themselves quickly; network blips might.
+      const auth = status === 401 || status === 402 || status === 403 || status === 404;
+      cooldownUntil.set(c.id, Date.now() + (auth ? 5 * 60_000 : 60_000));
     }
   }
   return null;

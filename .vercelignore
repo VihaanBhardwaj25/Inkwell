@@ -1,0 +1,6 @@
+.env
+.env.*
+!.env.example
+.art-debug
+node_modules
+.next

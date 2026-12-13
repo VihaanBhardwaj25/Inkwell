@@ -2,7 +2,7 @@
 
 import clsx from "clsx";
 import { Check, Tag } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { formatINR } from "@/lib/money";
 import { LABEL_FEE, LABEL_MAX_CHARS } from "@/lib/pricing";
 import { useCart } from "./providers";
@@ -50,10 +50,12 @@ export function NameLabelEditor({ variant = "drawer" }: { variant?: "drawer" | "
   const [value, setValue] = useState(cart.labelName ?? "");
   const [saving, setSaving] = useState(false);
 
-  useEffect(() => {
+  const [seenLabel, setSeenLabel] = useState(cart.labelName);
+  if (seenLabel !== cart.labelName) {
+    setSeenLabel(cart.labelName);
     setEnabled(Boolean(cart.labelName));
     setValue(cart.labelName ?? "");
-  }, [cart.labelName]);
+  }
 
   const remaining = LABEL_MAX_CHARS - value.length;
   const dirty = (cart.labelName ?? "") !== value.trim();

@@ -1,0 +1,313 @@
+/**
+ * End-to-end verification of the InkWell evaluation checklist.
+ *   BASE_URL=https://inkwell-stationery.vercel.app node e2e/verify.mjs
+ * Requires Playwright with Chromium available (npx playwright install chromium).
+ */
+import { createRequire } from "node:module";
+const require = createRequire(import.meta.url);
+const { chromium } = require("playwright");
+
+const BASE = (process.env.BASE_URL ?? "http://localhost:3000").replace(/\/$/, "");
+const RUN = Date.now().toString(36);
+const results = [];
+const T = 90_000;
+
+function rupees(s) {
+  return Number(String(s).replace(/[^\d.]/g, ""));
+}
+async function check(name, fn) {
+  const t0 = Date.now();
+  try {
+    const detail = await fn();
+    results.push({ name, ok: true, detail, ms: Date.now() - t0 });
+    console.log(`PASS  ${name}${detail ? ` — ${detail}` : ""}`);
+  } catch (err) {
+    results.push({ name, ok: false, detail: err.message, ms: Date.now() - t0 });
+    console.log(`FAIL  ${name} — ${err.message.split("\n")[0]}`);
+  }
+}
+function assert(cond, msg) {
+  if (!cond) throw new Error(msg);
+}
+
+const browser = await chromium.launch();
+const newCtx = (opts = {}) => browser.newContext({ viewport: { width: 1360, height: 900 }, ...opts });
+
+async function signup(page, name) {
+  const email = `e2e-${name.toLowerCase()}-${RUN}@example.com`;
+  await page.goto(`${BASE}/signup`);
+  await page.getByTestId("signup-name").fill(`${name} Tester`);
+  await page.getByTestId("signup-email").fill(email);
+  await page.getByTestId("signup-password").fill("Testing123!");
+  await page.getByTestId("signup-submit").click();
+  await page.waitForURL((u) => !u.pathname.startsWith("/signup"), { timeout: T });
+  return email;
+}
+async function loginDemo(page, which, redirect = "") {
+  await page.goto(`${BASE}/login${redirect ? `?redirect=${encodeURIComponent(redirect)}` : ""}`);
+  await page.getByTestId(`demo-${which}`).click();
+  await page.getByTestId("login-submit").click();
+  await page.waitForURL((u) => !u.pathname.startsWith("/login"), { timeout: T });
+}
+async function cartCount(page) {
+  return Number(await page.getByTestId("cart-count").innerText());
+}
+async function closeDrawer(page) {
+  if (await page.getByTestId("cart-drawer").isVisible().catch(() => false)) {
+    await page.keyboard.press("Escape");
+    await page.getByTestId("cart-drawer").waitFor({ state: "detached", timeout: 10_000 }).catch(() => {});
+  }
+}
+
+// Contexts
+const userCtx = await newCtx({ geolocation: { latitude: 12.9716, longitude: 77.5946 }, permissions: ["geolocation"] });
+const user = await userCtx.newPage();
+const adminCtx = await newCtx();
+const admin = await adminCtx.newPage();
+const shopperCtx = await newCtx();
+const shopper = await shopperCtx.newPage();
+const anonCtx = await newCtx();
+const anon = await anonCtx.newPage();
+
+async function inventory() {
+  const res = await adminCtx.request.get(`${BASE}/api/admin/products`);
+  assert(res.ok(), `admin inventory API returned ${res.status()}`);
+  const { products } = await res.json();
+  return new Map(products.map((p) => [p.slug, p]));
+}
+
+/* 1 ---------------------------------------------------------------------- */
+let userEmail;
+await check("Sign up, log in, session persists across reload", async () => {
+  userEmail = await signup(user, "Asha");
+  await user.getByTestId("account-menu").waitFor({ timeout: T });
+  await user.reload();
+  await user.getByTestId("account-menu").waitFor({ timeout: T });
+  await user.getByTestId("account-menu").click();
+  await user.getByTestId("logout").click();
+  await user.getByTestId("account-menu").waitFor({ state: "detached", timeout: T });
+  await user.goto(`${BASE}/login`);
+  await user.getByTestId("login-email").fill(userEmail);
+  await user.getByTestId("login-password").fill("Testing123!");
+  await user.getByTestId("login-submit").click();
+  await user.getByTestId("account-menu").waitFor({ timeout: T });
+  await user.reload();
+  await user.getByTestId("account-menu").waitFor({ timeout: T });
+  return `signed up ${userEmail}, logged out and back in, still signed in after reload`;
+});
+
+await loginDemo(admin, "admin");
+await loginDemo(shopper, "shopper");
+
+/* 2 ---------------------------------------------------------------------- */
+await check("Add a whole class list to the cart in one click", async () => {
+  await user.goto(`${BASE}/class-lists`);
+  const before = await cartCount(user);
+  await user.getByTestId("add-class-list").first().click();
+  await user.getByTestId("cart-drawer").waitFor({ timeout: T });
+  const lines = await user.getByTestId("drawer-lines").getByTestId("cart-line").count();
+  const after = await cartCount(user);
+  assert(lines >= 5 && after > before, `expected ≥5 lines, got ${lines} (count ${before}→${after})`);
+  await closeDrawer(user);
+  return `${lines} products / ${after} pieces added from “Class 5 Kit”`;
+});
+
+/* 3 ---------------------------------------------------------------------- */
+await check("Quantity 10 applies the 10% bulk discount", async () => {
+  await user.goto(`${BASE}/cart`);
+  const line = user.getByTestId("cart-page").getByTestId("cart-line").filter({ hasNotText: "Notebook" }).first();
+  const qty = line.locator("input[inputmode=numeric]");
+  await qty.fill("10");
+  await line.getByTestId("bulk-applied").waitFor({ timeout: T });
+  await user.waitForTimeout(800);
+  const original = rupees(await line.getByTestId("line-original").innerText());
+  const total = rupees(await line.getByTestId("line-total").innerText());
+  assert(Math.abs(total - original * 0.9) < 0.6, `line total ${total} is not 90% of ${original}`);
+  const bulk = rupees(await user.getByTestId("cart-page").getByTestId("totals-bulk").innerText());
+  assert(bulk > 0, "no bulk discount row in totals");
+  return `₹${original} → ₹${total} (saved ₹${(original - total).toFixed(2)}); cart bulk discount ₹${bulk}`;
+});
+
+/* 4 ---------------------------------------------------------------------- */
+let placedOrderUrl;
+await check("Name labels (≤20 chars, ₹99) + Use my location + place order decrements stock", async () => {
+  await user.goto(`${BASE}/checkout`);
+  const lineNames = await user.getByTestId("checkout-lines").locator("li").allInnerTexts();
+  // label: try to type 26 chars, expect 20 kept
+  await user.getByTestId("label-toggle").first().check();
+  await user.getByTestId("label-input").first().fill("Asha Tester The Second!!");
+  const val = await user.getByTestId("label-input").first().inputValue();
+  assert(val.length === 20, `label input kept ${val.length} chars`);
+  assert((await user.getByTestId("label-counter").first().innerText()).includes("20/20"), "counter not 20/20");
+  assert((await user.getByTestId("label-preview-name").first().innerText()).trim() === val.trim(), "preview does not mirror input");
+  await user.getByTestId("label-save").first().click();
+  await user.getByTestId("totals-label").first().waitFor({ timeout: T });
+  const fee = rupees(await user.getByTestId("totals-label").first().innerText());
+  assert(fee === 99, `label fee ${fee}`);
+
+  // Use my location (browser geolocation mocked to Bengaluru)
+  await user.getByTestId("use-location").click();
+  await user.getByTestId("geo-status").waitFor({ timeout: T });
+  const geoText = await user.getByTestId("geo-status").innerText();
+  assert(/Filled from your location/.test(geoText), `geo: ${geoText}`);
+  const city = await user.getByTestId("addr-city").inputValue();
+  const pin = await user.getByTestId("addr-pincode").inputValue();
+  assert(city && /^\d{6}$/.test(pin), `city=${city} pin=${pin}`);
+  await user.getByTestId("addr-phone").fill("9876501234");
+  await user.getByTestId("addr-line1").fill("12, Test Lane, MG Road");
+  if (!(await user.getByTestId("addr-state").inputValue())) await user.getByTestId("addr-state").selectOption("Karnataka");
+
+  const before = await inventory();
+  // Read what's in the cart from the server's perspective
+  const cartRes = await userCtx.request.get(`${BASE}/cart`);
+  assert(cartRes.ok(), "cart page not reachable");
+  await user.getByTestId("fill-test-card").click();
+  await user.getByTestId("place-order").click();
+  await user.waitForURL(/\/orders\/[0-9a-f-]+\?placed=1/, { timeout: T });
+  placedOrderUrl = user.url();
+  await user.getByTestId("order-placed").waitFor();
+  const receipt = await user.getByTestId("receipt").innerText();
+  assert(receipt.includes(val.trim()), "label name missing from receipt");
+  assert(/10% bulk discount/.test(receipt), "bulk discount missing from receipt");
+  const after = await inventory();
+  const lines = await user.getByTestId("receipt-line").allInnerTexts();
+  let dropped = 0;
+  for (const [slug, p] of after) {
+    const b = before.get(slug);
+    if (b && b.stock > p.stock) dropped++;
+  }
+  assert(dropped >= lines.length, `stock dropped for ${dropped} products, receipt has ${lines.length} lines`);
+  assert((await cartCount(user)) === 0, "cart not cleared after order");
+  return `city ${city} ${pin}; ${lineNames.length} lines; stock decremented for ${dropped} products; cart cleared`;
+});
+
+/* 5 ---------------------------------------------------------------------- */
+const newName = `E2E Brush Lettering Marker ${RUN}`;
+await check("Admin adds a product and it appears on the storefront", async () => {
+  await admin.goto(`${BASE}/admin/products/new`);
+  await admin.getByTestId("pf-name").fill(newName);
+  await admin.getByTestId("pf-brand").fill("Pilot");
+  await admin.getByTestId("pf-category").selectOption("writing");
+  await admin.getByTestId("pf-price").fill("149");
+  await admin.getByTestId("pf-stock").fill("25");
+  await admin.getByTestId("pf-description").fill("A test product created by the end-to-end verification run to prove admin changes go live instantly.");
+  await admin.getByRole("button", { name: /Use pilot-v7/ }).click();
+  await admin.getByTestId("pf-submit").click();
+  await admin.getByTestId("product-created").waitFor({ timeout: T });
+  await anon.goto(`${BASE}/shop?q=${encodeURIComponent(RUN)}`);
+  const cards = await anon.getByTestId("product-card").allInnerTexts();
+  assert(cards.some((c) => c.includes(newName)), `not found on /shop (got ${cards.length} cards)`);
+  return `“${newName}” is live on /shop`;
+});
+
+/* 6 ---------------------------------------------------------------------- */
+await check("RBAC: non-admin blocked from /admin, logged-out redirected, order isolation", async () => {
+  const r = await user.goto(`${BASE}/admin`);
+  assert(r.status() === 403, `/admin as user returned ${r.status()}`);
+  await user.getByTestId("forbidden").waitFor();
+  const r2 = await user.goto(`${BASE}/admin/products/new`);
+  assert(r2.status() === 403, `/admin/products/new as user returned ${r2.status()}`);
+  const api = await userCtx.request.get(`${BASE}/api/admin/products`);
+  assert(api.status() === 403, `admin API as user returned ${api.status()}`);
+
+  for (const path of ["/cart", "/checkout", "/orders"]) {
+    await anon.goto(`${BASE}${path}`);
+    const u = new URL(anon.url());
+    assert(u.pathname === "/login" && u.searchParams.get("redirect") === path, `${path} → ${anon.url()}`);
+  }
+
+  await shopper.goto(`${BASE}/orders`);
+  const href = await shopper.getByRole("link", { name: "View receipt" }).first().getAttribute("href");
+  const r3 = await user.goto(`${BASE}${href}`);
+  assert(r3.status() === 404, `other user's order returned ${r3.status()}`);
+  await user.getByTestId("not-found").waitFor();
+  const r4 = await userCtx.request.get(`${BASE}/api/orders/${href.split("/").pop()}`);
+  assert(r4.status() === 404, `order API for other user's order returned ${r4.status()}`);
+  const own = await shopper.goto(`${BASE}${href}`);
+  assert(own.status() === 200, `owner could not open own order (${own.status()})`);
+  return "403 /admin + admin API for user; /cart,/checkout,/orders → /login?redirect=…; other user's order 404 (page + API)";
+});
+
+/* 7 ---------------------------------------------------------------------- */
+await check("AI Kit Builder returns in-stock items under budget and adds them in one click", async () => {
+  await user.goto(`${BASE}/kit-builder?q=${encodeURIComponent("Watercolour beginner kit under Rs 1,000")}`);
+  await user.getByTestId("kit-result").waitFor({ timeout: 120_000 });
+  const total = rupees(await user.getByTestId("kit-total").innerText());
+  const n = await user.getByTestId("kit-item").count();
+  const source = await user.getByTestId("kit-source").innerText();
+  assert(n >= 2, `only ${n} items`);
+  assert(total <= 1000, `kit total ₹${total} exceeds budget`);
+  const inv = await inventory();
+  const links = await user.getByTestId("kit-item").locator("a").evaluateAll((as) => as.map((a) => a.getAttribute("href")));
+  const slugs = [...new Set(links.map((h) => h.split("/").pop()))];
+  for (const s of slugs) assert((inv.get(s)?.stock ?? 0) > 0, `${s} is not in stock`);
+  const before = await cartCount(user);
+  await user.getByTestId("kit-add-all").click();
+  await user.getByTestId("cart-drawer").waitFor({ timeout: T });
+  const after = await cartCount(user);
+  assert(after > before, "cart count did not increase");
+  await closeDrawer(user);
+  return `${n} items, ₹${total} ≤ ₹1,000, all in stock; ${source.trim()}; cart ${before}→${after}`;
+});
+
+/* 8 ---------------------------------------------------------------------- */
+await check("Buy Again adds available items and names the skipped out-of-stock ones", async () => {
+  await shopper.goto(`${BASE}/orders`);
+  const card = shopper.getByTestId("order-card").filter({ hasText: "Dual Brush Pens" }).first();
+  await card.getByTestId("buy-again").click();
+  await shopper.getByTestId("cart-notice").waitFor({ timeout: T });
+  const notice = await shopper.getByTestId("cart-notice").innerText();
+  assert(/Dual Brush Pens/.test(notice) && /out of stock/i.test(notice), `notice: ${notice}`);
+  const lines = await shopper.getByTestId("drawer-lines").innerText();
+  assert(/Notebook/.test(lines), "available items were not added");
+  return `skipped → ${notice.split("\n").slice(1).join("; ")}`;
+});
+
+/* 9 ---------------------------------------------------------------------- */
+await check("3rd review creates and 4th review updates the “Customers say” summary", async () => {
+  const candidates = ["pilot-v7-hi-tecpoint-blue", "classmate-notebook-single-line-172", "faber-castell-classic-colour-pencils-24", "camlin-scholar-geometry-box"];
+  let slug = null;
+  for (const c of candidates) {
+    await anon.goto(`${BASE}/products/${c}`);
+    if (await anon.getByTestId("ai-summary-pending").isVisible().catch(() => false)) {
+      const t = await anon.getByTestId("ai-summary-pending").innerText();
+      if (/1 more review/.test(t)) {
+        slug = c;
+        break;
+      }
+    }
+  }
+  assert(slug, "no product with exactly 2 reviews left to test on — reseed to re-run");
+
+  const post = async (page, rating, title, body) => {
+    await page.goto(`${BASE}/products/${slug}#reviews`);
+    await page.getByTestId(`rate-${rating}`).click();
+    await page.getByTestId("review-title").fill(title);
+    await page.getByTestId("review-body").fill(body);
+    await page.getByTestId("review-submit").click();
+  };
+  await post(user, 5, "Smooth and reliable", "Ink flows smoothly with no skipping, the grip is comfortable and it is great value for daily notes.");
+  await user.getByTestId("ai-summary").waitFor({ timeout: 120_000 });
+  const label3 = await user.getByTestId("ai-summary-label").innerText();
+  const tags3 = await user.getByTestId("ai-summary-tags").locator("li").count();
+  assert(tags3 >= 3, `only ${tags3} tags`);
+  assert(/based on 3 reviews/.test(label3), `label: ${label3}`);
+  const text3 = await user.getByTestId("ai-summary-text").innerText();
+
+  const ctx2 = await newCtx();
+  const p2 = await ctx2.newPage();
+  await signup(p2, "Bilal");
+  await post(p2, 2, "Bled through my notebook", "The ink bleeds through thin pages and smudged when I wrote quickly. Grip is fine but disappointing overall.");
+  await p2.waitForFunction(() => /based on 4 reviews/.test(document.querySelector('[data-testid="ai-summary-label"]')?.textContent ?? ""), null, { timeout: 120_000 });
+  const text4 = await p2.getByTestId("ai-summary-text").innerText();
+  const label4 = await p2.getByTestId("ai-summary-label").innerText();
+  await ctx2.close();
+  assert(text4 !== text3, "summary text did not change after 4th review");
+  const ai = /AI-generated from customer reviews/.test(label4);
+  return `${slug}: 3 → summary with ${tags3} tags; 4 → regenerated; label: “${label4.split("·")[0].trim()}”${ai ? "" : " (offline fallback)"}`;
+});
+
+await browser.close();
+const failed = results.filter((r) => !r.ok);
+console.log(`\n${results.length - failed.length}/${results.length} checks passed against ${BASE}`);
+process.exit(failed.length ? 1 : 0);

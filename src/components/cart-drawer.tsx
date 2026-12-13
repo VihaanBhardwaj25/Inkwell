@@ -3,7 +3,7 @@
 import clsx from "clsx";
 import { AlertTriangle, PiggyBank, ShoppingBag, Trash2, Truck, X } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { formatINR } from "@/lib/money";
 import { BULK_MIN_QTY, FREE_SHIPPING_MIN, priceLine } from "@/lib/pricing";
 import type { CartLine } from "@/lib/types";
@@ -163,25 +163,30 @@ function BulkNudge({ units, saving, quantity }: { units: number; saving: number;
 }
 
 const BUDGET_KEY = "inkwell:budget";
+function subscribeBudget(cb: () => void) {
+  window.addEventListener("storage", cb);
+  window.addEventListener("inkwell:budget", cb);
+  return () => {
+    window.removeEventListener("storage", cb);
+    window.removeEventListener("inkwell:budget", cb);
+  };
+}
+const readBudget = () => window.localStorage.getItem(BUDGET_KEY);
 
 /** Bonus: live budget meter + running bulk savings, saved per browser. */
 function SavingsMeter() {
   const { totals } = useCart();
-  const [budget, setBudget] = useState<number | null>(null);
+  const stored = useSyncExternalStore(subscribeBudget, readBudget, () => null);
+  const budget = stored ? Number(stored) || null : null;
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState("");
-
-  useEffect(() => {
-    const raw = window.localStorage.getItem(BUDGET_KEY);
-    if (raw) setBudget(Number(raw) || null);
-  }, []);
 
   const saveBudget = () => {
     const rupees = Number(draft.replace(/[^\d.]/g, ""));
     const paise = rupees > 0 ? Math.round(rupees * 100) : null;
-    setBudget(paise);
     if (paise) window.localStorage.setItem(BUDGET_KEY, String(paise));
     else window.localStorage.removeItem(BUDGET_KEY);
+    window.dispatchEvent(new Event("inkwell:budget"));
     setEditing(false);
   };
 

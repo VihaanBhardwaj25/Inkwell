@@ -21,13 +21,10 @@ export function SearchOverlay({ open, onClose }: { open: boolean; onClose: () =>
   useEffect(() => {
     if (!open) return;
     const term = q.trim();
-    if (term.length < 2) {
-      setResults(null);
-      return;
-    }
-    setLoading(true);
+    if (term.length < 2) return;
     const ctrl = new AbortController();
     const t = setTimeout(async () => {
+      setLoading(true);
       try {
         const res = await fetch(`/api/search?q=${encodeURIComponent(term)}`, { signal: ctrl.signal });
         const json = (await res.json()) as { results: ProductCardData[] };
@@ -44,6 +41,7 @@ export function SearchOverlay({ open, onClose }: { open: boolean; onClose: () =>
     };
   }, [q, open]);
 
+  const showResults = q.trim().length >= 2 ? results : null;
   const submit = (term: string) => {
     onClose();
     router.push(`/shop?q=${encodeURIComponent(term)}`);
@@ -70,7 +68,7 @@ export function SearchOverlay({ open, onClose }: { open: boolean; onClose: () =>
         />
       </form>
       <div className="max-h-[60vh] overflow-y-auto p-2">
-        {!results && !loading && (
+        {!showResults && !loading && (
           <div className="p-3">
             <p className="mb-3 text-sm text-[color:var(--color-graphite)]">Popular searches</p>
             <div className="flex flex-wrap gap-2">
@@ -82,7 +80,7 @@ export function SearchOverlay({ open, onClose }: { open: boolean; onClose: () =>
             </div>
           </div>
         )}
-        {loading && !results && (
+        {loading && !showResults && (
           <div className="space-y-2 p-2">
             {[0, 1, 2].map((i) => (
               <div key={i} className="flex items-center gap-3">
@@ -95,12 +93,12 @@ export function SearchOverlay({ open, onClose }: { open: boolean; onClose: () =>
             ))}
           </div>
         )}
-        {results && results.length === 0 && (
+        {showResults && showResults.length === 0 && (
           <p className="p-4 text-[color:var(--color-graphite)]">
             Nothing matches “{q}”. Try a brand like Camlin or a type like “brush”.
           </p>
         )}
-        {results?.map((p) => (
+        {showResults?.map((p) => (
           <Link
             key={p.id}
             href={`/products/${p.slug}`}
@@ -121,7 +119,7 @@ export function SearchOverlay({ open, onClose }: { open: boolean; onClose: () =>
             </span>
           </Link>
         ))}
-        {results && results.length > 0 && (
+        {showResults && showResults.length > 0 && (
           <button type="button" onClick={() => submit(q.trim())} className="mt-1 w-full rounded-[14px] p-3 text-left text-sm font-semibold text-[color:var(--color-cobalt)] hover:bg-[color:var(--color-ink)]/5">
             See all results for “{q.trim()}”
           </button>

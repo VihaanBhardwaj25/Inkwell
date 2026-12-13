@@ -14,8 +14,8 @@ function useHandwriting(lines: string[]) {
   const [idx, setIdx] = useState(0);
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setText(lines[0]);
-      return;
+      const t = setTimeout(() => setText(lines[0]), 0);
+      return () => clearTimeout(t);
     }
     let i = 0;
     let line = 0;

@@ -58,7 +58,9 @@ export function KitBuilder({ initial = "", onAdded, variant = "modal" }: { initi
   };
 
   useEffect(() => {
-    if (initial) run(initial);
+    if (!initial) return;
+    const t = setTimeout(() => run(initial), 0);
+    return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

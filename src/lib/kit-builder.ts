@@ -179,57 +179,77 @@ function toItem(p: Candidate, quantity: number, reason: string): KitItem {
 /* ------------------------------------------------------------------------- */
 /* Deterministic fallback curator (used only when no LLM provider responds). */
 
-const INTENTS: { words: RegExp; tags: string[]; title: string }[] = [
-  { words: /water ?colou?r|aquarelle|wash/, tags: ["watercolour", "brush", "painting-paper"], title: "Watercolour Starter Kit" },
-  { words: /acrylic|canvas/, tags: ["acrylic", "canvas", "brush", "palette"], title: "Acrylic Painting Kit" },
-  { words: /sketch|drawing|draw|charcoal|shading|graphite/, tags: ["sketching", "eraser", "sketchbook", "charcoal"], title: "Sketching Starter Kit" },
-  { words: /callig|lettering|brush pen|journal|bullet/, tags: ["lettering", "journaling", "fineliner"], title: "Lettering & Journaling Kit" },
-  { words: /exam|board|class (9|10|11|12)|revision|study/, tags: ["exam", "geometry", "pen", "calculator", "highlighter"], title: "Exam Essentials Kit" },
-  { words: /geometry|math|maths|compass|protractor/, tags: ["geometry", "ruler", "pencil"], title: "Geometry & Maths Kit" },
-  { words: /class [1-5]\b|primary|kid|child|kindergarten|nursery/, tags: ["primary", "crayons", "pencil", "eraser", "notebook"], title: "Primary School Kit" },
-  { words: /class [6-8]\b|middle school/, tags: ["school", "geometry", "notebook", "colour-pencils"], title: "Middle School Kit" },
-  { words: /college|university|notes|office|work/, tags: ["notes", "pen", "notebook", "highlighter"], title: "Study & Notes Kit" },
-  { words: /colou?ring|pastel|crayon/, tags: ["colour-pencils", "oil-pastel", "crayons"], title: "Colouring Kit" },
-  { words: /fountain|ink/, tags: ["fountain-pen", "ink"], title: "Fountain Pen Kit" },
+type Intent = { words: RegExp; core: string[]; title: string };
+
+/** Offline curator knowledge: for each kind of request, the product types that matter most, in order. */
+const INTENTS: Intent[] = [
+  { words: /water ?colou?r|aquarelle|wash/, core: ["watercolour-set", "brushes", "watercolour-paper", "pencil", "kneadable-eraser", "watercolour-tubes"], title: "Watercolour Starter Kit" },
+  { words: /acrylic|canvas/, core: ["acrylic-set", "canvas", "brushes", "pencil"], title: "Acrylic Painting Kit" },
+  { words: /sketch|drawing|draw|charcoal|shading|graphite/, core: ["sketchbook", "sketching-pencils", "charcoal", "kneadable-eraser", "mechanical-pencil", "fineliner"], title: "Sketching Starter Kit" },
+  { words: /callig|lettering|brush pen|journal|bullet/, core: ["fineliner", "notebook-dotted", "brush-pens", "journal", "highlighter", "sticky-notes", "gel-pen"], title: "Lettering & Journaling Kit" },
+  { words: /exam|board|class (9|10|11|12)\b|revision/, core: ["calculator", "geometry-box", "ball-pen", "gel-pen", "highlighter", "pencil", "ruler", "eraser", "correction", "exam-pad"], title: "Exam Essentials Kit" },
+  { words: /geometry|math|maths|compass|protractor/, core: ["geometry-box", "graph-book", "pencil-hb", "ruler", "eraser", "calculator"], title: "Geometry & Maths Kit" },
+  { words: /class [1-5]\b|primary|kid|child|kindergarten|nursery/, core: ["notebook-ruled", "pencil", "eraser", "sharpener", "crayons", "glue", "scissors", "ruler", "pouch"], title: "Primary School Kit" },
+  { words: /class [6-8]\b|middle school/, core: ["geometry-box", "notebook-ruled", "colour-pencils", "graph-book", "pencil-hb", "eraser", "ball-pen"], title: "Middle School Kit" },
+  { words: /college|university|notes|office|work|study/, core: ["notebook-spiral", "gel-pen", "highlighter", "sticky-notes", "ball-pen-assorted", "notebook-dotted"], title: "Study & Notes Kit" },
+  { words: /colou?ring|pastel|crayon|art (class|period)/, core: ["colour-pencils", "oil-pastels", "crayons", "drawing-book", "poster-colours", "brushes", "sharpener"], title: "Colouring & Art Kit" },
+  { words: /fountain|ink|handwriting/, core: ["fountain-pen", "ink", "notebook-dotted"], title: "Fountain Pen Kit" },
 ];
+
+const ESSENTIALS = ["pencil", "eraser", "sharpener", "ruler"];
+
+function firstSentence(text: string) {
+  const s = text.split(/(?<=[.!?])\s/)[0] ?? text;
+  return s.length > 140 ? `${s.slice(0, 137)}…` : s;
+}
 
 function heuristicKit(query: string, pool: Candidate[], budget: number) {
   const q = query.toLowerCase();
   const matched = INTENTS.filter((i) => i.words.test(q));
-  const wanted = new Set(matched.flatMap((i) => i.tags));
-  const words = q.split(/[^a-z0-9]+/).filter((w) => w.length > 3);
-
-  const scored = pool
-    .map((p) => {
-      const hay = `${p.name} ${p.brand} ${p.description} ${p.tags.join(" ")}`.toLowerCase();
-      let score = 0;
-      const hits: string[] = [];
-      for (const t of p.tags) if (wanted.has(t)) { score += 4; hits.push(t); }
-      for (const w of words) if (hay.includes(w)) score += 1;
-      score += p.ratingAvg / 5;
-      return { p, score, hits };
-    })
-    .filter((x) => x.score > 1)
-    .sort((a, b) => b.score - a.score);
+  const kindOf = (p: Candidate) => p.tags.find((t) => t.startsWith("kind:"))?.slice(5) ?? `id:${p.id}`;
+  const words = q.split(/[^a-z0-9]+/).filter((w) => w.length > 3 && !["under", "with", "need", "essentials", "starter", "beginner"].includes(w));
 
   const kinds = new Set<string>();
   const items: KitItem[] = [];
   let total = 0;
-  for (const { p, hits } of scored) {
-    const kind = p.tags.find((t) => t.startsWith("kind:")) ?? `id:${p.id}`;
-    if (kinds.has(kind) || total + p.price > budget) continue;
+  const take = (p: Candidate | undefined, why: string) => {
+    if (!p) return false;
+    const kind = kindOf(p);
+    if (kinds.has(kind) || total + p.price > budget || items.length >= 7) return false;
     kinds.add(kind);
     total += p.price;
-    const why = hits.length
-      ? `Covers the ${hits.map((h) => h.replace(/-/g, " ")).join(" and ")} part of your request.`
-      : `A well-rated ${p.category} essential that fits your budget.`;
     items.push(toItem(p, 1, why));
-    if (items.length >= 7) break;
+    return true;
+  };
+  const bestOfKind = (kind: string) =>
+    pool.filter((p) => kindOf(p) === kind).sort((a, b) => b.ratingAvg - a.ratingAvg || a.price - b.price)[0];
+
+  // 1) Core product types for each recognised need, most important first
+  for (const intent of matched) {
+    intent.core.forEach((kind, i) => {
+      const p = bestOfKind(kind);
+      if (p) take(p, `${i === 0 ? "The heart of the kit" : "Pairs well with it"} — ${firstSentence(p.description)}`);
+    });
   }
-  const title = matched[0]?.title ?? "InkWell Essentials Kit";
+  // 2) Keyword matches on name, brand, description and tags
+  const scored = pool
+    .map((p) => {
+      const hay = `${p.name} ${p.brand} ${p.description} ${p.tags.join(" ")}`.toLowerCase();
+      return { p, score: words.filter((w) => hay.includes(w)).length + p.ratingAvg / 10 };
+    })
+    .filter((x) => x.score >= 1)
+    .sort((a, b) => b.score - a.score);
+  for (const { p } of scored) take(p, `Matches what you asked for — ${firstSentence(p.description)}`);
+  // 3) Round out with inexpensive essentials while budget remains
+  if (total < budget * 0.8) {
+    for (const ess of ESSENTIALS) {
+      const cand = pool.filter((p) => p.tags.includes(ess)).sort((a, b) => b.ratingAvg - a.ratingAvg || a.price - b.price)[0];
+      take(cand, `An inexpensive ${ess} every kit needs, while there's budget left.`);
+    }
+  }
   return {
-    title,
-    summary: `Matched to the keywords in your request and kept within ₹${budget / 100}, using only in-stock items.`,
+    title: matched[0]?.title ?? "InkWell Essentials Kit",
+    summary: `Built from the keywords in your request and kept within ₹${budget / 100}, using only items in stock right now.`,
     items,
     total,
   };

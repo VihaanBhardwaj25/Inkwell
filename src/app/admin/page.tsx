@@ -1,4 +1,4 @@
-import { and, count, desc, eq, gt, lte, ne, sum } from "drizzle-orm";
+import { and, count, desc, eq, lte, ne, sum } from "drizzle-orm";
 import { AlertTriangle, IndianRupee, Package, ShoppingCart, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { RegenerateSummariesButton } from "@/components/admin/admin-bits";

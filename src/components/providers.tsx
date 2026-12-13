@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname, useRouter } from "next/navigation";
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import {
   addClassListToCart,
@@ -76,9 +76,13 @@ export function CartProvider({
   const [pendingIds, setPendingIds] = useState<Set<number>>(new Set());
   const seq = useRef(0);
 
-  // When the server sends a fresh cart (login/logout/order placed) adopt it.
-  useEffect(() => setCart(initialCart), [initialCart]);
-  useEffect(() => setOpen(false), [pathname]);
+  // When the server sends a fresh cart (login/logout/order placed) adopt it; close the drawer on navigation.
+  const [seen, setSeen] = useState({ initialCart, pathname });
+  if (seen.initialCart !== initialCart || seen.pathname !== pathname) {
+    if (seen.initialCart !== initialCart) setCart(initialCart);
+    if (seen.pathname !== pathname) setOpen(false);
+    setSeen({ initialCart, pathname });
+  }
 
   const totals = useMemo(
     () => priceCart(cart.lines.map((l) => ({ unitPrice: l.unitPrice, quantity: l.quantity })), { labelName: cart.labelName }),
@@ -269,7 +273,11 @@ export function KitModalProvider({ children }: { children: ReactNode }) {
   const [isOpen, setOpen] = useState(false);
   const [seed, setSeed] = useState("");
   const pathname = usePathname();
-  useEffect(() => setOpen(false), [pathname]);
+  const [seenPath, setSeenPath] = useState(pathname);
+  if (seenPath !== pathname) {
+    setSeenPath(pathname);
+    setOpen(false);
+  }
   const value = useMemo(
     () => ({
       isOpen,
