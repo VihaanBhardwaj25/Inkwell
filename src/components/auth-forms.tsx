@@ -1,8 +1,10 @@
 "use client";
 
-import { Eye, EyeOff, ShieldCheck, ShoppingBag, UserRound } from "lucide-react";
+import clsx from "clsx";
+import { AlertCircle, Check, ChevronRight, Eye, EyeOff, ShieldCheck, ShoppingBag, UserRound } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
-import { useActionState, useRef, useState } from "react";
+import { useActionState, useRef, useState, type ReactNode, type Ref } from "react";
 import { login, signup, type AuthFormState } from "@/app/actions/auth";
 
 const DEMOS = [
@@ -11,134 +13,300 @@ const DEMOS = [
   { label: "Second shopper", email: "student@inkwell.store", password: "Student@1234", icon: UserRound, note: "For order-privacy checks" },
 ];
 
-function FieldError({ msg }: { msg?: string }) {
-  return msg ? <p className="mt-1.5 text-sm text-[color:var(--color-danger)]">{msg}</p> : null;
+const EASE = [0.22, 1, 0.36, 1] as const;
+
+function FormAlert({ msg }: { msg?: string }) {
+  return (
+    <AnimatePresence initial={false}>
+      {msg && (
+        <motion.p
+          role="alert"
+          className="flex items-start gap-2.5 rounded-[14px] bg-danger/[0.07] px-4 py-3 text-[15px] leading-snug text-danger"
+          initial={{ opacity: 0, y: -6 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.35, ease: EASE }}
+        >
+          <AlertCircle size={18} className="mt-px shrink-0" aria-hidden />
+          {msg}
+        </motion.p>
+      )}
+    </AnimatePresence>
+  );
 }
 
-function PasswordInput({ name, autoComplete, defaultValue, invalid, testId }: { name: string; autoComplete: string; defaultValue?: string; invalid?: boolean; testId?: string }) {
+/** Apple ID style input: the label sits inside the field and floats up once there is a value or focus. */
+function FloatingField({
+  id,
+  label,
+  error,
+  hint,
+  trailing,
+  inputRef,
+  className,
+  ...input
+}: React.InputHTMLAttributes<HTMLInputElement> & {
+  id: string;
+  label: string;
+  error?: string;
+  hint?: ReactNode;
+  trailing?: ReactNode;
+  inputRef?: Ref<HTMLInputElement>;
+  "data-testid"?: string;
+}) {
+  const describedBy = [error && `${id}-error`, hint && `${id}-hint`].filter(Boolean).join(" ") || undefined;
+  return (
+    <div className={className}>
+      <div className="relative">
+        <input
+          {...input}
+          id={id}
+          ref={inputRef}
+          placeholder=" "
+          aria-invalid={Boolean(error)}
+          aria-describedby={describedBy}
+          className={clsx(
+            "peer block h-[58px] w-full rounded-[12px] border bg-white px-4 pb-[7px] pt-[23px] text-[17px] leading-[1.3] text-ink outline-none transition-[border-color,box-shadow] duration-200",
+            error
+              ? "border-danger shadow-[0_0_0_4px_rgb(215_0_21/0.1)]"
+              : "border-[#d2d2d7] hover:border-[#b0b0b5] focus:border-accent focus:shadow-[0_0_0_4px_rgb(0_113_227/0.16)]",
+            trailing ? "pr-14" : "",
+          )}
+        />
+        <label
+          htmlFor={id}
+          className={clsx(
+            "pointer-events-none absolute left-[17px] top-1/2 origin-left -translate-y-1/2 text-[17px] transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]",
+            "peer-focus:top-[17px] peer-focus:text-[12px] peer-[:not(:placeholder-shown)]:top-[17px] peer-[:not(:placeholder-shown)]:text-[12px] peer-autofill:top-[17px] peer-autofill:text-[12px]",
+            error ? "text-danger" : "text-ink-3",
+          )}
+        >
+          {label}
+        </label>
+        {trailing}
+      </div>
+      {error && (
+        <p id={`${id}-error`} className="mt-2 flex items-center gap-1.5 text-[14px] text-danger">
+          <AlertCircle size={14} className="shrink-0" aria-hidden />
+          {error}
+        </p>
+      )}
+      {hint && (
+        <div id={`${id}-hint`} className="mt-2.5">
+          {hint}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function PasswordField({
+  autoComplete,
+  error,
+  testId,
+  hint,
+  onValue,
+}: {
+  autoComplete: string;
+  error?: string;
+  testId: string;
+  hint?: ReactNode;
+  onValue?: (v: string) => void;
+}) {
   const [show, setShow] = useState(false);
   return (
-    <div className="relative">
-      <input id={name} name={name} type={show ? "text" : "password"} autoComplete={autoComplete} className="field pr-11" defaultValue={defaultValue} aria-invalid={invalid} required data-testid={testId} />
-      <button type="button" onClick={() => setShow((s) => !s)} className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-2 text-[color:var(--color-graphite)] hover:bg-black/5" aria-label={show ? "Hide password" : "Show password"}>
-        {show ? <EyeOff size={16} /> : <Eye size={16} />}
-      </button>
-    </div>
+    <FloatingField
+      id="password"
+      name="password"
+      label="Password"
+      type={show ? "text" : "password"}
+      autoComplete={autoComplete}
+      required
+      error={error}
+      hint={hint}
+      onChange={onValue ? (e) => onValue(e.currentTarget.value) : undefined}
+      data-testid={testId}
+      trailing={
+        <button
+          type="button"
+          onClick={() => setShow((s) => !s)}
+          className="absolute right-1.5 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full text-ink-2 transition hover:bg-black/[0.05] hover:text-ink"
+          aria-label={show ? "Hide password" : "Show password"}
+          aria-pressed={show}
+        >
+          {show ? <EyeOff size={19} strokeWidth={1.9} /> : <Eye size={19} strokeWidth={1.9} />}
+        </button>
+      }
+    />
+  );
+}
+
+function SubmitButton({ pending, idle, busy, testId }: { pending: boolean; idle: string; busy: string; testId: string }) {
+  return (
+    <button className="btn btn-primary btn-lg w-full disabled:opacity-80" disabled={pending} data-testid={testId}>
+      {pending && <span aria-hidden className="h-4 w-4 animate-spin rounded-full border-2 border-white/35 border-t-white" />}
+      {pending ? busy : idle}
+    </button>
   );
 }
 
 export function LoginForm({ redirectTo }: { redirectTo: string }) {
   const [state, action, pending] = useActionState<AuthFormState, FormData>(login, undefined);
   const emailRef = useRef<HTMLInputElement>(null);
-  const passRef = useRef<HTMLInputElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
+  const [filled, setFilled] = useState<string | null>(null);
 
   const fill = (email: string, password: string) => {
     if (emailRef.current) emailRef.current.value = email;
     const pw = formRef.current?.querySelector<HTMLInputElement>('input[name="password"]');
     if (pw) pw.value = password;
-    passRef.current = pw ?? null;
+    setFilled(email);
   };
 
   return (
     <div>
-      <div className="mb-6">
-        <p className="mb-2.5 text-sm font-semibold">Demo accounts — fill in one click</p>
-        <div className="grid gap-2 sm:grid-cols-3">
-          {DEMOS.map((d) => (
-            <button
-              key={d.email}
-              type="button"
-              onClick={() => fill(d.email, d.password)}
-              className="group rounded-[14px] bg-[color:var(--color-paper)] p-3 text-left shadow-[inset_0_0_0_1px_rgb(24_34_63/0.1)] transition hover:shadow-[inset_0_0_0_1.5px_var(--color-cobalt)]"
-              data-testid={`demo-${d.label.toLowerCase().replace(/\s+/g, "-")}`}
-            >
-              <span className="flex items-center gap-2 font-semibold">
-                <d.icon size={16} className="text-[color:var(--color-cobalt)]" />
-                {d.label}
-              </span>
-              <span className="mt-0.5 block truncate text-xs text-[color:var(--color-graphite)]">{d.email}</span>
-              <span className="block text-xs text-[color:var(--color-faint)]">{d.note}</span>
-            </button>
-          ))}
-        </div>
-      </div>
-      <form ref={formRef} action={action} className="space-y-4" noValidate>
+      <form ref={formRef} action={action} className="space-y-3.5" noValidate onInput={() => setFilled(null)}>
         <input type="hidden" name="redirect" value={redirectTo} />
-        {state?.error && (
-          <p role="alert" className="rounded-[12px] bg-[color:var(--color-danger)]/8 p-3 text-sm text-[color:var(--color-danger)]">
-            {state.error}
-          </p>
-        )}
-        <div>
-          <label className="label" htmlFor="email">
-            Email
-          </label>
-          <input ref={emailRef} id="email" name="email" type="email" autoComplete="email" className="field" defaultValue={state?.fields?.email} aria-invalid={Boolean(state?.fieldErrors?.email)} required data-testid="login-email" />
-          <FieldError msg={state?.fieldErrors?.email} />
+        <FormAlert msg={state?.error} />
+        <FloatingField
+          id="email"
+          name="email"
+          label="Email"
+          type="email"
+          autoComplete="email"
+          inputMode="email"
+          defaultValue={state?.fields?.email}
+          required
+          error={state?.fieldErrors?.email}
+          inputRef={emailRef}
+          data-testid="login-email"
+        />
+        <PasswordField autoComplete="current-password" error={state?.fieldErrors?.password} testId="login-password" />
+        <div className="pt-2.5">
+          <SubmitButton pending={pending} idle="Sign in" busy="Signing in…" testId="login-submit" />
         </div>
-        <div>
-          <label className="label" htmlFor="password">
-            Password
-          </label>
-          <PasswordInput name="password" autoComplete="current-password" invalid={Boolean(state?.fieldErrors?.password)} testId="login-password" />
-          <FieldError msg={state?.fieldErrors?.password} />
-        </div>
-        <button className="btn btn-primary w-full" disabled={pending} data-testid="login-submit">
-          {pending ? "Logging in…" : "Log in"}
-        </button>
       </form>
-      <p className="mt-6 text-center text-sm text-[color:var(--color-graphite)]">
+
+      <p className="mt-6 text-center text-[15px] text-ink-2">
         New to InkWell?{" "}
-        <Link href={`/signup?redirect=${encodeURIComponent(redirectTo)}`} className="font-semibold text-[color:var(--color-cobalt)] hover:underline">
+        <Link href={`/signup?redirect=${encodeURIComponent(redirectTo)}`} className="link link-chevron">
           Create an account
         </Link>
       </p>
+
+      <div className="mt-10">
+        <div className="flex items-center gap-4 text-[13px] text-ink-3">
+          <span className="h-px flex-1 bg-hair" />
+          Or use a demo account
+          <span className="h-px flex-1 bg-hair" />
+        </div>
+        <ul className="mt-4 overflow-hidden rounded-[20px] bg-tile">
+          {DEMOS.map((d) => {
+            const active = filled === d.email;
+            return (
+              <li key={d.email} className="relative [&+li]:before:absolute [&+li]:before:left-[68px] [&+li]:before:right-0 [&+li]:before:top-0 [&+li]:before:h-px [&+li]:before:bg-black/[0.07]">
+                <button
+                  type="button"
+                  onClick={() => fill(d.email, d.password)}
+                  className={clsx("flex min-h-[68px] w-full items-center gap-3.5 px-4 py-3 text-left transition-colors duration-200", active ? "bg-accent/[0.06]" : "hover:bg-tile-2")}
+                  aria-pressed={active}
+                  data-testid={`demo-${d.label.toLowerCase().replace(/\s+/g, "-")}`}
+                >
+                  <span className={clsx("grid h-10 w-10 shrink-0 place-items-center rounded-full transition-colors", active ? "bg-accent text-white" : "bg-white text-ink shadow-[0_1px_2px_rgb(0_0_0/0.06)]")}>
+                    <d.icon size={18} strokeWidth={1.9} aria-hidden />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[15px] font-semibold leading-tight tracking-[-0.012em]">{d.label}</span>
+                    <span className="mt-0.5 block truncate text-[13px] text-ink-2">{d.email}</span>
+                    <span className="block truncate text-[12px] text-ink-3">{d.note}</span>
+                  </span>
+                  <AnimatePresence mode="wait" initial={false}>
+                    {active ? (
+                      <motion.span key="on" className="text-[13px] font-medium text-accent" initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }}>
+                        <span className="inline-flex items-center gap-1">
+                          <Check size={15} strokeWidth={2.6} aria-hidden /> Filled
+                        </span>
+                      </motion.span>
+                    ) : (
+                      <motion.span key="off" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+                        <ChevronRight size={18} className="text-ink-3" aria-hidden />
+                      </motion.span>
+                    )}
+                  </AnimatePresence>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+        <p className="mt-3 text-center text-[12px] leading-snug text-ink-3">Choose an account to fill in its email and password, then sign in.</p>
+      </div>
     </div>
+  );
+}
+
+function Requirement({ ok, children }: { ok: boolean; children: ReactNode }) {
+  return (
+    <span className={clsx("inline-flex items-center gap-1.5 text-[13px] transition-colors duration-300", ok ? "text-success" : "text-ink-3")}>
+      <span className={clsx("grid h-4 w-4 place-items-center rounded-full transition-colors duration-300", ok ? "bg-success text-white" : "bg-tile-2 text-transparent")}>
+        <Check size={10} strokeWidth={3.4} aria-hidden />
+      </span>
+      {children}
+    </span>
   );
 }
 
 export function SignupForm({ redirectTo }: { redirectTo: string }) {
   const [state, action, pending] = useActionState<AuthFormState, FormData>(signup, undefined);
+  const [pw, setPw] = useState("");
   return (
     <div>
-      <form action={action} className="space-y-4" noValidate>
+      <form action={action} className="space-y-3.5" noValidate>
         <input type="hidden" name="redirect" value={redirectTo} />
-        {state?.error && (
-          <p role="alert" className="rounded-[12px] bg-[color:var(--color-danger)]/8 p-3 text-sm text-[color:var(--color-danger)]">
-            {state.error}
-          </p>
-        )}
-        <div>
-          <label className="label" htmlFor="name">
-            Full name
-          </label>
-          <input id="name" name="name" autoComplete="name" className="field" defaultValue={state?.fields?.name} aria-invalid={Boolean(state?.fieldErrors?.name)} required data-testid="signup-name" />
-          <FieldError msg={state?.fieldErrors?.name} />
+        <FormAlert msg={state?.error} />
+        <FloatingField
+          id="name"
+          name="name"
+          label="Full name"
+          autoComplete="name"
+          defaultValue={state?.fields?.name}
+          required
+          error={state?.fieldErrors?.name}
+          data-testid="signup-name"
+        />
+        <FloatingField
+          id="email"
+          name="email"
+          label="Email"
+          type="email"
+          autoComplete="email"
+          inputMode="email"
+          defaultValue={state?.fields?.email}
+          required
+          error={state?.fieldErrors?.email}
+          data-testid="signup-email"
+        />
+        <PasswordField
+          autoComplete="new-password"
+          error={state?.fieldErrors?.password}
+          testId="signup-password"
+          onValue={setPw}
+          hint={
+            <div className="flex flex-wrap gap-x-4 gap-y-1.5 px-1" aria-label="Password requirements">
+              <Requirement ok={pw.length >= 8}>8 or more characters</Requirement>
+              <Requirement ok={/[A-Za-z]/.test(pw)}>A letter</Requirement>
+              <Requirement ok={/[0-9]/.test(pw)}>A number</Requirement>
+            </div>
+          }
+        />
+        <div className="pt-2.5">
+          <SubmitButton pending={pending} idle="Create account" busy="Creating your account…" testId="signup-submit" />
         </div>
-        <div>
-          <label className="label" htmlFor="email">
-            Email
-          </label>
-          <input id="email" name="email" type="email" autoComplete="email" className="field" defaultValue={state?.fields?.email} aria-invalid={Boolean(state?.fieldErrors?.email)} required data-testid="signup-email" />
-          <FieldError msg={state?.fieldErrors?.email} />
-        </div>
-        <div>
-          <label className="label" htmlFor="password">
-            Password
-          </label>
-          <PasswordInput name="password" autoComplete="new-password" invalid={Boolean(state?.fieldErrors?.password)} testId="signup-password" />
-          <p className="mt-1.5 text-xs text-[color:var(--color-graphite)]">At least 8 characters, with a letter and a number.</p>
-          <FieldError msg={state?.fieldErrors?.password} />
-        </div>
-        <button className="btn btn-primary w-full" disabled={pending} data-testid="signup-submit">
-          {pending ? "Creating your account…" : "Create account"}
-        </button>
       </form>
-      <p className="mt-6 text-center text-sm text-[color:var(--color-graphite)]">
+      <p className="mt-4 text-center text-[12px] leading-snug text-ink-3">This is a demo store. No real payments are taken.</p>
+      <p className="mt-6 text-center text-[15px] text-ink-2">
         Already have an account?{" "}
-        <Link href={`/login?redirect=${encodeURIComponent(redirectTo)}`} className="font-semibold text-[color:var(--color-cobalt)] hover:underline">
-          Log in
+        <Link href={`/login?redirect=${encodeURIComponent(redirectTo)}`} className="link link-chevron">
+          Sign in
         </Link>
       </p>
     </div>

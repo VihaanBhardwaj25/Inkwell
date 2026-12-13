@@ -14,11 +14,11 @@ import { Modal } from "./ui";
 
 const SUGGESTIONS = ["Gel pen", "Watercolour", "Geometry box", "Kokuyo", "Sketchbook", "Faber-Castell"];
 
-const QUICK_LINKS: { label: string; href?: string; kit?: true }[] = [
+const QUICK_LINKS: { label: string; href: string | null }[] = [
   { label: "Shop all products", href: "/shop" },
   ...CATEGORIES.map((c) => ({ label: c.label, href: `/shop?category=${c.slug}` })),
   { label: "Class lists", href: "/class-lists" },
-  { label: "AI Kit Builder", kit: true },
+  { label: "AI Kit Builder", href: null }, // opens the Kit Builder modal
 ];
 
 export function SearchOverlay({ open, onClose }: { open: boolean; onClose: () => void }) {
@@ -64,16 +64,20 @@ export function SearchOverlay({ open, onClose }: { open: boolean; onClose: () =>
     onClose();
     openKitBuilder(term);
   };
+  const go = (href: string) => {
+    onClose();
+    router.push(href);
+  };
 
   // Everything the arrow keys can land on, in visual order.
   type Item = { key: string; go: () => void };
   const items: Item[] = showResults
     ? [
-        ...showResults.map((p) => ({ key: `p-${p.id}`, go: () => (onClose(), router.push(`/products/${p.slug}`)) })),
+        ...showResults.map((p) => ({ key: `p-${p.id}`, go: () => go(`/products/${p.slug}`) })),
         ...(showResults.length ? [{ key: "all", go: () => submit(term) }] : []),
       ]
     : !loading
-      ? QUICK_LINKS.map((l) => ({ key: `l-${l.label}`, go: () => (l.kit ? openKit() : (onClose(), router.push(l.href!))) }))
+      ? QUICK_LINKS.map((l) => ({ key: `l-${l.label}`, go: () => (l.href ? go(l.href) : openKit()) }))
       : [];
   const activeIndex = active.q === q ? Math.min(active.i, items.length - 1) : -1;
   const optionId = (key: string) => `${listId}-${key}`;
@@ -135,13 +139,13 @@ export function SearchOverlay({ open, onClose }: { open: boolean; onClose: () =>
         />
       </form>
 
-      <div id={listId} role="listbox" aria-label="Search suggestions" className="max-h-[min(62vh,560px)] overflow-y-auto overscroll-contain px-2.5 pb-3 pt-2 sm:px-4 sm:pb-4">
+      <div id={listId} className="max-h-[min(62vh,560px)] overflow-y-auto overscroll-contain px-2.5 pb-3 pt-2 sm:px-4 sm:pb-4">
         {/* Empty: quick links + popular searches */}
         {!showResults && !loading && (
           <div className="grid gap-x-8 gap-y-5 px-2.5 pt-3 sm:grid-cols-[1.1fr_1fr] sm:px-3">
             <section>
               <p className="t-micro mb-1.5 px-3 font-medium text-ink-3">Quick links</p>
-              <ul>
+              <ul role="listbox" aria-label="Quick links">
                 {QUICK_LINKS.map((l) => {
                   const key = `l-${l.label}`;
                   const cls = clsx(
@@ -151,7 +155,7 @@ export function SearchOverlay({ open, onClose }: { open: boolean; onClose: () =>
                   const inner = (
                     <>
                       <ArrowRight size={15} strokeWidth={2} className={clsx("shrink-0 transition-transform", isActive(key) ? "translate-x-0.5 text-ink-2" : "text-ink-3")} />
-                      {l.kit ? (
+                      {!l.href ? (
                         <span className="inline-flex items-center gap-1.5">
                           <span className="ai-text">{l.label}</span>
                           <Sparkles size={13} className="text-[#bf5af2]" />
@@ -163,14 +167,14 @@ export function SearchOverlay({ open, onClose }: { open: boolean; onClose: () =>
                   );
                   return (
                     <li key={key} id={optionId(key)} role="option" aria-selected={isActive(key)} onMouseMove={hover(key)}>
-                      {l.kit ? (
+                      {l.href ? (
+                        <Link href={l.href} tabIndex={-1} onClick={onClose} className={cls}>
+                          {inner}
+                        </Link>
+                      ) : (
                         <button type="button" tabIndex={-1} onClick={openKit} className={cls}>
                           {inner}
                         </button>
-                      ) : (
-                        <Link href={l.href!} tabIndex={-1} onClick={onClose} className={cls}>
-                          {inner}
-                        </Link>
                       )}
                     </li>
                   );
@@ -231,7 +235,7 @@ export function SearchOverlay({ open, onClose }: { open: boolean; onClose: () =>
         {showResults && showResults.length > 0 && (
           <div className={clsx("transition-opacity duration-200", loading && "opacity-60")}>
             <p className="t-micro px-3 pb-1.5 pt-2 font-medium text-ink-3 sm:px-4">Products</p>
-            <ul>
+            <ul role="listbox" aria-label="Products">
               {showResults.map((p) => {
                 const key = `p-${p.id}`;
                 return (
@@ -260,25 +264,22 @@ export function SearchOverlay({ open, onClose }: { open: boolean; onClose: () =>
                   </li>
                 );
               })}
+              <li id={optionId("all")} role="option" aria-selected={isActive("all")} onMouseMove={hover("all")} className="mt-1 border-t border-black/[0.06] pt-1">
+                <button
+                  type="button"
+                  tabIndex={-1}
+                  onClick={() => submit(term)}
+                  className={clsx(
+                    "flex h-12 w-full items-center gap-3 rounded-[14px] px-3 text-left text-[15px] font-medium text-link transition-colors sm:px-4",
+                    isActive("all") ? "bg-black/[0.05]" : "hover:bg-black/[0.035]",
+                  )}
+                >
+                  <Search size={16} strokeWidth={2.2} className="shrink-0" />
+                  <span className="min-w-0 flex-1 truncate">See all results for “{term}”</span>
+                  <CornerDownLeft size={15} className="hidden shrink-0 text-ink-3 sm:block" aria-hidden />
+                </button>
+              </li>
             </ul>
-            <div className="mt-1 border-t border-black/[0.06] pt-1">
-              <button
-                type="button"
-                id={optionId("all")}
-                role="option"
-                aria-selected={isActive("all")}
-                onMouseMove={hover("all")}
-                onClick={() => submit(term)}
-                className={clsx(
-                  "flex h-12 w-full items-center gap-3 rounded-[14px] px-3 text-left text-[15px] font-medium text-link transition-colors sm:px-4",
-                  isActive("all") ? "bg-black/[0.05]" : "hover:bg-black/[0.035]",
-                )}
-              >
-                <Search size={16} strokeWidth={2.2} className="shrink-0" />
-                <span className="min-w-0 flex-1 truncate">See all results for “{term}”</span>
-                <CornerDownLeft size={15} className="hidden shrink-0 text-ink-3 sm:block" aria-hidden />
-              </button>
-            </div>
           </div>
         )}
       </div>

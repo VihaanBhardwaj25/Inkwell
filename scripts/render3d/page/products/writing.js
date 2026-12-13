@@ -62,46 +62,48 @@ export function fountainPen(p) {
   const bodyMat = M.plastic("#ffffff", { rough: 0.3, clearcoat: 0.7, ccRough: 0.08, extra: { map: print } });
   const barrel = mesh(sweep(hex, barrelProfile, { uvSwap: true }), bodyMat);
 
-  // --- grip section: triangular-ish, tapering, slight flare at the front
-  const gripMat = M.plastic(M.shade(bodyC, -0.15), { rough: 0.4, clearcoat: 0.3 });
+  // --- grip section: soft triangular profile with a flared lip, turned 60° so the nib faces the camera
+  const gripMat = M.plastic(M.shade(bodyC, 0.04), { rough: 0.42, clearcoat: 0.35 });
   const tri = polygonSection(3, 0.62, 16, 4, Math.PI);
   const gripProfile = prof(
     [
-      [0.5, L - 0.05],
-      [0.52, L + 0.25],
+      [0.47, L - 0.3],
+      [0.5, L + 0.05],
       [0.47, L + 1.6],
-      [0.44, L + 2.15],
-      [0.5, L + 2.35],
-      [0.46, L + 2.45],
+      [0.43, L + 2.12],
+      [0.5, L + 2.32],
+      [0.44, L + 2.45],
+      [0.3, L + 2.45],
     ],
-    0.08,
+    [0, 0.06, 0.3, 0.1, 0.08, 0.04, 0],
     0.08,
     8,
   );
   const grip = mesh(sweep(tri, gripProfile), gripMat);
-  // threads ring between barrel and grip
-  const ring = mesh(lathe(prof([[0.5, L - 0.2], [0.535, L - 0.15], [0.535, L + 0.12], [0.5, L + 0.2]], 0.02, 0.05), 96), M.plastic("#1d2026", { rough: 0.5 }));
-
-  // --- nib + feed
+  // shoulder ring that closes the barrel onto the grip
+  const ring = mesh(
+    lathe(prof([[0.0, L - 0.02], [0.52, L - 0.02], [0.53, L + 0.04], [0.5, L + 0.1]], 0.02, 0.05), 96),
+    M.plastic(M.shade(bodyC, -0.25), { rough: 0.45 }),
+  );
   const nib = fountainNib(L + 2.1, 0.4, 2.35, { smiley: true, brand: "PILOT", grade: "F" });
+  const front = group([grip, nib]);
+  front.rotation.y = Math.PI / 3;
+  const pen = group([barrel, ring, front]);
 
-  const pen = group([barrel, ring, grip, nib]);
-
-  // --- cap: round with an anti-roll flat, domed top, open mouth showing the dark inner cap
+  // --- cap: round with an anti-roll flat, domed top, dark inner cap in the mouth
   const CL = 5.9,
     cr = 0.72;
   const capSec = flatCircleSection(144, 0.84, 0.04);
   const capProfile = prof(
     [
-      [0.58, 0.35],
-      [0.58, 0.0],
-      [cr * 0.98, 0.0],
+      [0.6, 0.0],
+      [cr * 0.97, 0.0],
       [cr, 0.4],
       [cr, CL - 0.9],
       [cr * 0.82, CL - 0.08],
       [0, CL],
     ],
-    [0, 0.03, 0.06, 0.1, 0.5, 0.35, 0],
+    [0, 0.05, 0.1, 0.5, 0.35, 0],
     0.18,
     10,
   );
@@ -114,8 +116,12 @@ export function fountainPen(p) {
   );
   const capMat = M.plastic("#ffffff", { rough: 0.28, clearcoat: 0.8, ccRough: 0.06, extra: { map: capPrint } });
   const cap = mesh(sweep(capSec, capProfile, { uvSwap: true }), capMat);
-  const inner = mesh(new THREE.CircleGeometry(0.56, 48).rotateX(Math.PI / 2), M.satin("#14161a", { rough: 0.6 }), { pos: [0, 0.6, 0] });
-  const capG = group([cap, inner]);
+  // cavity (profile top→bottom so normals face inward)
+  const cavity = mesh(
+    lathe(prof([[0, 2.6], [0.5, 2.6], [0.56, 0.3], [0.6, 0.0]], 0.15, 0.2), 96),
+    M.satin(M.shade(capC, -0.55), { rough: 0.7 }),
+  );
+  const capG = group([cap, cavity]);
 
   // flats: barrel lies on its 0° face; cap lies on its flat (+x side → down)
   const penObj = place(pen, { yaw: 38, roll: 0, x: 0.4, z: 0.9 });
