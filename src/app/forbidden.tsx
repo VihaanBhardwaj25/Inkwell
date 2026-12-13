@@ -17,11 +17,11 @@ export function ForbiddenView() {
           <Lock size={24} strokeWidth={1.8} />
         </span>
       </div>
-      <h1 className="t-headline mt-6 animate-fade-up [animation-delay:80ms]">This area is for InkWell admins.</h1>
-      <p className="t-lead mt-3 max-w-[32rem] animate-fade-up [animation-delay:140ms]">
+      <h1 className="t-headline mt-6 animate-fade-up" style={{ animationDelay: "80ms" }}>This area is for InkWell admins.</h1>
+      <p className="t-lead mt-3 max-w-[32rem] animate-fade-up" style={{ animationDelay: "140ms" }}>
         Your account doesn&apos;t have permission to open the admin dashboard. If you manage the store, sign out and sign in with an admin account.
       </p>
-      <div className="mt-9 flex w-full flex-col justify-center gap-3 animate-fade-up [animation-delay:200ms] sm:w-auto sm:flex-row">
+      <div className="mt-9 flex w-full flex-col justify-center gap-3 animate-fade-up sm:w-auto sm:flex-row" style={{ animationDelay: "200ms" }}>
         <form action={logout}>
           <button className="btn btn-primary min-h-11 w-full sm:w-auto">Sign out to switch account</button>
         </form>
