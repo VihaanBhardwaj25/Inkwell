@@ -146,7 +146,7 @@ export function DeleteClassListButton({ id, name }: { id: number; name: string }
           <h2 className="mt-4 pr-8 text-[21px] font-semibold leading-snug tracking-[-0.022em]">Delete “{name}”?</h2>
           <p className="mt-2 text-[15px] text-ink-2">Shoppers will no longer see this list. Products in it are not affected. This can&apos;t be undone.</p>
           <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-            <button type="button" className="btn btn-secondary btn-sm" onClick={() => setOpen(false)} disabled={pending} data-autofocus>
+            <button type="button" className="btn btn-sm bg-black/[0.06] text-ink hover:bg-black/[0.1]" onClick={() => setOpen(false)} disabled={pending} data-autofocus>
               Cancel
             </button>
             <button
