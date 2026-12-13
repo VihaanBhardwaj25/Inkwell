@@ -117,10 +117,7 @@ export function EmptyState({ icon, title, children, className }: { icon?: ReactN
 /** Square product thumbnail tile (images are transparent renders, so they sit on bg-tile). */
 export function ThumbTile({ children, size = 44, className }: { children: ReactNode; size?: number; className?: string }) {
   return (
-    <span
-      className={clsx("relative block shrink-0 overflow-hidden rounded-[12px] bg-tile", className)}
-      style={{ width: size, height: size }}
-    >
+    <span className={clsx("relative block shrink-0 overflow-hidden rounded-[12px] bg-tile", className)} style={{ width: size, height: size }}>
       {children}
     </span>
   );

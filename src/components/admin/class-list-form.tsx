@@ -89,7 +89,9 @@ export function ClassListForm({
     searchRef.current?.focus();
   };
 
-  const sameItems = items.length === initial.items.length && items.every((i, idx) => i.productId === initial.items[idx]?.productId && i.quantity === initial.items[idx]?.quantity);
+  const sameItems =
+    items.length === initial.items.length &&
+    items.every((i, idx) => i.productId === initial.items[idx]?.productId && i.quantity === initial.items[idx]?.quantity);
   const dirty =
     name !== initial.name ||
     grade !== initial.gradeLabel ||
@@ -406,7 +408,9 @@ export function ClassListForm({
                 {items.length} {items.length === 1 ? "product" : "products"} · {totals.itemCount} {totals.itemCount === 1 ? "piece" : "pieces"}
               </p>
               <p className="mt-3 text-[24px] font-semibold leading-none tracking-[-0.025em] xl:text-[28px]">{formatINR(totals.merchandiseTotal)}</p>
-              {totals.bulkDiscount > 0 && <p className="mt-1.5 text-[13px] font-medium text-success">Includes {formatINR(totals.bulkDiscount)} bulk discount</p>}
+              {totals.bulkDiscount > 0 && (
+                <p className="mt-1.5 text-[13px] font-medium text-success">Includes {formatINR(totals.bulkDiscount)} bulk discount</p>
+              )}
               {outOfStock > 0 && (
                 <p className="mt-1.5 text-[13px] text-warning">
                   {outOfStock} {outOfStock === 1 ? "item is" : "items are"} out of stock

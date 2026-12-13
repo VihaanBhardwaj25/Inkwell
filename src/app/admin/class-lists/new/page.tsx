@@ -13,7 +13,15 @@ export const metadata: Metadata = { title: "New class list" };
 export default async function NewClassList() {
   await requireAdmin("/admin/class-lists/new");
   const all = await db
-    .select({ id: products.id, name: products.name, brand: products.brand, price: products.price, stock: products.stock, imageUrl: products.imageUrl, category: products.category })
+    .select({
+      id: products.id,
+      name: products.name,
+      brand: products.brand,
+      price: products.price,
+      stock: products.stock,
+      imageUrl: products.imageUrl,
+      category: products.category,
+    })
     .from(products)
     .orderBy(asc(products.brand));
   return (

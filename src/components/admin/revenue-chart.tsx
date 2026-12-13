@@ -139,21 +139,21 @@ export function RevenueChart({ days }: { days: RevenueDay[] }) {
         {/* x labels */}
         <div className="relative ml-12 mt-2 h-4" aria-hidden>
           {days.map((d, i) =>
-            i % labelEvery === 0 || i === n - 1 ? (
-              (i === n - 1 || n - 1 - i >= labelEvery / 2) && (
-                <span
-                  key={d.key}
-                  className={clsx(
-                    "absolute top-0 whitespace-nowrap text-[11px] text-ink-3",
-                    i === 0 ? "translate-x-0" : i === n - 1 ? "-translate-x-full" : "-translate-x-1/2",
-                  )}
-                  style={{ left: i === n - 1 ? "100%" : i === 0 ? "0%" : `${((i + 0.5) / n) * 100}%` }}
-                  data-tabular
-                >
-                  {i === n - 1 ? "Today" : d.label}
-                </span>
-              )
-            ) : null,
+            i % labelEvery === 0 || i === n - 1
+              ? (i === n - 1 || n - 1 - i >= labelEvery / 2) && (
+                  <span
+                    key={d.key}
+                    className={clsx(
+                      "absolute top-0 whitespace-nowrap text-[11px] text-ink-3",
+                      i === 0 ? "translate-x-0" : i === n - 1 ? "-translate-x-full" : "-translate-x-1/2",
+                    )}
+                    style={{ left: i === n - 1 ? "100%" : i === 0 ? "0%" : `${((i + 0.5) / n) * 100}%` }}
+                    data-tabular
+                  >
+                    {i === n - 1 ? "Today" : d.label}
+                  </span>
+                )
+              : null,
           )}
         </div>
       </div>

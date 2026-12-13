@@ -11,7 +11,11 @@ export default async function NewProductPage() {
   await requireAdmin("/admin/products/new");
   return (
     <div>
-      <PageHeader title="Add a product" description="It goes live in the shop as soon as you create it." back={{ href: "/admin/products", label: "Products" }} />
+      <PageHeader
+        title="Add a product"
+        description="It goes live in the shop as soon as you create it."
+        back={{ href: "/admin/products", label: "Products" }}
+      />
       <ProductForm
         action={createProduct}
         mode="create"

@@ -35,8 +35,9 @@ export default async function AdminOrder({ params }: { params: Promise<{ id: str
       .from(orders)
       .where(and(eq(orders.userId, order.userId), ne(orders.status, "cancelled"))),
   ]);
-  const placed = order.createdAt.toLocaleString("en-IN", { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit", timeZone: TZ });
-  const updated = order.updatedAt.toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: TZ });
+  // Dates only: the receipt below prints the exact time.
+  const placed = order.createdAt.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: TZ });
+  const updated = order.updatedAt.toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: TZ });
   const pieces = order.items.reduce((n, i) => n + i.quantity, 0);
 
   return (
@@ -56,7 +57,7 @@ export default async function AdminOrder({ params }: { params: Promise<{ id: str
           <div className="flex flex-wrap items-center justify-between gap-3">
             <OrderStatusSelect orderId={order.id} status={order.status} size="md" />
             <span className="text-[13px] text-ink-3" data-tabular>
-              Updated {updated}
+              Last updated {updated}
             </span>
           </div>
           <dl className="mt-5 grid grid-cols-3 gap-2 text-center" data-tabular>
@@ -101,7 +102,11 @@ export default async function AdminOrder({ params }: { params: Promise<{ id: str
               </li>
             )}
             <li>
-              <a href={`tel:+91${order.phone}`} className="-mx-2 flex items-center gap-2.5 rounded-[10px] px-2 py-1.5 text-link transition hover:bg-tile" data-tabular>
+              <a
+                href={`tel:+91${order.phone}`}
+                className="-mx-2 flex items-center gap-2.5 rounded-[10px] px-2 py-1.5 text-link transition hover:bg-tile"
+                data-tabular
+              >
                 <Phone size={15} className="shrink-0 text-ink-3" aria-hidden />
                 +91 {order.phone}
               </a>

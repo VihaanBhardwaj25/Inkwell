@@ -53,7 +53,12 @@ export function OrderStatusSelect({ orderId, status, size = "sm" }: { orderId: s
       {pending ? (
         <Loader2 size={14} className={clsx("pointer-events-none absolute animate-spin text-ink-2", size === "md" ? "right-3.5" : "right-2.5")} aria-hidden />
       ) : (
-        <ChevronDown size={14} strokeWidth={2.2} className={clsx("pointer-events-none absolute text-ink-2", size === "md" ? "right-3.5" : "right-2.5")} aria-hidden />
+        <ChevronDown
+          size={14}
+          strokeWidth={2.2}
+          className={clsx("pointer-events-none absolute text-ink-2", size === "md" ? "right-3.5" : "right-2.5")}
+          aria-hidden
+        />
       )}
     </span>
   );
@@ -83,10 +88,7 @@ export function StockAdjuster({ productId, stock }: { productId: number; stock: 
         <Minus size={13} strokeWidth={2.2} />
       </button>
       <span
-        className={clsx(
-          "min-w-[2.4rem] text-center text-[13px] font-semibold",
-          value === 0 ? "text-danger" : value <= 10 ? "text-warning" : "text-ink",
-        )}
+        className={clsx("min-w-[2.4rem] text-center text-[13px] font-semibold", value === 0 ? "text-danger" : value <= 10 ? "text-warning" : "text-ink")}
         data-testid="admin-stock"
       >
         {value}
@@ -146,7 +148,13 @@ export function DeleteClassListButton({ id, name }: { id: number; name: string }
           <h2 className="mt-4 pr-8 text-[21px] font-semibold leading-snug tracking-[-0.022em]">Delete “{name}”?</h2>
           <p className="mt-2 text-[15px] text-ink-2">Shoppers will no longer see this list. Products in it are not affected. This can&apos;t be undone.</p>
           <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-            <button type="button" className="btn btn-sm bg-black/[0.06] text-ink hover:bg-black/[0.1]" onClick={() => setOpen(false)} disabled={pending} data-autofocus>
+            <button
+              type="button"
+              className="btn btn-sm bg-black/[0.06] text-ink hover:bg-black/[0.1]"
+              onClick={() => setOpen(false)}
+              disabled={pending}
+              data-autofocus
+            >
               Cancel
             </button>
             <button

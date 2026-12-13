@@ -28,7 +28,15 @@ export default async function EditClassList({ params }: { params: Promise<{ id: 
       .where(eq(classListItems.classListId, lid))
       .orderBy(asc(classListItems.position)),
     db
-      .select({ id: products.id, name: products.name, brand: products.brand, price: products.price, stock: products.stock, imageUrl: products.imageUrl, category: products.category })
+      .select({
+        id: products.id,
+        name: products.name,
+        brand: products.brand,
+        price: products.price,
+        stock: products.stock,
+        imageUrl: products.imageUrl,
+        category: products.category,
+      })
       .from(products)
       .orderBy(asc(products.brand)),
   ]);

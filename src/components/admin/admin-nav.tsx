@@ -56,7 +56,10 @@ export function AdminNav({ name, email, counts }: { name: string; email: string;
       <div className="glass sticky top-[52px] z-30 border-b border-hair lg:hidden">
         <LayoutGroup id="admin-tabs">
           <nav aria-label="Admin" className="flex items-center">
-            <div ref={barRef} className="no-scrollbar flex min-w-0 flex-1 items-center gap-1 overflow-x-auto px-4 py-2 [mask-image:linear-gradient(to_right,#000_calc(100%-28px),transparent)] sm:px-5">
+            <div
+              ref={barRef}
+              className="no-scrollbar flex min-w-0 flex-1 items-center gap-1 overflow-x-auto px-4 py-2 [mask-image:linear-gradient(to_right,#000_calc(100%-28px),transparent)] sm:px-5"
+            >
               {LINKS.map((l) => {
                 const active = isActive(l);
                 const n = l.badge ? counts[l.badge] : 0;
@@ -70,7 +73,9 @@ export function AdminNav({ name, email, counts }: { name: string; email: string;
                       active ? "text-white" : "text-ink-2 hover:text-ink",
                     )}
                   >
-                    {active && <motion.span layoutId="admin-tab-pill" transition={reduce ? { duration: 0 } : SPRING} className="absolute inset-0 rounded-full bg-ink" />}
+                    {active && (
+                      <motion.span layoutId="admin-tab-pill" transition={reduce ? { duration: 0 } : SPRING} className="absolute inset-0 rounded-full bg-ink" />
+                    )}
                     <span className="relative">{l.label}</span>
                     {n > 0 && l.badge && (
                       <span
@@ -88,10 +93,7 @@ export function AdminNav({ name, email, counts }: { name: string; email: string;
                 );
               })}
             </div>
-            <Link
-              href="/"
-              className="mr-3 flex h-9 shrink-0 items-center gap-1 rounded-full pl-3 pr-2.5 text-[14px] font-medium text-link sm:mr-4"
-            >
+            <Link href="/" className="mr-3 flex h-9 shrink-0 items-center gap-1 rounded-full pl-3 pr-2.5 text-[14px] font-medium text-link sm:mr-4">
               Store
               <ArrowUpRight size={15} strokeWidth={2} aria-hidden />
             </Link>
@@ -134,7 +136,12 @@ export function AdminNav({ name, email, counts }: { name: string; email: string;
                         className="absolute inset-0 rounded-[12px] bg-white shadow-[0_1px_2px_rgb(0_0_0/0.06),0_0_0_0.5px_rgb(0_0_0/0.06),0_4px_12px_-4px_rgb(0_0_0/0.08)]"
                       />
                     )}
-                    <l.icon size={18} strokeWidth={1.8} aria-hidden className={clsx("relative transition-colors", active ? "text-accent" : "text-ink-2 group-hover:text-ink")} />
+                    <l.icon
+                      size={18}
+                      strokeWidth={1.8}
+                      aria-hidden
+                      className={clsx("relative transition-colors", active ? "text-accent" : "text-ink-2 group-hover:text-ink")}
+                    />
                     <span className="relative">{l.label}</span>
                     {n > 0 && l.badge && (
                       <span
@@ -160,7 +167,12 @@ export function AdminNav({ name, email, counts }: { name: string; email: string;
             href="/"
             className="group flex h-10 items-center gap-3 rounded-[12px] px-2.5 text-[14px] font-medium text-ink/80 transition hover:bg-black/[0.04] hover:text-ink"
           >
-            <ArrowUpRight size={18} strokeWidth={1.8} aria-hidden className="text-ink-2 transition group-hover:-translate-y-px group-hover:translate-x-px group-hover:text-ink" />
+            <ArrowUpRight
+              size={18}
+              strokeWidth={1.8}
+              aria-hidden
+              className="text-ink-2 transition group-hover:-translate-y-px group-hover:translate-x-px group-hover:text-ink"
+            />
             View store
           </Link>
 

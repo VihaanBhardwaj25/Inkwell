@@ -22,7 +22,24 @@ type Values = {
   isActive: boolean;
 };
 
-const BRANDS = ["Apsara", "Brustro", "Camlin", "Casio", "Cello", "Classmate", "Doms", "Faber-Castell", "JK Paper", "Kangaro", "Kokuyo", "Navneet", "Pilot", "Staedtler", "Tombow", "Uni-ball"];
+const BRANDS = [
+  "Apsara",
+  "Brustro",
+  "Camlin",
+  "Casio",
+  "Cello",
+  "Classmate",
+  "Doms",
+  "Faber-Castell",
+  "JK Paper",
+  "Kangaro",
+  "Kokuyo",
+  "Navneet",
+  "Pilot",
+  "Staedtler",
+  "Tombow",
+  "Uni-ball",
+];
 
 const inr = new Intl.NumberFormat("en-IN", { maximumFractionDigits: 2 });
 
@@ -89,7 +106,14 @@ export function ProductForm({
   const stockNum = Number(v.stock);
   const stockOk = v.stock.trim() !== "" && Number.isFinite(stockNum);
   const stockInfo = stockOk ? stockState(stockNum) : null;
-  const tags = Array.from(new Set(v.tags.split(",").map((t) => t.trim().toLowerCase()).filter(Boolean))).slice(0, 16);
+  const tags = Array.from(
+    new Set(
+      v.tags
+        .split(",")
+        .map((t) => t.trim().toLowerCase())
+        .filter(Boolean),
+    ),
+  ).slice(0, 16);
   const descLen = v.description.trim().length;
   const previewable = v.imageUrl.startsWith("/") || /^https:\/\/\S+\.\S+/.test(v.imageUrl);
 
@@ -196,8 +220,21 @@ export function ProductForm({
                 data-testid="pf-description"
               />
             </Field>
-            <Field label="Tags" htmlFor="tags" hint={tags.length ? undefined : "Comma separated. Helps search and the AI Kit Builder."} className="sm:col-span-2" labelAside="Optional">
-              <input id="tags" name="tags" className="field" value={v.tags} onChange={(e) => set("tags", e.target.value)} placeholder="watercolour, beginner, school" />
+            <Field
+              label="Tags"
+              htmlFor="tags"
+              hint={tags.length ? undefined : "Comma separated. Helps search and the AI Kit Builder."}
+              className="sm:col-span-2"
+              labelAside="Optional"
+            >
+              <input
+                id="tags"
+                name="tags"
+                className="field"
+                value={v.tags}
+                onChange={(e) => set("tags", e.target.value)}
+                placeholder="watercolour, beginner, school"
+              />
               {tags.length > 0 && (
                 <ul className="mt-2.5 flex flex-wrap gap-1.5" aria-label="Tags">
                   {tags.map((t) => (
@@ -377,7 +414,11 @@ export function ProductForm({
                 <SaveStatus tone="idle">{v.isActive ? "Goes live when created" : "Will be created hidden"}</SaveStatus>
               )}
               {viewHref && (
-                <Link href={viewHref} target="_blank" className="mt-0.5 hidden items-center gap-0.5 text-[13px] text-link hover:underline sm:inline-flex xl:mt-3">
+                <Link
+                  href={viewHref}
+                  target="_blank"
+                  className="mt-0.5 hidden items-center gap-0.5 text-[13px] text-link hover:underline sm:inline-flex xl:mt-3"
+                >
                   View on storefront <ArrowUpRight size={13} aria-hidden />
                 </Link>
               )}

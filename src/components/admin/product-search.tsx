@@ -81,7 +81,11 @@ export function AdminProductSearch({ initial, lowOnly, counts }: { initial: stri
       </label>
 
       <LayoutGroup id="product-filter">
-        <div role="radiogroup" aria-label="Stock filter" className={clsx("inline-flex shrink-0 self-start rounded-full bg-tile p-1 sm:self-auto", pending && "opacity-80")}>
+        <div
+          role="radiogroup"
+          aria-label="Stock filter"
+          className={clsx("inline-flex shrink-0 self-start rounded-full bg-tile p-1 sm:self-auto", pending && "opacity-80")}
+        >
           {segments.map((s) => {
             const on = s.low === lowOnly;
             return (
@@ -91,7 +95,10 @@ export function AdminProductSearch({ initial, lowOnly, counts }: { initial: stri
                 role="radio"
                 aria-checked={on}
                 onClick={() => !on && start(() => router.replace(buildHref(pathname, q, s.low), { scroll: false }))}
-                className={clsx("relative flex h-8 items-center gap-1.5 rounded-full px-3.5 text-[14px] font-medium transition-colors", on ? "text-ink" : "text-ink-2 hover:text-ink")}
+                className={clsx(
+                  "relative flex h-8 items-center gap-1.5 rounded-full px-3.5 text-[14px] font-medium transition-colors",
+                  on ? "text-ink" : "text-ink-2 hover:text-ink",
+                )}
               >
                 {on && (
                   <motion.span

@@ -73,7 +73,10 @@ export default async function AdminProducts({ searchParams }: { searchParams: Pr
                       <ProductImage src={p.imageUrl} alt="" sizes="48px" />
                     </ThumbTile>
                     <div className="min-w-0">
-                      <Link href={`/admin/products/${p.id}`} className="line-clamp-2 font-medium leading-snug text-ink hover:text-link md:line-clamp-1 md:max-w-[22rem]">
+                      <Link
+                        href={`/admin/products/${p.id}`}
+                        className="line-clamp-2 font-medium leading-snug text-ink hover:text-link md:line-clamp-1 md:max-w-[22rem]"
+                      >
                         {p.name}
                       </Link>
                       <p className="mt-0.5 truncate text-[13px] text-ink-2">

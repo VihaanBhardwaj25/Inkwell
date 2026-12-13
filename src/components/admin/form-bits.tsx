@@ -145,7 +145,10 @@ export function ImagePicker({
     <div>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
         <p className="text-[14px] font-medium">
-          {label} <span className="font-normal text-ink-3" data-tabular>{images.length}</span>
+          {label}{" "}
+          <span className="font-normal text-ink-3" data-tabular>
+            {images.length}
+          </span>
         </p>
         <label className="relative w-full sm:w-56">
           <span className="sr-only">Filter {label.toLowerCase()}</span>
@@ -180,7 +183,13 @@ export function ImagePicker({
               )}
               aria-label={`Use ${g.split("/").pop()}`}
             >
-              <Image src={g} alt="" fill sizes="96px" className="object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.06]" />
+              <Image
+                src={g}
+                alt=""
+                fill
+                sizes="96px"
+                className="object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.06]"
+              />
               {on && (
                 <span className="absolute right-1.5 top-1.5 grid h-5 w-5 place-items-center rounded-full bg-accent text-white shadow-[0_1px_4px_rgb(0_0_0/0.25)]">
                   <Check size={12} strokeWidth={3} />
