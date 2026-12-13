@@ -1,6 +1,7 @@
 import { asc } from "drizzle-orm";
 import type { Metadata } from "next";
 import { saveClassList } from "@/app/actions/admin";
+import { PageHeader } from "@/components/admin/admin-ui";
 import { ClassListForm } from "@/components/admin/class-list-form";
 import { db } from "@/db";
 import { products } from "@/db/schema";
@@ -17,7 +18,11 @@ export default async function NewClassList() {
     .orderBy(asc(products.brand));
   return (
     <div>
-      <h1 className="mb-6 text-[2.4rem] leading-tight">New class list</h1>
+      <PageHeader
+        title="New class list"
+        description="A ready-made kit parents can add to their cart in one tap."
+        back={{ href: "/admin/class-lists", label: "Class lists" }}
+      />
       <ClassListForm
         action={saveClassList.bind(null, null)}
         mode="create"

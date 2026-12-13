@@ -1,20 +1,17 @@
-export function InkWellMark({ size = 26 }: { size?: number }) {
+export function InkWellMark({ size = 22, className }: { size?: number; className?: string }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden>
-      <path d="M9 13.5c0-1.4 1.1-2.5 2.5-2.5h9c1.4 0 2.5 1.1 2.5 2.5V25a3 3 0 0 1-3 3h-8a3 3 0 0 1-3-3V13.5Z" fill="#18223f" />
-      <rect x="12" y="6.5" width="8" height="5" rx="1.4" fill="#18223f" />
-      <path d="M10.5 19.2h11v5.6a2 2 0 0 1-2 2h-7a2 2 0 0 1-2-2v-5.6Z" fill="#2340b0" />
-      <path d="M22.5 3.2c.6 1.7 2.4 2.5 2.4 4.4a2.4 2.4 0 0 1-4.8 0c0-1.9 1.8-2.7 2.4-4.4Z" fill="#2340b0" />
-      <path d="M12.6 14.2h1.6v3.4h-1.6z" fill="#fbf8f1" opacity=".55" />
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden className={className}>
+      <path d="M12 1.8c2.9 4.1 7.2 8 7.2 12.6A7.2 7.2 0 0 1 4.8 14.4C4.8 9.8 9.1 5.9 12 1.8Z" fill="currentColor" />
+      <path d="M8.6 14.6a3.4 3.4 0 0 0 3.4 3.4" stroke="#fff" strokeOpacity=".55" strokeWidth="1.6" strokeLinecap="round" fill="none" />
     </svg>
   );
 }
 
-export function Wordmark() {
+export function Wordmark({ className }: { className?: string }) {
   return (
-    <span className="inline-flex items-center gap-2">
+    <span className={`inline-flex items-center gap-1.5 ${className ?? ""}`}>
       <InkWellMark />
-      <span className="font-display text-[1.35rem] leading-none tracking-tight">InkWell</span>
+      <span className="text-[19px] font-semibold leading-none tracking-[-0.035em]">InkWell</span>
     </span>
   );
 }

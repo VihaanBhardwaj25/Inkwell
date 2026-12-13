@@ -1,0 +1,23 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>InkWell studio</title>
+    <script type="importmap">
+      { "imports": { "three": "/three/build/three.module.js", "three/addons/": "/three/examples/jsm/" } }
+    </script>
+    <style>
+      html, body { margin: 0; background: #888; }
+      canvas { display: block; width: 400px !important; height: auto !important; }
+    </style>
+  </head>
+  <body>
+    <script type="module">
+      import { boot } from "./studio.js";
+      boot().then(
+        () => (window.__ready = true),
+        (e) => (window.__error = String(e && e.stack ? e.stack : e)),
+      );
+    </script>
+  </body>
+</html>

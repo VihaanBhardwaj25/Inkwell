@@ -1,8 +1,9 @@
-import { CheckCircle2, ChevronLeft } from "lucide-react";
+import { ChevronLeft } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BuyAgainButton } from "@/components/order-bits";
+import { OrderPlacedBanner } from "@/components/order-placed";
 import { Receipt } from "@/components/receipt";
 import { requireUser } from "@/lib/auth";
 import { getOrderForViewer } from "@/lib/orders";
@@ -18,26 +19,28 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
   if (!order) notFound();
 
   return (
-    <div className="mx-auto max-w-[48rem] px-5 pt-8">
-      <Link href="/orders" className="inline-flex items-center gap-1 text-sm font-medium text-[color:var(--color-graphite)] hover:text-[color:var(--color-ink)]">
-        <ChevronLeft size={16} /> All orders
+    <div className="mx-auto w-full max-w-[920px] px-5 pb-24 pt-6 sm:px-6 sm:pb-32 sm:pt-10">
+      <Link href="/orders" className="link -ml-1 inline-flex min-h-[44px] items-center gap-0.5 px-1 text-[15px]">
+        <ChevronLeft size={17} strokeWidth={2.2} aria-hidden /> All orders
       </Link>
+
       {placed && (
-        <div className="mt-5 flex items-start gap-3 rounded-[18px] bg-[color:var(--color-viridian)]/10 p-5" role="status" data-testid="order-placed">
-          <CheckCircle2 className="mt-0.5 shrink-0 text-[color:var(--color-viridian)]" />
-          <div>
-            <p className="font-display text-2xl">Thank you, your order is placed</p>
-            <p className="mt-1 text-sm text-[color:var(--color-ink-soft)]">
-              We&apos;ve reserved the stock and will pack it shortly. This was a test payment, so nothing was charged.
-            </p>
-          </div>
+        <div className="mt-4">
+          <OrderPlacedBanner orderNumber={order.orderNumber} />
         </div>
       )}
-      <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-[2.2rem] leading-tight">Receipt</h1>
+
+      <div className="mt-8 flex flex-wrap items-end justify-between gap-x-6 gap-y-4 sm:mt-10">
+        <div>
+          <h1 className="t-headline">Receipt</h1>
+          <p className="mt-2 text-[17px] text-ink-2">
+            {order.orderNumber} · {order.createdAt.toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}
+          </p>
+        </div>
         <BuyAgainButton orderId={order.id} />
       </div>
-      <div className="mt-5">
+
+      <div className="mt-7">
         <Receipt order={order} />
       </div>
     </div>

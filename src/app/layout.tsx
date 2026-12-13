@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Hanken_Grotesk, Kalam, Young_Serif } from "next/font/google";
+import { Inter } from "next/font/google";
 import type { ReactNode } from "react";
 import { Toaster } from "sonner";
 import { CartDrawer } from "@/components/cart-drawer";
@@ -11,20 +11,18 @@ import { getCurrentUser } from "@/lib/auth";
 import { getCart } from "@/lib/cart";
 import "./globals.css";
 
-const display = Young_Serif({ weight: "400", subsets: ["latin"], variable: "--font-young-serif", display: "swap" });
-const sans = Hanken_Grotesk({ subsets: ["latin"], variable: "--font-hanken", display: "swap" });
-const hand = Kalam({ weight: ["400", "700"], subsets: ["latin"], variable: "--font-kalam", display: "swap" });
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap", axes: ["opsz"] });
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://inkwell-stationery-eta.vercel.app"),
   title: { default: "InkWell — Stationery & Art Supplies", template: "%s · InkWell" },
   description:
-    "Pens, notebooks, paints and ready-made class lists from Camlin, Faber-Castell, Classmate, Staedtler, Pilot, Kokuyo and more — with 10% off when you buy 10 or more.",
+    "Pens, paper and paints from Camlin, Faber-Castell, Classmate, Staedtler, Pilot, Kokuyo and more — with ready-made class lists, an AI Kit Builder and 10% off when you buy 10 or more.",
   openGraph: { siteName: "InkWell", type: "website", locale: "en_IN" },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#efe8da",
+  themeColor: "#ffffff",
   width: "device-width",
   initialScale: 1,
 };
@@ -33,9 +31,12 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   const user = await getCurrentUser();
   const cart = user ? await getCart(user.id) : { lines: [], labelName: null };
   return (
-    <html lang="en-IN" className={`${display.variable} ${sans.variable} ${hand.variable}`}>
+    <html lang="en-IN" className={inter.variable}>
       <body className="flex min-h-dvh flex-col">
-        <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[100] focus:rounded-full focus:bg-[color:var(--color-ink)] focus:px-4 focus:py-2 focus:text-white">
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[100] focus:rounded-full focus:bg-ink focus:px-4 focus:py-2 focus:text-white"
+        >
           Skip to content
         </a>
         <CartProvider user={user} initialCart={cart}>
@@ -49,11 +50,13 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
             <KitBuilderModal />
             <Toaster
               position="bottom-center"
+              offset={24}
               toastOptions={{
                 classNames: {
-                  toast: "!rounded-[16px] !bg-[color:var(--color-paper)] !text-[color:var(--color-ink)] !shadow-[var(--shadow-lift)] !border-[color:var(--color-ink)]/10 whitespace-pre-line",
-                  description: "!text-[color:var(--color-ink-soft)]",
-                  actionButton: "!bg-[color:var(--color-ink)] !text-white !rounded-full",
+                  toast:
+                    "!rounded-[18px] !border-0 !bg-white/85 !backdrop-blur-2xl !text-ink !shadow-[0_12px_40px_-8px_rgb(0_0_0/0.22)] !px-4 !py-3.5 whitespace-pre-line !text-[15px] !font-medium",
+                  description: "!text-ink-2 !font-normal",
+                  actionButton: "!bg-accent !text-white !rounded-full !px-3 !font-medium",
                 },
               }}
             />

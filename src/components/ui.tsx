@@ -8,14 +8,14 @@ import { stockState } from "@/lib/catalog";
 
 export function Stars({ value, size = 14, className }: { value: number; size?: number; className?: string }) {
   return (
-    <span className={clsx("inline-flex items-center gap-[2px]", className)} aria-label={`${value.toFixed(1)} out of 5 stars`} role="img">
+    <span className={clsx("inline-flex items-center gap-[1px]", className)} aria-label={`${value.toFixed(1)} out of 5 stars`} role="img">
       {[1, 2, 3, 4, 5].map((i) => {
         const fill = Math.max(0, Math.min(1, value - (i - 1)));
         return (
           <span key={i} className="relative inline-block" style={{ width: size, height: size }}>
-            <Star aria-hidden size={size} className="absolute inset-0 text-[color:var(--color-ochre)]/30" fill="currentColor" strokeWidth={0} />
+            <Star aria-hidden size={size} className="absolute inset-0 text-[#d2d2d7]" fill="currentColor" strokeWidth={0} />
             <span className="absolute inset-0 overflow-hidden" style={{ width: `${fill * 100}%` }}>
-              <Star aria-hidden size={size} className="text-[color:var(--color-ochre)]" fill="currentColor" strokeWidth={0} />
+              <Star aria-hidden size={size} className="text-[#ff9f0a]" fill="currentColor" strokeWidth={0} />
             </span>
           </span>
         );
@@ -29,24 +29,34 @@ export function StockBadge({ stock, className }: { stock: number; className?: st
   return (
     <span
       className={clsx(
-        "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold",
-        s.tone === "ok" && "bg-[color:var(--color-viridian)]/10 text-[color:var(--color-viridian)]",
-        s.tone === "low" && "bg-[color:var(--color-ochre)]/15 text-[#8a5a00]",
-        s.tone === "out" && "bg-[color:var(--color-danger)]/10 text-[color:var(--color-danger)]",
+        "inline-flex items-center gap-1.5 text-[14px] font-medium",
+        s.tone === "ok" && "text-success",
+        s.tone === "low" && "text-warning",
+        s.tone === "out" && "text-danger",
         className,
       )}
       data-testid="stock-badge"
     >
-      <span
-        aria-hidden
-        className={clsx(
-          "h-1.5 w-1.5 rounded-full",
-          s.tone === "ok" && "bg-[color:var(--color-viridian)]",
-          s.tone === "low" && "bg-[color:var(--color-ochre)] animate-pulse",
-          s.tone === "out" && "bg-[color:var(--color-danger)]",
-        )}
-      />
+      <span aria-hidden className={clsx("h-[7px] w-[7px] rounded-full bg-current", s.tone === "low" && "animate-pulse")} />
       {s.label}
+    </span>
+  );
+}
+
+export function Badge({ children, tone = "neutral", className }: { children: ReactNode; tone?: "neutral" | "new" | "success" | "accent" | "dark"; className?: string }) {
+  return (
+    <span
+      className={clsx(
+        "inline-flex items-center gap-1 rounded-full px-2.5 py-[3px] text-[12px] font-semibold",
+        tone === "neutral" && "bg-tile text-ink-2",
+        tone === "new" && "text-warning",
+        tone === "success" && "bg-success/10 text-success",
+        tone === "accent" && "bg-accent/10 text-accent",
+        tone === "dark" && "bg-ink/85 text-white backdrop-blur",
+        className,
+      )}
+    >
+      {children}
     </span>
   );
 }
@@ -71,20 +81,15 @@ export function QuantityStepper({
   const id = useId();
   const clamp = (n: number) => Math.max(min, Math.min(max, Math.round(n) || min));
   return (
-    <div
-      className={clsx(
-        "inline-flex items-center rounded-[12px] bg-[color:var(--color-paper)] shadow-[inset_0_0_0_1.5px_rgb(24_34_63/0.14)]",
-        size === "sm" ? "h-9" : "h-11",
-      )}
-    >
+    <div className={clsx("inline-flex items-center rounded-full bg-tile", size === "sm" ? "h-9" : "h-12")}>
       <button
         type="button"
         aria-label={`Decrease ${label.toLowerCase()}`}
-        className="grid h-full w-9 place-items-center rounded-l-[12px] text-[color:var(--color-ink)] transition hover:bg-black/5 disabled:opacity-30"
+        className={clsx("grid h-full place-items-center rounded-full text-ink transition hover:bg-tile-2 disabled:opacity-30", size === "sm" ? "w-9" : "w-12")}
         onClick={() => onChange(clamp(value - 1))}
         disabled={disabled || value <= min}
       >
-        <Minus size={15} />
+        <Minus size={size === "sm" ? 14 : 16} strokeWidth={2.2} />
       </button>
       <label htmlFor={id} className="sr-only">
         {label}
@@ -93,7 +98,7 @@ export function QuantityStepper({
         id={id}
         inputMode="numeric"
         data-tabular
-        className={clsx("w-10 bg-transparent text-center font-semibold outline-none", size === "sm" ? "text-sm" : "text-base")}
+        className={clsx("bg-transparent text-center font-semibold outline-none", size === "sm" ? "w-8 text-[15px]" : "w-10 text-[17px]")}
         value={value}
         disabled={disabled}
         onChange={(e) => {
@@ -105,11 +110,11 @@ export function QuantityStepper({
       <button
         type="button"
         aria-label={`Increase ${label.toLowerCase()}`}
-        className="grid h-full w-9 place-items-center rounded-r-[12px] text-[color:var(--color-ink)] transition hover:bg-black/5 disabled:opacity-30"
+        className={clsx("grid h-full place-items-center rounded-full text-ink transition hover:bg-tile-2 disabled:opacity-30", size === "sm" ? "w-9" : "w-12")}
         onClick={() => onChange(clamp(value + 1))}
         disabled={disabled || value >= max}
       >
-        <Plus size={15} />
+        <Plus size={size === "sm" ? 14 : 16} strokeWidth={2.2} />
       </button>
     </div>
   );
@@ -144,7 +149,7 @@ function useDialogBehaviour(open: boolean, onClose: () => void) {
     const t = setTimeout(() => {
       const target = panelRef.current?.querySelector<HTMLElement>("[data-autofocus]") ?? panelRef.current;
       target?.focus();
-    }, 60);
+    }, 80);
     return () => {
       clearTimeout(t);
       document.removeEventListener("keydown", onKey);
@@ -155,6 +160,7 @@ function useDialogBehaviour(open: boolean, onClose: () => void) {
   return panelRef;
 }
 
+/** Frosted side drawer. */
 export function Sheet({
   open,
   onClose,
@@ -162,7 +168,7 @@ export function Sheet({
   side = "right",
   children,
   footer,
-  width = "max-w-md",
+  width = "max-w-[440px]",
   testId,
 }: {
   open: boolean;
@@ -181,11 +187,11 @@ export function Sheet({
       {open && (
         <div className="fixed inset-0 z-[60]" data-testid={testId}>
           <motion.div
-            className="absolute inset-0 bg-[color:var(--color-ink)]/25"
+            className="absolute inset-0 bg-black/20 backdrop-blur-[2px]"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
+            transition={{ duration: 0.3 }}
             onClick={onClose}
           />
           <motion.div
@@ -195,25 +201,25 @@ export function Sheet({
             aria-labelledby={titleId}
             tabIndex={-1}
             className={clsx(
-              "glass-strong absolute top-0 flex h-full w-full flex-col outline-none",
+              "glass-strong absolute bottom-2 top-2 flex w-[calc(100%-16px)] flex-col overflow-hidden rounded-[28px] shadow-[0_24px_80px_-12px_rgb(0_0_0/0.3)] outline-none sm:bottom-3 sm:top-3",
               width,
-              side === "right" ? "right-0 rounded-l-[22px]" : "left-0 rounded-r-[22px]",
+              side === "right" ? "right-2 sm:right-3" : "left-2 sm:left-3",
             )}
-            initial={{ x: side === "right" ? "100%" : "-100%" }}
+            initial={{ x: side === "right" ? "108%" : "-108%" }}
             animate={{ x: 0 }}
-            exit={{ x: side === "right" ? "100%" : "-100%" }}
-            transition={{ type: "spring", stiffness: 380, damping: 38 }}
+            exit={{ x: side === "right" ? "108%" : "-108%" }}
+            transition={{ type: "spring", stiffness: 380, damping: 38, mass: 0.9 }}
           >
-            <div className="flex items-center justify-between gap-4 border-b border-[color:var(--color-ink)]/10 px-5 py-4">
-              <h2 id={titleId} className="text-xl">
+            <div className="flex items-center justify-between gap-4 px-6 pb-3 pt-5">
+              <h2 id={titleId} className="text-[24px] font-semibold tracking-[-0.025em]">
                 {title}
               </h2>
-              <button type="button" onClick={onClose} className="grid h-9 w-9 place-items-center rounded-full hover:bg-black/5" aria-label="Close">
-                <X size={18} />
+              <button type="button" onClick={onClose} className="grid h-9 w-9 place-items-center rounded-full bg-black/[0.05] text-ink-2 transition hover:bg-black/[0.09] hover:text-ink" aria-label="Close">
+                <X size={17} strokeWidth={2.2} />
               </button>
             </div>
             <div className="flex-1 overflow-y-auto overscroll-contain">{children}</div>
-            {footer && <div className="border-t border-[color:var(--color-ink)]/10 p-5">{footer}</div>}
+            {footer && <div className="border-t border-hair bg-white/60 p-5">{footer}</div>}
           </motion.div>
         </div>
       )}
@@ -221,6 +227,7 @@ export function Sheet({
   );
 }
 
+/** Frosted centred dialog. */
 export function Modal({
   open,
   onClose,
@@ -228,6 +235,7 @@ export function Modal({
   children,
   className,
   testId,
+  dark,
 }: {
   open: boolean;
   onClose: () => void;
@@ -235,17 +243,19 @@ export function Modal({
   children: ReactNode;
   className?: string;
   testId?: string;
+  dark?: boolean;
 }) {
   const panelRef = useDialogBehaviour(open, onClose);
   return (
     <AnimatePresence>
       {open && (
-        <div className="fixed inset-0 z-[70] flex items-start justify-center overflow-y-auto p-3 pt-[6vh] sm:p-6 sm:pt-[8vh]" data-testid={testId}>
+        <div className="fixed inset-0 z-[70] flex items-start justify-center overflow-y-auto p-3 pt-[5vh] sm:p-6 sm:pt-[9vh]" data-testid={testId}>
           <motion.div
-            className="fixed inset-0 bg-[color:var(--color-ink)]/30"
+            className="fixed inset-0 bg-black/25 backdrop-blur-[3px]"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
+            transition={{ duration: 0.25 }}
             onClick={onClose}
           />
           <motion.div
@@ -254,14 +264,26 @@ export function Modal({
             aria-modal="true"
             aria-label={label}
             tabIndex={-1}
-            className={clsx("glass-strong relative w-full rounded-[24px] shadow-[var(--shadow-lift)] outline-none", className)}
-            initial={{ opacity: 0, y: 24, scale: 0.98 }}
+            className={clsx(
+              "relative w-full rounded-[28px] shadow-[0_32px_100px_-16px_rgb(0_0_0/0.35)] outline-none",
+              dark ? "glass-dark" : "glass-strong",
+              className,
+            )}
+            initial={{ opacity: 0, y: 28, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 12, scale: 0.98 }}
-            transition={{ type: "spring", stiffness: 420, damping: 34 }}
+            exit={{ opacity: 0, y: 14, scale: 0.98 }}
+            transition={{ type: "spring", stiffness: 420, damping: 36 }}
           >
-            <button type="button" onClick={onClose} className="absolute right-3 top-3 z-10 grid h-9 w-9 place-items-center rounded-full hover:bg-black/5" aria-label="Close">
-              <X size={18} />
+            <button
+              type="button"
+              onClick={onClose}
+              className={clsx(
+                "absolute right-4 top-4 z-10 grid h-9 w-9 place-items-center rounded-full transition",
+                dark ? "bg-white/10 text-white/80 hover:bg-white/20" : "bg-black/[0.05] text-ink-2 hover:bg-black/[0.09] hover:text-ink",
+              )}
+              aria-label="Close"
+            >
+              <X size={17} strokeWidth={2.2} />
             </button>
             {children}
           </motion.div>

@@ -1,10 +1,13 @@
 import { and, count, desc, eq, gt, gte, sql } from "drizzle-orm";
-import { ArrowRight, Tag, Truck } from "lucide-react";
+import { PackageCheck, ShieldCheck, Tag, Truck } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { AddClassListButton } from "@/components/class-list-actions";
-import { Hero } from "@/components/hero";
+import { ClassListCarousel } from "@/components/home/class-list-carousel";
+import { HomeHero } from "@/components/home/home-hero";
+import { KitPrompt } from "@/components/home/kit-prompt";
+import { CountUp, Parallax, Reveal, Stagger, StaggerItem } from "@/components/motion";
 import { ProductCard } from "@/components/product-card";
+import { Container, SectionHead } from "@/components/section";
 import { db } from "@/db";
 import { products } from "@/db/schema";
 import { CATEGORIES } from "@/lib/catalog";
@@ -12,13 +15,29 @@ import { formatINR } from "@/lib/money";
 import { priceCart } from "@/lib/pricing";
 import { cardColumns, getClassListsWithItems } from "@/lib/queries";
 
+const P = (slug: string) => `/products/${slug}.webp`;
+
+const HERO = [
+  { src: P("classmate-notebook-single-line-172"), alt: "Classmate notebooks", left: "0%", top: "24%", width: "25%", depth: 0.5, rotate: -6, z: 1 },
+  { src: P("faber-castell-classic-colour-pencils-24"), alt: "Faber-Castell colour pencils", left: "17%", top: "-2%", width: "24%", depth: 0.9, rotate: 4, z: 2, m: { left: "-4%", top: "0%", width: "54%" } },
+  { src: P("camlin-artist-watercolour-cakes-18"), alt: "Camlin watercolour cakes", left: "35%", top: "30%", width: "30%", depth: 1.25, rotate: 0, z: 4, m: { left: "18%", top: "34%", width: "64%" } },
+  { src: P("pilot-kakuno-fountain-pen-fine"), alt: "Pilot Kakuno fountain pen", left: "58%", top: "-4%", width: "25%", depth: 0.75, rotate: -4, z: 3, m: { left: "50%", top: "-2%", width: "54%" } },
+  { src: P("staedtler-triplus-fineliner-10"), alt: "Staedtler Triplus fineliners", left: "76%", top: "26%", width: "24%", depth: 0.55, rotate: 5, z: 1 },
+];
+
+const CATEGORY_ART: Record<string, { image: string; line: string; tone: string }> = {
+  writing: { image: "/hero/cat-writing.webp", line: "Fountain pens, gel pens and the pencils that never break.", tone: "bg-tile" },
+  paper: { image: "/hero/cat-paper.webp", line: "Notebooks, sketchbooks and pads that take every ink.", tone: "bg-tile" },
+  art: { image: "/hero/cat-art.webp", line: "Watercolours, pastels, brushes and canvas.", tone: "bg-tile" },
+  school: { image: "/hero/cat-school.webp", line: "Geometry, calculators and the everyday essentials.", tone: "bg-tile" },
+};
+
 export default async function HomePage() {
   const [topRated, newest, counts, lists] = await Promise.all([
     db
       .select(cardColumns)
       .from(products)
       .where(and(eq(products.isActive, true), gte(products.reviewCount, 2)))
-      // Weighted rating: a single 5★ review shouldn't outrank twenty 4.7★ ones
       .orderBy(desc(sql`(${products.ratingAvg} * ${products.reviewCount} + 3.8 * 3) / (${products.reviewCount} + 3)`))
       .limit(8),
     db.select(cardColumns).from(products).where(and(eq(products.isActive, true), gt(products.stock, 0))).orderBy(desc(products.createdAt)).limit(4),
@@ -26,166 +45,207 @@ export default async function HomePage() {
     getClassListsWithItems(),
   ]);
   const countOf = (c: string) => counts.find((x) => x.category === c)?.n ?? 0;
-  const pins = [
-    { src: "/products/camlin-artist-watercolour-cakes-18.webp", alt: "Camlin watercolour cakes" },
-    { src: "/products/classmate-notebook-single-line-172.webp", alt: "Classmate notebooks" },
-    { src: "/products/staedtler-triplus-fineliner-10.webp", alt: "Staedtler fineliners" },
-  ];
-  const categoryImage: Record<string, string> = {
-    writing: "/products/pilot-kakuno-fountain-pen-fine.webp",
-    paper: "/products/brustro-artists-sketchbook-a4-160gsm.webp",
-    art: "/products/brustro-artists-watercolour-tubes-12.webp",
-    school: "/products/camlin-scholar-geometry-box.webp",
-  };
+  const total = counts.reduce((s, c) => s + c.n, 0);
+
+  const listCards = lists.map((l) => {
+    const items = l.items.filter((i) => i.isActive);
+    const t = priceCart(items.map((i) => ({ unitPrice: i.product.price, quantity: i.quantity })));
+    return {
+      id: l.id,
+      slug: l.slug,
+      name: l.name,
+      gradeLabel: l.gradeLabel,
+      description: l.description,
+      imageUrl: l.imageUrl,
+      pieces: t.itemCount,
+      products: items.length,
+      total: t.merchandiseTotal,
+      savings: t.bulkDiscount,
+    };
+  });
 
   return (
     <>
-      <Hero pins={pins} />
+      <HomeHero pieces={HERO} />
 
-      {/* Aisles */}
-      <section className="mx-auto mt-16 max-w-[76rem] px-5" aria-labelledby="aisles">
-        <div className="flex items-end justify-between gap-4">
-          <h2 id="aisles" className="text-[2rem] leading-tight">
-            Shop by aisle
-          </h2>
-          <Link href="/shop" className="text-sm font-semibold text-[color:var(--color-cobalt)] hover:underline">
-            All {counts.reduce((s, c) => s + c.n, 0)} products
-          </Link>
-        </div>
-        <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-          {CATEGORIES.map((c) => (
-            <Link
-              key={c.slug}
-              href={`/shop?category=${c.slug}`}
-              className="paper-card group relative flex min-h-[13rem] flex-col overflow-hidden p-5 transition hover:shadow-[var(--shadow-lift)] sm:min-h-[15rem]"
-            >
-              <span aria-hidden className="block h-3 w-14 rounded-full" style={{ background: c.pigment }} />
-              <span className="mt-4 font-display text-[1.6rem] leading-none">{c.label}</span>
-              <span className="mt-2 max-w-[14ch] text-sm text-[color:var(--color-graphite)]">{c.blurb}</span>
-              <span className="mt-auto pt-3 text-sm font-semibold" data-tabular>
-                {countOf(c.slug)} items
-              </span>
-              <span className="absolute -bottom-6 -right-6 h-32 w-32 overflow-hidden rounded-full transition duration-500 group-hover:scale-110 sm:h-40 sm:w-40">
-                <Image src={categoryImage[c.slug]} alt="" fill sizes="160px" className="object-cover" />
-              </span>
-            </Link>
-          ))}
+      {/* Category bento */}
+      <section className="py-16 sm:py-24" aria-labelledby="aisles">
+        <Container>
+          <Reveal>
+            <SectionHead title={<span id="aisles">Shop by category.</span>} lead={`${total} essentials across writing, paper, art and school.`} href="/shop" linkLabel="Shop all products" />
+          </Reveal>
+          <Stagger className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-6 lg:gap-5">
+            {CATEGORIES.map((c, i) => {
+              const art = CATEGORY_ART[c.slug];
+              const big = i === 0 || i === 3;
+              return (
+                <StaggerItem key={c.slug} className={big ? "lg:col-span-4" : "lg:col-span-2"}>
+                  <Link
+                    href={`/shop?category=${c.slug}`}
+                    className={`group relative flex h-[400px] flex-col overflow-hidden rounded-[28px] ${art.tone} p-7 sm:h-[440px] sm:p-9`}
+                  >
+                    <div className="relative z-10 max-w-[22rem]">
+                      <h3 className="text-[28px] font-semibold tracking-[-0.03em] sm:text-[32px]">{c.label}</h3>
+                      <p className="mt-2 text-[15px] text-ink-2 sm:text-[17px]">{art.line}</p>
+                      <p className="mt-3 text-[15px] text-link group-hover:underline sm:text-[17px]">
+                        Shop {countOf(c.slug)} items <span aria-hidden>›</span>
+                      </p>
+                    </div>
+                    <div className={`absolute bottom-0 right-0 h-[56%] w-full sm:h-[66%] ${big ? "lg:h-[78%] lg:w-[62%]" : "lg:w-[92%]"}`}>
+                      <Image
+                        src={art.image}
+                        alt=""
+                        fill
+                        sizes="(min-width: 1024px) 40vw, 90vw"
+                        className="object-contain object-bottom transition-transform duration-[900ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]"
+                      />
+                    </div>
+                  </Link>
+                </StaggerItem>
+              );
+            })}
+          </Stagger>
+        </Container>
+      </section>
+
+      {/* AI Kit Builder */}
+      <section className="px-3 sm:px-4" aria-labelledby="ai-title">
+        <div className="relative mx-auto max-w-[1440px] overflow-hidden rounded-[32px] bg-black px-5 pb-0 pt-20 text-white sm:rounded-[40px] sm:pt-28">
+          <div aria-hidden className="pointer-events-none absolute left-1/2 top-[-30%] h-[600px] w-[900px] -translate-x-1/2 rounded-full opacity-40 blur-[120px] [background:radial-gradient(closest-side,#5e5ce6,transparent),radial-gradient(closest-side,#bf5af2,transparent)]" />
+          <Reveal className="relative text-center">
+            <p className="inline-flex items-center gap-2 text-[17px] font-semibold">
+              <span className="ai-text">AI Kit Builder</span>
+            </p>
+            <h2 id="ai-title" className="t-display mx-auto mt-3 max-w-[820px]">
+              Describe it. We&apos;ll build the kit.
+            </h2>
+            <p className="mx-auto mt-5 max-w-[600px] text-[19px] leading-[1.45] text-white/60 sm:text-[21px]">
+              Tell us who it&apos;s for and your budget. InkWell picks in-stock items, explains every choice, and adds the whole kit to your cart in one tap.
+            </p>
+          </Reveal>
+          <Reveal delay={0.1} className="relative mt-10">
+            <KitPrompt />
+          </Reveal>
+          <Parallax distance={40} className="relative mx-auto mt-8 aspect-[4/3] w-full max-w-[760px] sm:mt-4">
+            <Image src="/hero/ai-kit.webp" alt="A kit of stationery picked by the AI Kit Builder" fill sizes="(min-width: 768px) 760px, 100vw" className="object-contain object-bottom" />
+          </Parallax>
         </div>
       </section>
 
       {/* Class lists */}
-      <section className="mx-auto mt-20 max-w-[76rem] px-5" aria-labelledby="lists">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <h2 id="lists" className="text-[2rem] leading-tight">
-              Ready-made class lists
-            </h2>
-            <p className="mt-1 max-w-xl text-[color:var(--color-graphite)]">Curated with teachers. Add the whole school list to your cart in one click.</p>
-          </div>
-          <Link href="/class-lists" className="text-sm font-semibold text-[color:var(--color-cobalt)] hover:underline">
-            Compare all lists
-          </Link>
-        </div>
-        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {lists.map((l) => {
-            const t = priceCart(l.items.map((i) => ({ unitPrice: i.product.price, quantity: i.quantity })));
-            return (
-              <article key={l.id} className="paper-card flex flex-col overflow-hidden">
-                <Link href={`/class-lists/${l.slug}`} className="relative block aspect-[4/3] bg-[color:var(--color-linen-deep)]">
-                  <Image src={l.imageUrl} alt={`Items in the ${l.name}`} fill sizes="(min-width:1024px) 25vw, 50vw" className="object-cover" />
-                  <span className="absolute left-3 top-3 rounded-full bg-white/85 px-3 py-1 font-[family-name:var(--font-hand)] text-base text-[color:var(--color-ink)] backdrop-blur">
-                    {l.gradeLabel}
+      <section className="py-20 sm:py-28" aria-labelledby="lists-title">
+        <Container>
+          <Reveal>
+            <SectionHead
+              title={<span id="lists-title">Class lists. The whole school list in one tap.</span>}
+              lead="Curated kits for Class 5, Class 8, Class 10 boards and college sketching."
+              href="/class-lists"
+              linkLabel="Compare all lists"
+            />
+          </Reveal>
+        </Container>
+        <Reveal delay={0.08} className="mt-10">
+          <ClassListCarousel lists={listCards} />
+        </Reveal>
+      </section>
+
+      {/* Bulk pricing story */}
+      <section className="bg-tile py-20 sm:py-28" aria-labelledby="bulk-title">
+        <Container>
+          <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
+            <Reveal>
+              <h2 id="bulk-title" className="t-display">
+                Buy more.
+                <br />
+                Save more.
+              </h2>
+              <p className="t-lead mt-5 max-w-[520px]">
+                Set any item to 10 or more and that line is automatically 10% off — in your cart, at checkout and on your receipt. No codes. No catch.
+              </p>
+              <div className="mt-10 flex items-end gap-4">
+                <CountUp to={10} suffix="%" className="text-[88px] font-bold leading-none tracking-[-0.05em] text-accent sm:text-[112px]" />
+                <p className="pb-3 text-[17px] font-medium leading-snug text-ink-2">
+                  off every line
+                  <br />
+                  of 10 or more
+                </p>
+              </div>
+            </Reveal>
+            <Reveal delay={0.1}>
+              <div className="rounded-[28px] bg-white p-7 shadow-[var(--shadow-card)] sm:p-9" data-tabular>
+                <div className="flex items-center gap-4">
+                  <span className="relative h-16 w-16 shrink-0 overflow-hidden rounded-[16px] bg-tile">
+                    <Image src={P("classmate-notebook-single-line-172")} alt="" fill sizes="64px" className="object-cover" />
                   </span>
-                </Link>
-                <div className="flex flex-1 flex-col p-4">
-                  <Link href={`/class-lists/${l.slug}`} className="font-display text-xl leading-tight hover:underline">
-                    {l.name}
-                  </Link>
-                  <p className="mt-1 text-sm text-[color:var(--color-graphite)]" data-tabular>
-                    {l.items.length} products, {t.itemCount} pieces
-                  </p>
-                  <p className="mt-auto pt-3 text-lg font-semibold" data-tabular>
-                    {formatINR(t.merchandiseTotal)}
-                    {t.bulkDiscount > 0 && <span className="ml-2 text-xs font-semibold text-[color:var(--color-viridian)]">incl. bulk savings</span>}
-                  </p>
-                  <div className="mt-4">
-                    <AddClassListButton classListId={l.id} className="w-full" />
+                  <div>
+                    <p className="text-[17px] font-semibold">Classmate Notebook</p>
+                    <p className="text-[14px] text-ink-2">Single line, 172 pages</p>
                   </div>
                 </div>
-              </article>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* Bulk discount band */}
-      <section className="mx-auto mt-20 max-w-[76rem] px-5">
-        <div className="relative overflow-hidden rounded-[28px] bg-[color:var(--color-ink)] px-6 py-10 text-[color:var(--color-paper)] sm:px-10 lg:grid lg:grid-cols-[1.2fr_0.8fr] lg:items-center lg:gap-10">
-          <div>
-            <h2 className="text-[2rem] leading-tight sm:text-[2.4rem]">
-              Buying for the whole class? <span className="highlight text-[color:var(--color-ink)]">10% off at 10+</span>
-            </h2>
-            <p className="mt-4 max-w-[52ch] text-white/80">
-              Set any item to 10 or more and that line drops by 10% automatically, in your cart, at checkout and on your receipt. No codes to remember.
-            </p>
-            <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm text-white/80">
-              <span className="inline-flex items-center gap-2">
-                <Truck size={16} /> Free delivery over ₹499
-              </span>
-              <span className="inline-flex items-center gap-2">
-                <Tag size={16} /> Printed name labels for ₹99
-              </span>
-            </div>
+                <dl className="mt-7 space-y-3 text-[17px]">
+                  <div className="flex justify-between">
+                    <dt className="text-ink-2">10 × {formatINR(6200)}</dt>
+                    <dd className="text-ink-3 line-through">{formatINR(62000)}</dd>
+                  </div>
+                  <div className="flex justify-between text-success">
+                    <dt>Bulk savings, 10%</dt>
+                    <dd>−{formatINR(6200)}</dd>
+                  </div>
+                  <div className="flex justify-between border-t border-hair pt-4 text-[21px] font-semibold tracking-[-0.02em]">
+                    <dt>You pay</dt>
+                    <dd>{formatINR(55800)}</dd>
+                  </div>
+                </dl>
+              </div>
+            </Reveal>
           </div>
-          <div className="mt-8 rounded-[18px] bg-[color:var(--color-paper)] p-5 text-[color:var(--color-ink)] shadow-[var(--shadow-lift)] lg:mt-0" data-tabular>
-            <p className="font-[family-name:var(--font-hand)] text-lg text-[color:var(--color-cobalt)]">For example</p>
-            <div className="mt-2 flex justify-between text-sm">
-              <span>Classmate notebook × 10</span>
-              <span className="text-[color:var(--color-faint)] line-through">{formatINR(62000)}</span>
-            </div>
-            <div className="mt-1 flex justify-between text-sm text-[color:var(--color-viridian)]">
-              <span>Bulk discount, 10%</span>
-              <span>−{formatINR(6200)}</span>
-            </div>
-            <div className="mt-3 flex justify-between border-t border-dashed border-[color:var(--color-ink)]/20 pt-3 text-lg font-semibold">
-              <span>You pay</span>
-              <span>{formatINR(55800)}</span>
-            </div>
-          </div>
-        </div>
+
+          <Stagger className="mt-16 grid gap-4 sm:mt-20 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              { icon: Truck, title: "Free delivery", body: "On every order over ₹499, anywhere in India." },
+              { icon: Tag, title: "Name labels", body: "36 waterproof printed labels for ₹99." },
+              { icon: PackageCheck, title: "Stock you can trust", body: "Live inventory. If it's in your cart, it's on the shelf." },
+              { icon: ShieldCheck, title: "Secure checkout", body: "A simulated test checkout — no real money is charged." },
+            ].map((f) => (
+              <StaggerItem key={f.title} className="rounded-[24px] bg-white p-6">
+                <f.icon size={26} strokeWidth={1.6} className="text-accent" />
+                <p className="mt-4 text-[17px] font-semibold">{f.title}</p>
+                <p className="mt-1 text-[15px] text-ink-2">{f.body}</p>
+              </StaggerItem>
+            ))}
+          </Stagger>
+        </Container>
       </section>
 
-      {/* Best rated */}
-      <section className="mx-auto mt-20 max-w-[76rem] px-5" aria-labelledby="loved">
-        <div className="flex items-end justify-between gap-4">
-          <h2 id="loved" className="text-[2rem] leading-tight">
-            Loved by students and artists
-          </h2>
-          <Link href="/shop?sort=rating" className="inline-flex items-center gap-1 text-sm font-semibold text-[color:var(--color-cobalt)] hover:underline">
-            Top rated <ArrowRight size={15} />
-          </Link>
-        </div>
-        <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
-          {topRated.map((p, i) => (
-            <ProductCard key={p.id} product={p} priority={i < 4} />
-          ))}
-        </div>
+      {/* Bestsellers */}
+      <section className="py-20 sm:py-28" aria-labelledby="loved">
+        <Container>
+          <Reveal>
+            <SectionHead title={<span id="loved">Loved by students and artists.</span>} href="/shop?sort=rating" linkLabel="See top rated" />
+          </Reveal>
+          <Stagger className="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-5 lg:grid-cols-4">
+            {topRated.map((p, i) => (
+              <StaggerItem key={p.id}>
+                <ProductCard product={p} priority={i < 2} />
+              </StaggerItem>
+            ))}
+          </Stagger>
+        </Container>
       </section>
 
-      <section className="mx-auto mt-20 max-w-[76rem] px-5" aria-labelledby="new">
-        <div className="flex items-end justify-between gap-4">
-          <h2 id="new" className="text-[2rem] leading-tight">
-            New on the shelves
-          </h2>
-          <Link href="/shop?sort=newest" className="inline-flex items-center gap-1 text-sm font-semibold text-[color:var(--color-cobalt)] hover:underline">
-            Newest <ArrowRight size={15} />
-          </Link>
-        </div>
-        <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
-          {newest.map((p) => (
-            <ProductCard key={p.id} product={p} />
-          ))}
-        </div>
+      <section className="pb-8" aria-labelledby="new">
+        <Container>
+          <Reveal>
+            <SectionHead title={<span id="new">New on the shelves.</span>} href="/shop?sort=newest" linkLabel="Shop new arrivals" />
+          </Reveal>
+          <Stagger className="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-5 lg:grid-cols-4">
+            {newest.map((p) => (
+              <StaggerItem key={p.id}>
+                <ProductCard product={p} isNew />
+              </StaggerItem>
+            ))}
+          </Stagger>
+        </Container>
       </section>
     </>
   );

@@ -1,7 +1,8 @@
 "use client";
 
 import clsx from "clsx";
-import { Check, ListPlus } from "lucide-react";
+import { Check, ShoppingBag } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
 import { useCart } from "./providers";
 
@@ -11,8 +12,9 @@ export function AddClassListButton({ classListId, className, label = "Add whole 
   return (
     <button
       type="button"
-      className={clsx("btn btn-ink", className)}
+      className={clsx("btn btn-primary relative min-h-11 overflow-hidden disabled:opacity-80", state === "done" && "!bg-success", className)}
       disabled={state === "busy"}
+      aria-live="polite"
       onClick={async () => {
         setState("busy");
         const ok = await addClassList(classListId);
@@ -21,8 +23,25 @@ export function AddClassListButton({ classListId, className, label = "Add whole 
       }}
       data-testid="add-class-list"
     >
-      {state === "done" ? <Check size={17} /> : <ListPlus size={17} />}
-      {state === "busy" ? "Adding…" : state === "done" ? "Added" : label}
+      <AnimatePresence mode="popLayout" initial={false}>
+        <motion.span
+          key={state}
+          className="inline-flex items-center gap-2"
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -10 }}
+          transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+        >
+          {state === "busy" ? (
+            <span aria-hidden className="h-4 w-4 animate-spin rounded-full border-2 border-white/35 border-t-white" />
+          ) : state === "done" ? (
+            <Check size={17} strokeWidth={2.4} aria-hidden />
+          ) : (
+            <ShoppingBag size={17} aria-hidden />
+          )}
+          {state === "busy" ? "Adding…" : state === "done" ? "Added" : label}
+        </motion.span>
+      </AnimatePresence>
     </button>
   );
 }
