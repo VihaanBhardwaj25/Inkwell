@@ -16,7 +16,7 @@ const sans = Hanken_Grotesk({ subsets: ["latin"], variable: "--font-hanken", dis
 const hand = Kalam({ weight: ["400", "700"], subsets: ["latin"], variable: "--font-kalam", display: "swap" });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://inkwell-stationery.vercel.app"),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://inkwell-stationery-eta.vercel.app"),
   title: { default: "InkWell — Stationery & Art Supplies", template: "%s · InkWell" },
   description:
     "Pens, notebooks, paints and ready-made class lists from Camlin, Faber-Castell, Classmate, Staedtler, Pilot, Kokuyo and more — with 10% off when you buy 10 or more.",

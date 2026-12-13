@@ -6,7 +6,7 @@ automatic bulk pricing, a simulated checkout, order history with Buy Again, an R
 admin dashboard, and two AI features — the **AI Kit Builder** and **“Customers say” review
 summaries**.
 
-**Live:** https://inkwell-stationery.vercel.app
+**Live:** https://inkwell-stationery-eta.vercel.app
 
 | Demo account | Email | Password | What to try |
 | --- | --- | --- | --- |
@@ -94,5 +94,5 @@ session, class list, bulk discount, labels + geolocation + order + stock decreme
 product, RBAC, kit builder, Buy Again, 3rd/4th review summary):
 
 ```bash
-BASE_URL=https://inkwell-stationery.vercel.app node e2e/verify.mjs
+BASE_URL=https://inkwell-stationery-eta.vercel.app node e2e/verify.mjs
 ```

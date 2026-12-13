@@ -1,10 +1,10 @@
 "use client";
 
-import { Minus, Plus, RefreshCw, Sparkles, Trash2 } from "lucide-react";
+import { Activity, Minus, Plus, RefreshCw, Sparkles, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
-import { adjustStock, deleteClassList, regenerateSummaries, updateOrderStatus } from "@/app/actions/admin";
+import { adjustStock, deleteClassList, regenerateSummaries, testAIConnection, updateOrderStatus } from "@/app/actions/admin";
 import { ORDER_STATUSES } from "@/lib/catalog";
 
 export function OrderStatusSelect({ orderId, status }: { orderId: string; status: string }) {
@@ -115,5 +115,45 @@ export function DeleteClassListButton({ id, name }: { id: number; name: string }
     >
       <Trash2 size={15} /> Delete
     </button>
+  );
+}
+
+export function TestAIButton() {
+  const [pending, start] = useTransition();
+  const [result, setResult] = useState<{ model: string | null; errors: string[] } | null>(null);
+  return (
+    <div className="w-full">
+      <button
+        type="button"
+        className="btn btn-ghost btn-sm"
+        disabled={pending}
+        onClick={() =>
+          start(async () => {
+            const res = await testAIConnection();
+            if (res.ok) setResult(res.data);
+            else toast.error(res.error);
+          })
+        }
+        data-testid="test-ai"
+      >
+        <Activity size={15} /> {pending ? "Testing…" : "Test AI connection"}
+      </button>
+      {result && (
+        <div className="mt-3 rounded-[12px] bg-[color:var(--color-linen)]/70 p-3 text-sm" data-testid="ai-test-result">
+          {result.model ? (
+            <p className="font-semibold text-[color:var(--color-viridian)]">Working — answered by {result.model}.</p>
+          ) : (
+            <p className="font-semibold text-[color:var(--color-terracotta)]">No provider answered. The kit builder and summaries are using the offline fallback.</p>
+          )}
+          {result.errors.length > 0 && (
+            <ul className="mt-2 space-y-1 text-xs text-[color:var(--color-graphite)]">
+              {result.errors.map((e) => (
+                <li key={e} className="break-words">{e}</li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
+    </div>
   );
 }

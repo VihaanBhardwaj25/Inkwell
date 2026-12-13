@@ -160,12 +160,14 @@ export default async function ProductPage({ params }: { params: Params }) {
                     </li>
                   ))}
                 </ul>
-                <p className="mt-5 flex items-center gap-1.5 text-xs text-white/60" data-testid="ai-summary-label">
-                  <Sparkles size={13} />
-                  {summary.source === "ai"
-                    ? "AI-generated from customer reviews"
-                    : "Summarised automatically from customer reviews (AI offline — will upgrade when available)"}
-                  <span className="ml-1">· based on {summary.reviewCount} reviews</span>
+                <p className="mt-5 flex items-start gap-1.5 text-xs leading-relaxed text-white/60" data-testid="ai-summary-label">
+                  <Sparkles size={13} className="mt-0.5 shrink-0" />
+                  <span>
+                    {summary.source === "ai"
+                      ? "AI-generated from customer reviews"
+                      : "Summarised automatically from customer reviews (AI offline — upgrades to an AI summary when available)"}
+                    <span className="block text-white/45">Based on {summary.reviewCount} reviews</span>
+                  </span>
                 </p>
               </div>
             ) : (

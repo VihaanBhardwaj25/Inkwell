@@ -1,7 +1,7 @@
 import { and, count, desc, eq, lte, ne, sum } from "drizzle-orm";
 import { AlertTriangle, IndianRupee, Package, ShoppingCart, Sparkles } from "lucide-react";
 import Link from "next/link";
-import { RegenerateSummariesButton } from "@/components/admin/admin-bits";
+import { RegenerateSummariesButton, TestAIButton } from "@/components/admin/admin-bits";
 import { StatusPill } from "@/components/order-status";
 import { db } from "@/db";
 import { orders, products, reviewSummaries, users } from "@/db/schema";
@@ -102,6 +102,7 @@ export default async function AdminHome() {
           </p>
         </div>
         <RegenerateSummariesButton />
+        <TestAIButton />
       </section>
     </div>
   );

@@ -6,6 +6,7 @@ import { z } from "zod";
 import { db } from "@/db";
 import { categoryEnum, classListItems, classLists, orders, orderStatusEnum, products, reviews } from "@/db/schema";
 import { assertAdmin, AuthError } from "@/lib/auth";
+import { probeAI } from "@/lib/ai";
 import { refreshProductReviews, SUMMARY_MIN_REVIEWS } from "@/lib/review-summary";
 import type { ActionResult } from "@/lib/types";
 
@@ -270,6 +271,16 @@ export async function regenerateSummaries(): Promise<ActionResult<{ ai: number; 
       message: ai ? `Regenerated ${ai} AI summaries${fallback ? ` (${fallback} used the offline summariser)` : ""}.` : "No AI provider responded — summaries were refreshed with the offline summariser.",
       data: { ai, fallback },
     };
+  } catch (err) {
+    return { ok: false, ...authFail(err) };
+  }
+}
+
+export async function testAIConnection(): Promise<ActionResult<{ model: string | null; errors: string[]; providers: string[] }>> {
+  try {
+    await assertAdmin();
+    const r = await probeAI();
+    return { ok: true, message: r.model ? `AI is working via ${r.model}.` : "No AI provider responded.", data: r };
   } catch (err) {
     return { ok: false, ...authFail(err) };
   }

@@ -226,10 +226,10 @@ function heuristicKit(query: string, pool: Candidate[], budget: number) {
 
   // 1) Core product types for each recognised need, most important first
   for (const intent of matched) {
-    intent.core.forEach((kind, i) => {
+    for (const kind of intent.core) {
       const p = bestOfKind(kind);
-      if (p) take(p, `${i === 0 ? "The heart of the kit" : "Pairs well with it"} — ${firstSentence(p.description)}`);
-    });
+      if (p) take(p, `${items.length === 0 ? "The heart of the kit" : "Pairs well with it"} — ${firstSentence(p.description)}`);
+    }
   }
   // 2) Keyword matches on name, brand, description and tags
   const scored = pool

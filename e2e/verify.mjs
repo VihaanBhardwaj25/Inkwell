@@ -69,11 +69,22 @@ const shopper = await shopperCtx.newPage();
 const anonCtx = await newCtx();
 const anon = await anonCtx.newPage();
 
+/** GET through the page's own network stack (same cookies, same proxy as the browser). */
+async function pageGet(page, path) {
+  return page.evaluate(async (u) => {
+    const r = await fetch(u, { headers: { Accept: "application/json" } });
+    let body = null;
+    try {
+      body = await r.json();
+    } catch {}
+    return { status: r.status, body };
+  }, `${BASE}${path}`);
+}
+
 async function inventory() {
-  const res = await adminCtx.request.get(`${BASE}/api/admin/products`);
-  assert(res.ok(), `admin inventory API returned ${res.status()}`);
-  const { products } = await res.json();
-  return new Map(products.map((p) => [p.slug, p]));
+  const res = await pageGet(admin, "/api/admin/products");
+  assert(res.status === 200, `admin inventory API returned ${res.status}`);
+  return new Map(res.body.products.map((p) => [p.slug, p]));
 }
 
 /* 1 ---------------------------------------------------------------------- */
@@ -158,9 +169,6 @@ await check("Name labels (≤20 chars, ₹99) + Use my location + place order de
   if (!(await user.getByTestId("addr-state").inputValue())) await user.getByTestId("addr-state").selectOption("Karnataka");
 
   const before = await inventory();
-  // Read what's in the cart from the server's perspective
-  const cartRes = await userCtx.request.get(`${BASE}/cart`);
-  assert(cartRes.ok(), "cart page not reachable");
   await user.getByTestId("fill-test-card").click();
   await user.getByTestId("place-order").click();
   await user.waitForURL(/\/orders\/[0-9a-f-]+\?placed=1/, { timeout: T });
@@ -207,8 +215,8 @@ await check("RBAC: non-admin blocked from /admin, logged-out redirected, order i
   await user.getByTestId("forbidden").waitFor();
   const r2 = await user.goto(`${BASE}/admin/products/new`);
   assert(r2.status() === 403, `/admin/products/new as user returned ${r2.status()}`);
-  const api = await userCtx.request.get(`${BASE}/api/admin/products`);
-  assert(api.status() === 403, `admin API as user returned ${api.status()}`);
+  const api = await pageGet(user, "/api/admin/products");
+  assert(api.status === 403, `admin API as user returned ${api.status}`);
 
   for (const path of ["/cart", "/checkout", "/orders"]) {
     await anon.goto(`${BASE}${path}`);
@@ -221,8 +229,8 @@ await check("RBAC: non-admin blocked from /admin, logged-out redirected, order i
   const r3 = await user.goto(`${BASE}${href}`);
   assert(r3.status() === 404, `other user's order returned ${r3.status()}`);
   await user.getByTestId("not-found").waitFor();
-  const r4 = await userCtx.request.get(`${BASE}/api/orders/${href.split("/").pop()}`);
-  assert(r4.status() === 404, `order API for other user's order returned ${r4.status()}`);
+  const r4 = await pageGet(user, `/api/orders/${href.split("/").pop()}`);
+  assert(r4.status === 404, `order API for other user's order returned ${r4.status}`);
   const own = await shopper.goto(`${BASE}${href}`);
   assert(own.status() === 200, `owner could not open own order (${own.status()})`);
   return "403 /admin + admin API for user; /cart,/checkout,/orders → /login?redirect=…; other user's order 404 (page + API)";
@@ -265,19 +273,10 @@ await check("Buy Again adds available items and names the skipped out-of-stock o
 
 /* 9 ---------------------------------------------------------------------- */
 await check("3rd review creates and 4th review updates the “Customers say” summary", async () => {
-  const candidates = ["pilot-v7-hi-tecpoint-blue", "classmate-notebook-single-line-172", "faber-castell-classic-colour-pencils-24", "camlin-scholar-geometry-box"];
-  let slug = null;
-  for (const c of candidates) {
-    await anon.goto(`${BASE}/products/${c}`);
-    if (await anon.getByTestId("ai-summary-pending").isVisible().catch(() => false)) {
-      const t = await anon.getByTestId("ai-summary-pending").innerText();
-      if (/1 more review/.test(t)) {
-        slug = c;
-        break;
-      }
-    }
-  }
-  assert(slug, "no product with exactly 2 reviews left to test on — reseed to re-run");
+  // Uses the product this run created, so verification never consumes the seeded demo data.
+  const inv = await inventory();
+  const slug = [...inv.values()].find((p) => p.slug.includes(RUN))?.slug;
+  assert(slug, "test product from the admin step not found");
 
   const post = async (page, rating, title, body) => {
     await page.goto(`${BASE}/products/${slug}#reviews`);
@@ -286,26 +285,64 @@ await check("3rd review creates and 4th review updates the “Customers say” s
     await page.getByTestId("review-body").fill(body);
     await page.getByTestId("review-submit").click();
   };
+  const waitForCount = (page, n) =>
+    page.waitForFunction((n) => document.querySelector('[data-testid="rating-summary"]')?.textContent?.includes(`${n} review`), n, { timeout: 120_000 });
+
   await post(user, 5, "Smooth and reliable", "Ink flows smoothly with no skipping, the grip is comfortable and it is great value for daily notes.");
-  await user.getByTestId("ai-summary").waitFor({ timeout: 120_000 });
-  const label3 = await user.getByTestId("ai-summary-label").innerText();
-  const tags3 = await user.getByTestId("ai-summary-tags").locator("li").count();
+  await waitForCount(user, 1);
+  await post(shopper, 4, "Bright lettering", "Vibrant colour and a comfortable grip. The tip is a little firm for brush lettering but lines are consistent.");
+  await waitForCount(shopper, 2);
+  assert(await shopper.getByTestId("ai-summary-pending").isVisible(), "summary appeared before 3 reviews");
+  await post(admin, 5, "Great for journaling", "Consistent ink and smooth flow; I use it for headings in my journal and it never smudges.");
+  await admin.getByTestId("ai-summary").waitFor({ timeout: 120_000 });
+  const label3 = await admin.getByTestId("ai-summary-label").innerText();
+  const tags3 = await admin.getByTestId("ai-summary-tags").locator("li").count();
   assert(tags3 >= 3, `only ${tags3} tags`);
-  assert(/based on 3 reviews/.test(label3), `label: ${label3}`);
-  const text3 = await user.getByTestId("ai-summary-text").innerText();
+  assert(/Based on 3 reviews/i.test(label3), `label: ${label3}`);
+  const text3 = await admin.getByTestId("ai-summary-text").innerText();
 
   const ctx2 = await newCtx();
   const p2 = await ctx2.newPage();
   await signup(p2, "Bilal");
   await post(p2, 2, "Bled through my notebook", "The ink bleeds through thin pages and smudged when I wrote quickly. Grip is fine but disappointing overall.");
-  await p2.waitForFunction(() => /based on 4 reviews/.test(document.querySelector('[data-testid="ai-summary-label"]')?.textContent ?? ""), null, { timeout: 120_000 });
+  await p2.waitForFunction(() => /Based on 4 reviews/i.test(document.querySelector('[data-testid="ai-summary-label"]')?.textContent ?? ""), null, { timeout: 120_000 });
   const text4 = await p2.getByTestId("ai-summary-text").innerText();
   const label4 = await p2.getByTestId("ai-summary-label").innerText();
+  const tags4 = await p2.getByTestId("ai-summary-tags").innerText();
   await ctx2.close();
   assert(text4 !== text3, "summary text did not change after 4th review");
   const ai = /AI-generated from customer reviews/.test(label4);
-  return `${slug}: 3 → summary with ${tags3} tags; 4 → regenerated; label: “${label4.split("·")[0].trim()}”${ai ? "" : " (offline fallback)"}`;
+  return `1–2 reviews: pending; 3rd → summary + ${tags3} tags; 4th → regenerated [${tags4.replace(/\n/g, ", ")}]; ${ai ? "label “AI-generated from customer reviews”" : "offline fallback label (no AI provider)"}`;
 });
+
+// Cleanup: hide the test product and empty the demo shopper's cart (Buy Again filled it),
+// so verification runs leave the live demo exactly as evaluators expect it.
+try {
+  await shopper.goto(`${BASE}/cart`);
+  const lines = shopper.getByTestId("cart-page").getByTestId("cart-line");
+  for (let i = 0; i < 40 && (await lines.count()) > 0; i++) {
+    await lines.first().getByRole("button", { name: /^Remove/ }).click();
+    await shopper.waitForTimeout(900);
+  }
+  console.log("cleanup: demo shopper cart emptied");
+} catch (e) {
+  console.log("cart cleanup skipped:", e.message.split("\n")[0]);
+}
+try {
+  await admin.goto(`${BASE}/admin`);
+  const inv = await inventory();
+  const test = [...inv.values()].find((p) => p.slug.includes(RUN));
+  if (test) {
+    await admin.goto(`${BASE}/admin/products/${test.id}`);
+    await admin.getByTestId("product-form").waitFor({ timeout: T });
+    await admin.locator('input[name="isActive"]').uncheck();
+    await admin.getByTestId("pf-submit").click();
+    await admin.getByText("Changes saved.").first().waitFor({ timeout: 30_000 }).catch(() => {});
+    console.log("cleanup: test product hidden from the storefront");
+  }
+} catch (e) {
+  console.log("cleanup skipped:", e.message.split("\n")[0]);
+}
 
 await browser.close();
 const failed = results.filter((r) => !r.ok);

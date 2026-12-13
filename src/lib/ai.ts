@@ -57,7 +57,7 @@ function candidates(): Candidate[] {
     const m = env("AI_GATEWAY_MODEL") ?? "anthropic/claude-haiku-5.5";
     list.push({
       id: "vercel-gateway",
-      label: m,
+      label: `Vercel AI Gateway (${m})`,
       model: () => gateway(m),
       providerOptions: { gateway: { models: ["google/gemini-3.5-flash", "openai/gpt-5.4-mini"] } },
     });
@@ -66,7 +66,7 @@ function candidates(): Candidate[] {
   const neonToken = env("NEON_AI_GATEWAY_TOKEN");
   if (neonBase && neonToken) {
     const neon = createOpenAI({ apiKey: neonToken, baseURL: `${neonBase.replace(/\/$/, "")}/v1` });
-    list.push({ id: "neon-gateway", label: "neon/claude-haiku-4-5", model: () => neon.chat("claude-haiku-4-5") });
+    list.push({ id: "neon-gateway", label: "Neon AI Gateway (claude-haiku-4-5)", model: () => neon.chat("claude-haiku-4-5") });
   }
   return list;
 }
@@ -88,9 +88,12 @@ export async function generateStructured<S extends z.ZodType>(opts: {
   prompt: string;
   timeoutMs?: number;
   temperature?: number;
+  /** Collects one line per failed provider (used by the admin connection test). */
+  errors?: string[];
+  ignoreCooldown?: boolean;
 }): Promise<StructuredResult<z.infer<S>> | null> {
   for (const c of candidates()) {
-    if ((cooldownUntil.get(c.id) ?? 0) > Date.now()) continue;
+    if (!opts.ignoreCooldown && (cooldownUntil.get(c.id) ?? 0) > Date.now()) continue;
     try {
       const { output } = await generateText({
         model: c.model(),
@@ -107,11 +110,28 @@ export async function generateStructured<S extends z.ZodType>(opts: {
       return { data: parsed.data, model: c.label };
     } catch (err) {
       const status = statusOf(err);
-      console.warn(`[ai] ${c.label} failed${status ? ` (${status})` : ""}: ${(err as Error).message?.slice(0, 240)}`);
+      const msg = `${c.label} failed${status ? ` (${status})` : ""}: ${(err as Error).message?.slice(0, 240)}`;
+      console.warn(`[ai] ${msg}`);
+      opts.errors?.push(msg);
       // Credential/billing problems won't fix themselves quickly; network blips might.
       const auth = status === 401 || status === 402 || status === 403 || status === 404;
       cooldownUntil.set(c.id, Date.now() + (auth ? 5 * 60_000 : 60_000));
     }
   }
   return null;
+}
+
+/** Live probe used by the admin dashboard's "Test AI connection" button. */
+export async function probeAI(): Promise<{ model: string | null; errors: string[]; providers: string[] }> {
+  const { z } = await import("zod");
+  const errors: string[] = [];
+  const res = await generateStructured({
+    schema: z.object({ ok: z.boolean() }),
+    system: "Reply with the JSON object {\"ok\": true}.",
+    prompt: "Connection test",
+    timeoutMs: 15_000,
+    errors,
+    ignoreCooldown: true,
+  });
+  return { model: res?.model ?? null, errors, providers: aiProvidersConfigured() };
 }
