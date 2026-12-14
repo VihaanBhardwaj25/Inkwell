@@ -16,7 +16,11 @@
  *   npm run render -- kakuno --out /tmp/x   # write somewhere else instead of public/
  *   npm run render -- kakuno --png          # also keep the full-res PNG next to the WebP
  *   npm run render -- --list                # print the job ids and exit
- *   options: --samples N (accumulation samples), --ss X (supersampling factor), --workers N
+ *   options: --samples N (accumulation samples, default 20), --ss X (supersampling, default 1.5;
+ *            1.25 for the 2800 px hero), --workers N (parallel pages, default 3)
+ *
+ * Requirements: Playwright's Chromium (WebGL2 via SwiftShader is fine), sharp, three (devDependency).
+ * A full run takes ~25–35 min on 4 CPU cores; single products take ~40–80 s each.
  *
  * Outputs (WebP with alpha, quality 88, transparent background + baked soft contact shadow)
  *   public/products/<slug>.webp        1600×1600   (+ placeholder.webp)
@@ -60,7 +64,7 @@ const { PRODUCTS, CLASS_LISTS } = await import(path.join(ROOT, "scripts/seed-dat
 
 /* ------------------------------------------------------------------ CLI */
 const argv = process.argv.slice(2);
-const opts = { filters: [], preview: false, out: null, png: false, samples: null, ss: null, workers: 2, list: false };
+const opts = { filters: [], preview: false, out: null, png: false, samples: null, ss: null, workers: 3, list: false };
 for (let i = 0; i < argv.length; i++) {
   const a = argv[i];
   if (a === "--preview") opts.preview = true;
@@ -175,8 +179,8 @@ const failures = [];
 async function runWorker(page) {
   while (queue.length) {
     const job = queue.shift();
-    const ss = opts.ss ?? (opts.preview ? 1 : job.w > 2000 ? 1.5 : 2);
-    const samples = opts.samples ?? (opts.preview ? 6 : 24);
+    const ss = opts.ss ?? (opts.preview ? 1 : job.w > 2000 ? 1.25 : 1.5);
+    const samples = opts.samples ?? (opts.preview ? 6 : 20);
     const tj = Date.now();
     try {
       const dataUrl = await page.evaluate(

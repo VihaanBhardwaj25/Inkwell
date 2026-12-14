@@ -134,18 +134,19 @@ function classmateArt(c, label, sub) {
 }
 
 /* ---------------------------------------------------------------- builders */
-export function notebookStack(p) {
+export function notebookStack(p, opt = {}) {
   const cols = p.art.colors;
   const w = 18,
     d = 24,
     t = 0.62;
   const items = [];
-  const order = [cols[2] ?? cols[0], cols[1] ?? cols[0], cols[0]];
-  const offs = [
+  const order = [cols[2] ?? cols[0], cols[1] ?? cols[0], cols[0]].slice(3 - (opt.n ?? 3));
+  const offs0 = [
     [0.9, 0.5, -7],
     [-0.5, -0.2, 5],
     [0.15, 0.25, -1.5],
   ];
+  const offs = offs0.slice(3 - order.length);
   let y = 0;
   order.forEach((c, i) => {
     const art = coverTex(w, d, classmateArt(c, p.art.label));
@@ -545,8 +546,8 @@ export function longBook(p) {
   return { object: g };
 }
 
-export function stickyNotes(p) {
-  const cols = p.art.colors;
+export function stickyNotes(p, o = {}) {
+  const cols = p.art.colors.slice(0, o.n ?? 5);
   const s = 7.6,
     t = 0.82;
   const items = [];

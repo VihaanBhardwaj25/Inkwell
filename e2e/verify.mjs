@@ -140,7 +140,6 @@ await check("Quantity 10 applies the 10% bulk discount", async () => {
 });
 
 /* 4 ---------------------------------------------------------------------- */
-let placedOrderUrl;
 await check("Name labels (≤20 chars, ₹99) + Use my location + place order decrements stock", async () => {
   await user.goto(`${BASE}/checkout`);
   const lineNames = await user.getByTestId("checkout-lines").locator("li").allInnerTexts();
@@ -172,7 +171,6 @@ await check("Name labels (≤20 chars, ₹99) + Use my location + place order de
   await user.getByTestId("fill-test-card").click();
   await user.getByTestId("place-order").click();
   await user.waitForURL(/\/orders\/[0-9a-f-]+\?placed=1/, { timeout: T });
-  placedOrderUrl = user.url();
   await user.getByTestId("order-placed").waitFor();
   const receipt = await user.getByTestId("receipt").innerText();
   assert(receipt.includes(val.trim()), "label name missing from receipt");

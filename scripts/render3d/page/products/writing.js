@@ -124,11 +124,11 @@ export function fountainPen(p) {
   const capG = group([cap, cavity]);
 
   // flats: barrel lies on its 0° face; cap lies on its flat (+x side → down)
-  const penObj = place(pen, { yaw: 38, roll: 0, x: 0.4, z: 0.9 });
-  const capObj = place(capG, { yaw: 38, roll: 0 });
+  const penObj = place(pen, { yaw: 44, roll: 0, x: 0.4, z: 0.9 });
+  const capObj = place(capG, { yaw: 44, roll: 0 });
   // cap behind the pen, toward the barrel end, nose pointing the same way
-  capObj.position.set(-2.9, capObj.position.y, -1.6);
-  return { object: group([penObj, capObj]) };
+  capObj.position.set(-2.6, capObj.position.y, -2.0);
+  return { object: group([penObj, capObj]), view: { fill: [0.82, 0.78] } };
 }
 
 /* ---------------------------------------------------------------- pencils */
@@ -197,8 +197,8 @@ export function makePencil(p, o = {}) {
   });
 }
 
-export function pencilPack(p) {
-  const n = Math.min(p.art.count ?? 7, 7);
+export function pencilPack(p, o = {}) {
+  const n = o.n ?? Math.min(p.art.count ?? 7, 7);
   const items = [];
   // fanned from a virtual pivot behind the pencils: backs ~touching, tips spread
   const dTheta = deg(2.9);
@@ -232,13 +232,13 @@ export function rollerball(p) {
   // end plug
   parts.push(mesh(lathe(prof([[0, 0], [0.38, 0], [0.47, 0.3], [0.47, 0.6]], [0, 0.12, 0.08, 0], 0.08), 96), blue));
   // ink reservoir (seen through the barrel)
-  parts.push(seg(0.55, 7.9, 0.37, 0.37, M.lacquer(ink, { rough: 0.12, ccRough: 0.04 }), 0.06));
+  parts.push(seg(0.55, 7.9, 0.37, 0.37, M.lacquer(M.shade(ink, -0.25), { rough: 0.1, ccRough: 0.04 }), 0.06));
   // free-ink feeder comb
   const combMat = M.plastic(grey, { rough: 0.3, clearcoat: 0.3 });
   for (let i = 0; i < 12; i++) parts.push(seg(7.95 + i * 0.13, 8.02 + i * 0.13, 0.41, 0.41, combMat, 0.01, 64));
   parts.push(seg(7.9, 9.65, 0.2, 0.2, combMat, 0.02, 48));
   // clear barrel
-  const clearMat = M.clear("#eef3fb", { opacity: 0.22, env: 2.6 });
+  const clearMat = M.clear("#ffffff", { opacity: 0.12, env: 3.0 });
   parts.push(mesh(lathe(prof([[0.47, 0.45], [0.5, 0.6], [0.49, 9.7], [0.47, 9.7]], 0.04, 0.3), 128), clearMat));
   // front cone (smoky grey translucent → opaque here) + needle tip
   parts.push(mesh(lathe(prof([[0, 9.6], [0.47, 9.6], [0.47, 9.9], [0.3, 11.0], [0.2, 11.45], [0, 11.45]], [0, 0.03, 0.15, 0.4, 0.04, 0], 0.1), 96), M.plastic("#b8c0cc", { rough: 0.25, clearcoat: 0.6 })));
@@ -248,13 +248,13 @@ export function rollerball(p) {
     text(ctx, "PILOT", W * 0.05, H * 0.66, { size: H * 0.5, weight: 800, color: "#ffffff", spacing: 10 });
     text(ctx, "V7  Hi-Tecpoint  0.7", W * 0.34, H * 0.66, { size: H * 0.42, weight: 600, color: "#ffffff", spacing: 3 });
   });
-  parts.push(wrapLabel(0.503, 1.4, 6.8, 240, 60, tx));
+  parts.push(wrapLabel(0.503, 2.5, 7.9, 240, 60, tx));
   // posted cap with chrome clip
   const cap = mesh(lathe(prof([[0, -3.0], [0.45, -3.0], [0.6, -2.6], [0.6, 2.2], [0.53, 2.25], [0.5, 2.2]], [0, 0.2, 0.25, 0.03, 0.02, 0], 0.2), 128), blue);
   const capRing = seg(1.85, 2.2, 0.605, 0.605, M.chrome(), 0.02);
   parts.push(cap, capRing, clip(-2.4, 1.3, 0.6, { width: 0.34 }));
   const pen = group(parts);
-  return { object: place(pen, { yaw: 38, roll: 0 }) };
+  return { object: place(pen, { yaw: 48, roll: 0 }), view: { fill: [0.84, 0.8] } };
 }
 
 /** Uni-ball Signo UM-120: black barrel, ribbed grip, silver trim; cap lying beside. */
@@ -286,11 +286,11 @@ export function gelPen(p) {
   capParts[3].position.y = 5.0;
   const capG = group(capParts);
   capG.rotation.z = 0;
-  const penObj = place(pen, { yaw: 36, x: 0.5, z: 0.8 });
-  const capObj = place(capG, { yaw: 36 });
-  capObj.position.set(-3.6, capObj.position.y, -1.7);
+  const penObj = place(pen, { yaw: 44, x: 0.5, z: 0.8 });
+  const capObj = place(capG, { yaw: 44 });
+  capObj.position.set(-3.2, capObj.position.y, -2.2);
   ground(capObj);
-  return { object: group([penObj, capObj]) };
+  return { object: group([penObj, capObj]), view: { fill: [0.82, 0.78] } };
 }
 
 /** Capped stick pen for packs. o: { r, L, capLen, section, barrel, cap, end, print, grip } */
@@ -345,9 +345,9 @@ function cappedPen(o) {
   return group(parts);
 }
 
-export function penPack(p) {
+export function penPack(p, o = {}) {
   const cols = p.art.colors;
-  const n = Math.min(p.art.count ?? cols.length, 7);
+  const n = o.n ?? Math.min(p.art.count ?? cols.length, 7);
   const label = p.art.label ?? "";
   const pens = [];
   for (let i = 0; i < n; i++) {
@@ -409,9 +409,9 @@ export function penPack(p) {
   return { object: obj };
 }
 
-export function highlighters(p) {
+export function highlighters(p, o = {}) {
   const cols = p.art.colors;
-  const pens = cols.slice(0, 5).map((c) => {
+  const pens = cols.slice(0, o.n ?? 5).map((c) => {
     const L = 12.4,
       capLen = 4.2;
     const map = canvasTexture(2048, 512, (ctx, W, H) => {
@@ -424,7 +424,7 @@ export function highlighters(p) {
     });
     return cappedPen({ L, capLen, r: 0.62, section: "oval", barrelMap: map, cap: c, end: M.shade(c, -0.12), clipW: 0.4 });
   });
-  const obj = fan(pens, { gap: 1.5, dTheta: 4, stagger: [0, 1.0, 0.3, 1.4, 0.6], yaw: 30, roll: 0 });
+  const obj = fan(pens, { gap: 1.5, dTheta: pens.length > 1 ? 4 : 0, stagger: [0, 1.0, 0.3, 1.4, 0.6], yaw: 30, roll: 0 });
   ground(obj);
   return { object: obj };
 }
@@ -435,18 +435,18 @@ export function fineliners(p) {
     const L = 15.4,
       capLen = 4.0;
     const map = canvasTexture(2048, 512, (ctx, W, H) => {
-      ctx.fillStyle = "#d3d6db";
+      ctx.fillStyle = "#8d949d";
       ctx.fillRect(0, 0, W, H);
       const px = (y) => (y / (L - capLen + 0.25)) * W;
       ctx.fillStyle = c;
       ctx.fillRect(px(10.2), 0, W, H); // colour-coded grip end under the cap
-      text(ctx, "STAEDTLER", px(1.0), H * 0.78, { size: 38, weight: 800, color: "#16325c", spacing: 4 });
-      text(ctx, `${p.art.label?.toLowerCase() ?? "triplus"} fineliner 0.3`, px(4.1), H * 0.78, { size: 38, weight: 600, color: "#30343a" });
+      text(ctx, "STAEDTLER", px(1.0), H * 0.78, { size: 38, weight: 800, color: "#ffffff", spacing: 4 });
+      text(ctx, `${p.art.label?.toLowerCase() ?? "triplus"} fineliner 0.3`, px(4.1), H * 0.78, { size: 38, weight: 600, color: "rgba(255,255,255,0.9)" });
     });
     void i;
     return cappedPen({ L, capLen, r: 0.42, section: "tri", barrelMap: map, cap: c, end: c, clipW: 0.26 });
   });
-  const obj = fan(pens, { gap: 0.95, dTheta: 0, stagger: [0, 0.6, 0.2, 0.9, 0.4, 1.1, 0.1, 0.7, 0.3, 1.0], yaw: 30 });
+  const obj = fan(pens, { gap: 0.98, dTheta: 2.2, stagger: [0, 0.6, 0.2, 0.9, 0.4, 1.1, 0.1, 0.7, 0.3, 1.0], yaw: 30 });
   ground(obj);
   return { object: obj };
 }
@@ -485,7 +485,7 @@ export function mechPencil(p) {
     text(ctx, "Tombow  0.5", W * 0.62, H * 0.66, { size: H * 0.38, weight: 600, color: "rgba(255,255,255,0.8)", spacing: 3 });
   });
   parts.push(wrapLabel(0.452, 4.2, 8.6, 240, 52, tx));
-  return { object: place(group(parts), { yaw: 38 }) };
+  return { object: place(group(parts), { yaw: 48 }), view: { fill: [0.84, 0.8] } };
 }
 
 /** Camlin ink bottle: square glass bottle, royal-blue ink, cream screw cap and paper label. */
@@ -501,21 +501,21 @@ export function inkBottle(p) {
       [0, 0],
       [a * 0.94, 0],
       [a, 0.3],
-      [a, H * 0.72],
-      [a * 0.55, H * 0.9],
-      [0.95, H * 0.94],
-      [0.95, H],
+      [a, H * 0.74],
+      [a * 0.44, H * 0.91],
+      [0, H * 0.91],
     ],
-    [0, 0.25, 0.3, 0.9, 0.5, 0.15, 0],
+    [0, 0.25, 0.3, 0.9, 0.3, 0],
     0.2,
     10,
   );
-  const glassMat = M.clear("#f3f7fb", { opacity: 0.2, env: 2.8, rough: 0.04 });
+  const glassMat = M.clear("#f6f9fc", { opacity: 0.08, env: 2.2, rough: 0.03 });
+  parts.push(seg(H * 0.88, H + 0.05, 1.0, 1.0, M.clear("#f6f9fc", { opacity: 0.25, env: 3 }), 0.05));
   const glass = mesh(sweep(sq, shellProf), glassMat);
   // thick glass base (lightly green tinted, more opaque)
   const base = mesh(sweep(sq, prof([[0, 0.02], [a * 0.92, 0.02], [a * 0.96, 0.28], [a * 0.95, 0.55], [0, 0.55]], [0, 0.2, 0.1, 0.05, 0], 0.1)), M.clear("#dfece8", { opacity: 0.55, env: 2.2 }));
   // ink volume
-  const inkMat = M.lacquer(ink, { rough: 0.05, ccRough: 0.02, extra: { color: new THREE.Color(ink).multiplyScalar(0.55) } });
+  const inkMat = M.lacquer("#0e1862", { rough: 0.2, clearcoat: 0.25, ccRough: 0.12, extra: { envMapIntensity: 0.6 } });
   const inkBody = mesh(sweep(sq, prof([[0, 0.56], [a * 0.93, 0.56], [a * 0.95, 0.8], [a * 0.95, H * 0.66], [0, H * 0.66]], [0, 0.15, 0.1, 0.04, 0], 0.2)), inkMat);
   parts.push(inkBody, base, glass);
   // cap: ribbed cream screw cap
@@ -546,5 +546,5 @@ export function inkBottle(p) {
   parts.push(labMesh);
   const g = group(parts);
   g.rotation.y = deg(-28);
-  return { object: g, view: { camera: { elev: 24 } } };
+  return { object: g, view: { camera: { elev: 24 }, fill: [0.7, 0.76] } };
 }

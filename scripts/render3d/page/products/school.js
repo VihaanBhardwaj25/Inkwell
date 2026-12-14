@@ -1,7 +1,7 @@
 /** School supplies: calculator, geometry box, erasers, sharpener, ruler, glue, scissors, stapler … */
 import * as THREE from "three";
 import { slab, rbox, mesh, group, ground, flatPlane, uvRect, lathe, sweep, circleSection, polygonSection, layDown, roundedRectShape, extrudeUp } from "../lib/geo.js";
-import { canvasTexture, text, roundRect, SANS, DISPLAY, MONO } from "../lib/tex.js";
+import { canvasTexture, text, roundRect, rng, SANS, DISPLAY, MONO } from "../lib/tex.js";
 import * as M from "../lib/mat.js";
 import { prof, shell, seg, ribbed, fan, printTex, wrapLabel, hexPencil } from "./parts.js";
 import { tray } from "./art.js";
@@ -306,8 +306,8 @@ function scaleTexture(lenCm, widthCm, o = {}) {
       }
     }
     if (o.brand) {
-      text(ctx, o.brand, W * 0.5, H * 0.56, { size: 0.36 * k, weight: 800, color: o.ink ?? INK, align: "center", spacing: 0.04 * k });
-      if (o.sub) text(ctx, o.sub, W * 0.5, H * 0.56 + 0.32 * k, { size: 0.18 * k, weight: 600, color: o.ink ?? INK, align: "center", spacing: 0.02 * k });
+      text(ctx, o.brand, W * 0.5, H * 0.58, { size: 0.5 * k, weight: 800, color: o.ink ?? INK, align: "center", spacing: 0.06 * k });
+      if (o.sub) text(ctx, o.sub, W * 0.5, H * 0.58 + 0.4 * k, { size: 0.24 * k, weight: 600, color: o.ink ?? INK, align: "center", spacing: 0.02 * k });
     }
   });
 }
@@ -437,7 +437,7 @@ export function compass(o = {}) {
   return group(parts);
 }
 
-export function geometryBox(p) {
+export function geometryBox(p, o = {}) {
   const [blue, yellow] = p.art.colors;
   const w = 16.6,
     d = 9.6,
@@ -495,7 +495,7 @@ export function geometryBox(p) {
   const s2 = setSquare(10.4, 6.0);
   s2.position.set(5.2, 0.0, d / 2 + 6.4);
   s2.rotation.y = deg(-8);
-  const g = group([baseG, lid, pr, s1, s2]);
+  const g = group(o.compact ? [baseG, lid] : [baseG, lid, pr, s1, s2]);
   g.rotation.y = deg(-16);
   return { object: g, view: { camera: { elev: 34 } } };
 }
@@ -563,11 +563,11 @@ function sharpener(c) {
     parts.push(cone, rim);
   });
   // blade plate + screw on top
-  const blade = mesh(rbox(2.4, 0.05, 0.9, 0.03, 2), M.steel(), { pos: [0, 2.6, -0.45] });
-  const screw = mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.08, 24), M.chrome(), { pos: [0.5, 2.64, -0.45] });
+  const blade = mesh(rbox(2.4, 0.05, 0.7, 0.03, 2), M.steel(), { pos: [0, 2.6, -0.6] });
+  const screw = mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.08, 24), M.chrome(), { pos: [0.5, 2.64, -0.6] });
   parts.push(blade, screw);
   const lab = printTex(512, 256, (ctx, W, H) => text(ctx, "FABER-CASTELL", W / 2, H * 0.6, { size: H * 0.2, weight: 800, color: "rgba(255,255,255,0.92)", align: "center", spacing: 4 }));
-  parts.push(mesh(new THREE.PlaneGeometry(2.6, 1.3), M.print(lab), { pos: [0, 2.35, d / 2 + 0.012], noCast: true }));
+  parts.push(mesh(flatPlane(2.6, 1.3), M.print(lab), { pos: [0, 2.605, 0.55], noCast: true }));
   return group(parts);
 }
 export function sharpeners(p) {
@@ -591,12 +591,12 @@ export function ruler(p) {
   const L = 31.6,
     W = 3.6,
     t = 0.28;
-  const body = mesh(slab(L, W, t, { r: 0.35, bevel: 0.09, bevelSegs: 4 }), M.clear(tint, { opacity: 0.55, env: 2.4, extra: { side: THREE.DoubleSide } }));
+  const body = mesh(slab(L, W, t, { r: 0.35, bevel: 0.09, bevelSegs: 4 }), M.clear(M.mix(tint, "#8eaad0", 0.5), { opacity: 0.86, env: 2.4, rough: 0.1 }));
   const map = scaleTexture(30, W, { inch: true, brand: p.art.label ?? "STAEDTLER", sub: "Mars 563 · shatterproof · 30 cm", ink });
   const pr = mesh(flatPlane(L - 0.1, W - 0.05), M.print(map, { rough: 0.25, clearcoat: 0.4 }), { pos: [0, t + 0.003, 0], noCast: true });
   const g = group([body, pr]);
-  g.rotation.y = deg(-30);
-  return { object: g, view: { camera: { elev: 34 } } };
+  g.rotation.y = deg(-34);
+  return { object: g, view: { camera: { elev: 34 }, fill: [0.86, 0.8] } };
 }
 
 /* ---------------------------------------------------------------- glue stick */
@@ -639,14 +639,14 @@ export function glueSticks(p) {
   const b = glueStick({ colors: p.art.colors, label: p.art.label, capped: true });
   b.position.set(1.4, 0, -2.4);
   b.rotation.y = deg(-10);
-  const c = layDown(glueStick({ colors: p.art.colors, label: p.art.label, capped: false }), deg(180));
-  c.rotation.y = deg(-150);
-  c.position.set(4.5, 0, 2.6);
+  const c = layDown(glueStick({ colors: p.art.colors, label: p.art.label, capped: false }), 0);
+  c.rotation.y = deg(14);
+  c.position.set(-1.0, 0, 3.4);
   ground(c);
   const cap = mesh(lathe(prof([[0, 0], [1.33 * 0.6, 0.02], [1.33, 0.25], [1.33, 2.5], [1.2, 2.5]], [0, 0.3, 0.4, 0.05, 0], 0.15), 96), M.plastic(p.art.colors[0], { rough: 0.26, clearcoat: 0.7 }));
   const capL = layDown(cap, 0);
-  capL.rotation.y = deg(20);
-  capL.position.set(-3.6, 0, 3.6);
+  capL.rotation.y = deg(-30);
+  capL.position.set(6.4, 0, 0.6);
   ground(capL);
   return { object: group([a, b, c, capL]), view: { camera: { elev: 26 } } };
 }
@@ -714,20 +714,24 @@ import { fillet as filletPts } from "../lib/geo.js";
 export function stapler(p) {
   const [red, dark] = p.art.colors;
   const W = 2.5;
-  const base = sideExtrude(filletPts([[0, 0], [10.2, 0], [10.4, 0.5], [9.8, 0.75], [0.6, 0.75], [0, 0.6]], 0.25, 6), W, M.plastic(dark, { rough: 0.35, clearcoat: 0.4 }), 0.12);
-  const anvil = mesh(rbox(1.6, 0.06, 1.4, 0.03, 2), M.chrome(), { pos: [8.9, 0.74, 0] });
+  const base = sideExtrude(filletPts([[0, 0], [10.4, 0], [10.6, 0.35], [10.2, 0.7], [0.5, 0.7], [0, 0.45]], [0, 0.2, 0.2, 0.2, 0.3, 0], 6), W - 0.2, M.plastic(dark, { rough: 0.35, clearcoat: 0.4 }), 0.14);
+  const anvil = mesh(rbox(1.6, 0.06, 1.4, 0.03, 2), M.chrome(), { pos: [8.9, 0.71, 0] });
   const top = sideExtrude(
-    filletPts([[0.4, 1.05], [10.0, 1.05], [10.5, 1.35], [10.2, 1.95], [6.0, 2.55], [1.2, 2.45], [0.2, 1.9]], [0, 0.2, 0.3, 0.4, 1.6, 0.8, 0.6], 8),
-    W + 0.1,
+    filletPts(
+      [[0.2, 1.0], [10.0, 1.0], [10.6, 1.25], [10.5, 1.7], [9.6, 2.0], [6.5, 2.35], [2.5, 2.45], [0.6, 2.25], [0.1, 1.6]],
+      [0, 0.2, 0.3, 0.4, 1.2, 2.5, 1.5, 0.6, 0],
+      10,
+    ),
+    W + 0.2,
     M.plastic(red, { rough: 0.24, clearcoat: 0.8, ccRough: 0.05 }),
-    0.2,
+    0.42,
   );
-  const mag = sideExtrude([[0.8, 0.82], [9.9, 0.82], [9.9, 1.08], [0.8, 1.08]], W - 0.3, M.metal("#c9ccd1", { rough: 0.25 }), 0.03);
+  const mag = sideExtrude([[0.8, 0.78], [9.9, 0.78], [9.9, 1.02], [0.8, 1.02]], W - 0.4, M.metal("#c9ccd1", { rough: 0.25 }), 0.03);
   const hinge = mesh(new THREE.CylinderGeometry(0.25, 0.25, W + 0.16, 32).rotateX(Math.PI / 2), M.chrome(), { pos: [0.75, 1.05, 0] });
   const lab = printTex(1024, 256, (ctx, Wc, H) => {
     text(ctx, "KANGARO", Wc * 0.5, H * 0.62, { size: H * 0.5, weight: 800, color: "#ffffff", align: "center", spacing: 10 });
   });
-  const logo = mesh(new THREE.PlaneGeometry(3.2, 0.8), M.print(lab, { rough: 0.3 }), { pos: [5.0, 1.8, (W + 0.1) / 2 + 0.003], noCast: true });
+  const logo = mesh(new THREE.PlaneGeometry(3.0, 0.75), M.print(lab, { rough: 0.3 }), { pos: [5.2, 1.72, (W + 0.2) / 2 + 0.004], noCast: true });
   const stap = group([base, anvil, top, mag, hinge, logo]);
   stap.position.x = -5.2;
   stap.rotation.y = deg(-28);
@@ -741,8 +745,8 @@ export function stapler(p) {
     text(ctx, "No.10", Wc * 0.08, H * 0.7, { size: H * 0.22, weight: 800, color: dark });
     text(ctx, "1000 STAPLES", Wc * 0.08, H * 0.88, { size: H * 0.1, weight: 700, color: "#555", spacing: 4 });
   });
-  const box = mesh(slab(5.2, 2.6, 1.1, { r: 0.08, bevel: 0.04, bevelSegs: 2 }), [M.coated("#ffffff", { map: boxArt, rough: 0.5 }), M.coated(red, { rough: 0.5 })], { pos: [2.2, 0, 4.2] });
-  box.rotation.y = deg(18);
+  const box = mesh(slab(5.2, 2.6, 1.1, { r: 0.08, bevel: 0.04, bevelSegs: 2 }), [M.coated("#ffffff", { map: boxArt, rough: 0.5 }), M.coated(red, { rough: 0.5 })], { pos: [3.6, 0, -2.6] });
+  box.rotation.y = deg(-8);
   const g = group([stap, box]);
   return { object: g, view: { camera: { elev: 28 } } };
 }
@@ -751,84 +755,50 @@ export function stapler(p) {
 export function pencilPouch(p) {
   const [teal, zipC] = p.art.colors;
   const L = 21,
-    A = 4.4,
-    B = 2.3;
-  const r = (k) => k;
-  void r;
-  const rows = 120,
-    segs = 96;
-  const pos = [],
-    uv = [],
-    idx = [];
-  const hAt = (x) => {
-    const t = Math.min(1, Math.abs(x) / (L / 2));
-    return B * Math.pow(Math.max(0, 1 - Math.pow(t, 8)), 0.45) + 0.12;
-  };
-  const wAt = (x) => {
-    const t = Math.min(1, Math.abs(x) / (L / 2));
-    return A * (1 - 0.06 * t * t);
-  };
-  for (let j = 0; j <= rows; j++) {
-    const x = -L / 2 + (j / rows) * L;
-    const a = wAt(x),
-      b = hAt(x);
-    for (let i = 0; i <= segs; i++) {
-      const th = (i / segs) * Math.PI * 2;
-      const c = Math.cos(th),
-        s = Math.sin(th);
-      // superellipse section, flatter on the bottom
-      const e = 0.7;
-      const sx = Math.sign(c) * Math.pow(Math.abs(c), e),
-        sy = Math.sign(s) * Math.pow(Math.abs(s), e);
-      let y = sy * b;
-      if (y < 0) y *= 0.45;
-      pos.push(x, y + b * 0.45 + 0.02, sx * a);
-      uv.push(j / rows, i / segs);
-    }
+    D = 9.5,
+    H = 2.6;
+  const g = rbox(L, H, D, 1.25, 14, true);
+  const pos = g.attributes.position;
+  const bulge = (x, z) => 1.15 * Math.max(0, 1 - Math.pow(Math.abs((2 * x) / L), 5)) * Math.max(0, 1 - Math.pow(Math.abs((2 * z) / D), 3.2));
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i),
+      y = pos.getY(i),
+      z = pos.getZ(i);
+    const t = THREE.MathUtils.smoothstep(y, H * 0.2, H);
+    pos.setY(i, y + bulge(x, z) * t);
   }
-  for (let j = 0; j < rows; j++)
-    for (let i = 0; i < segs; i++) {
-      const a = j * (segs + 1) + i,
-        b = a + 1,
-        c = a + segs + 1,
-        d = c + 1;
-      idx.push(a, c, b, b, c, d);
-    }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
-  g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
-  g.setIndex(idx);
   g.computeVertexNormals();
-  const rr = (() => {
-    let s = 5;
-    return () => ((s = (s * 16807) % 2147483647) / 2147483647);
-  })();
-  const weave = canvasTexture(1024, 1024, (ctx, W, H) => {
+  const rr = rng(5);
+  const weave = canvasTexture(1024, 1024, (ctx, W, Hh) => {
     ctx.fillStyle = "#808080";
-    ctx.fillRect(0, 0, W, H);
-    for (let y = 0; y < H; y += 4) {
-      ctx.fillStyle = `rgba(255,255,255,${0.15 + rr() * 0.15})`;
+    ctx.fillRect(0, 0, W, Hh);
+    for (let y = 0; y < Hh; y += 4) {
+      ctx.fillStyle = `rgba(255,255,255,${0.18 + rr() * 0.15})`;
       ctx.fillRect(0, y, W, 2);
     }
     for (let x = 0; x < W; x += 4) {
-      ctx.fillStyle = `rgba(0,0,0,${0.12 + rr() * 0.12})`;
-      ctx.fillRect(x, 0, 2, H);
+      ctx.fillStyle = `rgba(0,0,0,${0.14 + rr() * 0.12})`;
+      ctx.fillRect(x, 0, 2, Hh);
     }
   }, { data: true });
   weave.wrapS = weave.wrapT = THREE.RepeatWrapping;
-  weave.repeat.set(14, 10);
-  const body = mesh(g, M.fabric(teal, { bumpMap: weave, bumpScale: 1.2 }));
-  // zipper along the top
-  const zr = 60;
+  weave.repeat.set(5, 5);
+  const body = mesh(g, M.fabric(teal, { bumpMap: weave, bumpScale: 1.6 }));
+  // zipper along the top, a little behind centre
+  const z0 = -D * 0.18;
+  const topY = (x) => H + bulge(x, z0);
+  const zr = 80,
+    x0 = -L / 2 + 1.6,
+    x1 = L / 2 - 1.6;
   const zpos = [],
     zuv = [],
     zidx = [];
   for (let j = 0; j <= zr; j++) {
-    const x = -L / 2 + 0.8 + (j / zr) * (L - 1.6);
-    const y = hAt(x) * 1.45 + 0.02 + 0.015;
-    for (const s of [-1, 1]) {
-      zpos.push(x, y - 0.06 * (s * s) + 0.03, s * 0.42);
-      zuv.push(j / zr, (s + 1) / 2);
+    const x = x0 + (j / zr) * (x1 - x0);
+    for (const sgn of [-1, 1]) {
+      const zz = z0 + sgn * 0.5;
+      zpos.push(x, H + bulge(x, zz) + 0.035, zz);
+      zuv.push(j / zr, (sgn + 1) / 2);
     }
   }
   for (let j = 0; j < zr; j++) {
@@ -840,37 +810,36 @@ export function pencilPouch(p) {
   zg.setAttribute("uv", new THREE.Float32BufferAttribute(zuv, 2));
   zg.setIndex(zidx);
   zg.computeVertexNormals();
-  const teeth = canvasTexture(4096, 128, (ctx, W, H) => {
-    ctx.fillStyle = M.shade(zipC, -0.25);
-    ctx.fillRect(0, 0, W, H);
+  const teeth = canvasTexture(4096, 128, (ctx, W, Hh) => {
     ctx.fillStyle = zipC;
-    ctx.fillRect(0, 0, W, H * 0.3);
-    ctx.fillRect(0, H * 0.7, W, H * 0.3);
+    ctx.fillRect(0, 0, W, Hh);
+    ctx.fillStyle = M.shade(zipC, -0.3);
+    ctx.fillRect(0, Hh * 0.33, W, Hh * 0.34);
     ctx.fillStyle = "#e9eaec";
-    for (let x = 0; x < W; x += 16) {
-      ctx.fillRect(x, H * 0.3, 9, H * 0.22);
-      ctx.fillRect(x + 8, H * 0.48, 9, H * 0.22);
+    for (let x = 0; x < W; x += 14) {
+      ctx.fillRect(x, Hh * 0.34, 8, Hh * 0.17);
+      ctx.fillRect(x + 7, Hh * 0.49, 8, Hh * 0.17);
     }
   });
-  const zip = mesh(zg, M.satin("#ffffff", { rough: 0.45, extra: { map: teeth, side: THREE.DoubleSide } }));
+  const zip = mesh(zg, M.satin("#ffffff", { rough: 0.5, extra: { map: teeth, bumpMap: teeth, bumpScale: 0.6 } }));
+  zip.userData.noCast = true;
   // slider + pull tab
-  const zx = L / 2 - 3.0;
-  const zy = hAt(zx) * 1.45 + 0.05;
-  const slider = mesh(rbox(1.2, 0.35, 0.95, 0.15, 3), M.metal("#cfd2d6", { rough: 0.25 }), { pos: [zx, zy, 0] });
-  const tab = mesh(rbox(2.4, 0.12, 0.7, 0.3, 4), M.metal("#d8dade", { rough: 0.22 }), { pos: [zx + 1.6, zy - 0.05, 0.1] });
-  tab.rotation.z = deg(-6);
-  const pull = mesh(rbox(3.0, 0.08, 0.5, 0.2, 3), M.fabric(zipC), { pos: [zx + 3.0, zy - 0.25, 0.15] });
-  pull.rotation.z = deg(-12);
-  // woven label on the front
-  const lab = canvasTexture(512, 256, (ctx, W, H) => {
+  const zx = L / 2 - 3.4;
+  const zy = topY(zx);
+  const slider = mesh(rbox(1.3, 0.42, 1.0, 0.16, 3), M.metal("#cfd2d6", { rough: 0.22 }), { pos: [zx, zy, z0] });
+  const tab = mesh(rbox(2.2, 0.1, 0.62, 0.28, 4), M.metal("#d8dade", { rough: 0.2 }), { pos: [zx + 1.55, zy + 0.12, z0 + 0.15] });
+  tab.rotation.y = deg(-10);
+  // woven label on the top front
+  const lab = canvasTexture(512, 256, (ctx, W, Hh) => {
     ctx.fillStyle = zipC;
-    ctx.fillRect(0, 0, W, H);
-    text(ctx, p.art.label ?? "DOMS", W / 2, H * 0.68, { size: H * 0.5, weight: 800, color: "#ffffff", align: "center", spacing: 12 });
+    ctx.fillRect(0, 0, W, Hh);
+    text(ctx, p.art.label ?? "DOMS", W / 2, Hh * 0.68, { size: Hh * 0.5, weight: 800, color: "#ffffff", align: "center", spacing: 12 });
   });
-  const labM = mesh(rbox(2.8, 1.3, 0.06, 0.05, 2), [M.fabric(zipC), M.fabric(zipC), M.fabric(zipC), M.fabric(zipC), M.fabric("#ffffff", { extra: { map: lab } }), M.fabric(zipC)]);
-  labM.position.set(-L / 2 + 4.2, B * 0.55, wAt(-L / 2 + 4.2) * 0.985);
-  labM.rotation.x = deg(-14);
-  const gg = group([body, zip, slider, tab, pull, labM]);
+  const lx = -L / 2 + 4.0,
+    lz = D * 0.22;
+  const labM = mesh(slab(2.8, 1.3, 0.05, { r: 0.08, bevel: 0.02, bevelSegs: 1 }), [M.fabric("#ffffff", { extra: { map: lab } }), M.fabric(zipC)]);
+  labM.position.set(lx, H + bulge(lx, lz) - 0.01, lz);
+  const gg = group([body, zip, slider, tab, labM]);
   gg.rotation.y = deg(-24);
   return { object: gg };
 }
@@ -896,9 +865,9 @@ function crayon(c, label) {
   const paper = mesh(lathe(prof([[R + 0.012, 0.8], [R + 0.012, L - 2.0]], 0, 0.3), 96, { uvSwap: true }), M.paper("#ffffff", { map: wrap, rough: 0.75 }));
   return group([stick, paper]);
 }
-export function crayons(p) {
+export function crayons(p, o = {}) {
   const cols = p.art.colors;
-  const cs = cols.slice(0, 10).map((c) => crayon(c, p.art.label ?? "Camlin"));
+  const cs = cols.slice(0, o.n ?? 10).map((c) => crayon(c, p.art.label ?? "Camlin"));
   const obj = fan(cs, { gap: 1.08, dTheta: 3.0, stagger: [0, 0.8, 0.3, 1.1, 0.5, 0.9, 0.2, 1.2, 0.6, 0.4], yaw: 30 });
   ground(obj);
   return { object: obj };

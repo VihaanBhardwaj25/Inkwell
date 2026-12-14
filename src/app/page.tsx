@@ -18,11 +18,11 @@ import { cardColumns, getClassListsWithItems } from "@/lib/queries";
 const P = (slug: string) => `/products/${slug}.webp`;
 
 const HERO = [
-  { src: P("classmate-notebook-single-line-172"), alt: "Classmate notebooks", left: "0%", top: "24%", width: "25%", depth: 0.5, rotate: -6, z: 1 },
-  { src: P("faber-castell-classic-colour-pencils-24"), alt: "Faber-Castell colour pencils", left: "17%", top: "-2%", width: "24%", depth: 0.9, rotate: 4, z: 2, m: { left: "-4%", top: "0%", width: "54%" } },
-  { src: P("camlin-artist-watercolour-cakes-18"), alt: "Camlin watercolour cakes", left: "35%", top: "30%", width: "30%", depth: 1.25, rotate: 0, z: 4, m: { left: "18%", top: "34%", width: "64%" } },
-  { src: P("pilot-kakuno-fountain-pen-fine"), alt: "Pilot Kakuno fountain pen", left: "58%", top: "-4%", width: "25%", depth: 0.75, rotate: -4, z: 3, m: { left: "50%", top: "-2%", width: "54%" } },
-  { src: P("staedtler-triplus-fineliner-10"), alt: "Staedtler Triplus fineliners", left: "76%", top: "26%", width: "24%", depth: 0.55, rotate: 5, z: 1 },
+  { src: P("classmate-notebook-single-line-172"), alt: "Classmate notebooks", left: "-3%", top: "20%", width: "33%", depth: 0.5, rotate: -4, z: 1 },
+  { src: P("faber-castell-classic-colour-pencils-24"), alt: "Faber-Castell colour pencils", left: "15%", top: "-8%", width: "31%", depth: 0.9, rotate: 3, z: 2, m: { left: "-12%", top: "-6%", width: "66%" } },
+  { src: P("camlin-artist-watercolour-cakes-18"), alt: "Camlin watercolour cakes", left: "29%", top: "18%", width: "42%", depth: 1.25, rotate: 0, z: 4, m: { left: "4%", top: "26%", width: "92%" } },
+  { src: P("pilot-kakuno-fountain-pen-fine"), alt: "Pilot Kakuno fountain pen", left: "56%", top: "-10%", width: "31%", depth: 0.75, rotate: -3, z: 3, m: { left: "46%", top: "-8%", width: "66%" } },
+  { src: P("staedtler-triplus-fineliner-10"), alt: "Staedtler Triplus fineliners", left: "70%", top: "18%", width: "33%", depth: 0.55, rotate: 4, z: 1 },
 ];
 
 const CATEGORY_ART: Record<string, { image: string; line: string; tone: string }> = {

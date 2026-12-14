@@ -270,7 +270,7 @@ export function PreviewBody({ list }: { list: ClientClassList }) {
   return (
     <div className="px-6 pb-6">
       <div className="relative aspect-[2/1] overflow-hidden rounded-[20px] bg-tile sm:aspect-[16/10]">
-        <Image src={list.imageUrl} alt={`Items in the ${list.name}`} fill sizes="440px" className="object-cover" priority />
+        <Image src={list.imageUrl} alt={`Items in the ${list.name}`} fill sizes="440px" className="object-contain p-2" priority />
       </div>
       <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1">
         <GradePill>{list.gradeLabel}</GradePill>

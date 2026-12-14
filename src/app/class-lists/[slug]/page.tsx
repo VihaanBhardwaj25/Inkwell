@@ -41,7 +41,7 @@ export default async function ClassListPage({ params }: { params: Promise<{ slug
         <div className="mt-3 grid gap-8 sm:mt-6 lg:grid-cols-[1.1fr_1fr] lg:items-center lg:gap-16">
           <Reveal y={16}>
             <div className="relative aspect-square overflow-hidden rounded-[28px] bg-tile sm:aspect-[4/3] lg:aspect-square">
-              <Image src={list.imageUrl} alt={`Items in the ${list.name}`} fill sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover" priority />
+              <Image src={list.imageUrl} alt={`Items in the ${list.name}`} fill sizes="(min-width: 1024px) 50vw, 100vw" className="object-contain p-4 sm:p-8" priority />
             </div>
           </Reveal>
 

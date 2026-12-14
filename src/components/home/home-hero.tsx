@@ -49,7 +49,7 @@ function Floating({ p, i, progress }: { p: Piece; i: number; progress: MotionVal
     >
       <div className="animate-float" style={{ animationDelay: `${i * -1.3}s`, animationDuration: `${6 + i}s` }}>
         <div className="relative aspect-square" style={{ transform: `rotate(${p.rotate}deg)` }}>
-          <Image src={p.src} alt={p.alt} fill priority={i < 3} sizes="(min-width: 768px) 30vw, 60vw" className="object-contain drop-shadow-[0_30px_40px_rgb(0_0_0/0.10)]" />
+          <Image src={p.src} alt={p.alt} fill priority={i < 3} sizes="(min-width: 768px) 40vw, 90vw" className="object-contain" />
         </div>
       </div>
     </motion.div>

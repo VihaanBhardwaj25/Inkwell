@@ -13,7 +13,8 @@
     "db:migrate": "tsx scripts/migrate.ts",
     "db:seed": "tsx --conditions=react-server scripts/seed.ts",
     "db:reset": "tsx --conditions=react-server scripts/seed.ts --force",
-    "art": "tsx scripts/art/render.ts"
+    "art": "tsx scripts/art/render.ts",
+    "render": "node --no-warnings scripts/render3d/render.mjs"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^4.0.120",

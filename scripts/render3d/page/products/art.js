@@ -239,10 +239,10 @@ export function paintTube(c, o = {}) {
   return group([body, crimp, ...ridges, shoulder, cap, capTop]);
 }
 
-export function paintTubes(p) {
+export function paintTubes(p, o = {}) {
   const cols = p.art.colors;
   const acrylic = /ACRYLIC/i.test(p.art.label ?? "");
-  const pick = acrylic ? [0, 2, 4, 5, 3, 1, 9] : [0, 2, 4, 6, 8, 5, 1];
+  const pick = (acrylic ? [0, 2, 4, 5, 3, 1, 9] : [0, 2, 4, 6, 8, 5, 1]).slice(0, o.n ?? 7);
   const tubes = pick.map((i) =>
     paintTube(cols[i], {
       brand: acrylic ? "Camlin" : p.art.label ?? "BRUSTRO",
@@ -339,9 +339,9 @@ export function colourPencil(c, o = {}) {
   });
 }
 
-export function colourPencils(p) {
+export function colourPencils(p, o = {}) {
   const cols = p.art.colors;
-  const pick = [0, 2, 3, 5, 6, 8, 9, 11, 12, 14, 15, 16].map((i) => cols[i % cols.length]);
+  const pick = [0, 2, 3, 5, 6, 8, 9, 11, 12, 14, 15, 16].slice(0, o.n ?? 12).map((i) => cols[i % cols.length]);
   const pencils = pick.map((c) => colourPencil(c, { brand: (p.art.label ?? "Faber-Castell").toUpperCase() }));
   const obj = fan(pencils, { gap: 0.9, dTheta: 2.4, stagger: [0, 1.1, 0.4, 1.6, 0.8, 1.9, 0.2, 1.3, 0.6, 1.7, 0.3, 1.0], yaw: 32 });
   ground(obj);
@@ -439,9 +439,9 @@ export function brushPens(p) {
 }
 
 /* ---------------------------------------------------------------- brushes */
-export function brushes(p) {
+export function brushes(p, o = {}) {
   const [handle, ferrule, hair] = p.art.colors;
-  const n = p.art.count ?? 5;
+  const n = o.n ?? p.art.count ?? 5;
   const sizes = [0.22, 0.26, 0.3, 0.34, 0.38, 0.42, 0.46];
   const bs = [];
   for (let i = 0; i < n; i++) bs.push(brush({ length: 17.5 + i * 0.9, handleR: sizes[i] + 0.06, handle, ferrule, hair, hairL: 0.9 + i * 0.35 }));
@@ -460,8 +460,8 @@ export function posterJars(p) {
   cols.slice(0, 10).forEach((c, i) => {
     const row = Math.floor(i / 5),
       col = i % 5;
-    const x = (col - 2) * (2 * R + 0.35) + (row ? R * 0.6 : -R * 0.3),
-      z = row * (2 * R + 0.3) - R;
+    const x = (col - 2) * (2 * R + 0.45) + (row ? R * 0.75 : -R * 0.2),
+      z = -row * (2 * R + 0.7) + R;
     const jar = group();
     // translucent jar wall over the paint
     jar.add(mesh(lathe(prof([[0, 0], [R * 0.9, 0], [R, 0.25], [R, Hj - 0.2], [R * 0.86, Hj], [0, Hj]], [0, 0.2, 0.1, 0.1, 0.05, 0], 0.2), 96), M.lacquer(c, { rough: 0.12, ccRough: 0.04 })));
@@ -482,7 +482,7 @@ export function posterJars(p) {
   });
   const g = group(parts);
   g.rotation.y = deg(-16);
-  return { object: g, view: { camera: { elev: 28 } } };
+  return { object: g, view: { camera: { elev: 36 } } };
 }
 
 /* ---------------------------------------------------------------- canvas boards */
@@ -502,20 +502,37 @@ export function canvasBoards(p) {
       }
   }, { data: true });
   weave.wrapS = weave.wrapT = THREE.RepeatWrapping;
-  weave.repeat.set(10, 12);
+  weave.repeat.set(16, 20);
   const w = 20.3,
     d = 25.4,
     t = 0.32;
-  const top = new THREE.MeshPhysicalMaterial({ color: new THREE.Color(cloth), roughness: 0.92, bumpMap: weave, bumpScale: 1.5, sheen: 0.3, sheenColor: new THREE.Color("#ffffff") });
+  const top = new THREE.MeshPhysicalMaterial({ color: new THREE.Color(cloth), roughness: 0.92, bumpMap: weave, bumpScale: 3.0, sheen: 0.3, sheenColor: new THREE.Color("#ffffff") });
   const side = new THREE.MeshPhysicalMaterial({ color: new THREE.Color(M.shade(cloth, -0.04)), roughness: 0.9, bumpMap: weave, bumpScale: 0.8 });
+  const kraft = canvasTexture(1400, 1750, (ctx, W, H) => {
+    ctx.fillStyle = back;
+    ctx.fillRect(0, 0, W, H);
+    for (let i = 0; i < 9000; i++) {
+      ctx.fillStyle = `rgba(${r() > 0.5 ? "255,250,240" : "90,70,40"},${0.04 + r() * 0.06})`;
+      ctx.fillRect(r() * W, r() * H, 2 + r() * 10, 1 + r() * 2);
+    }
+    // printed back label
+    ctx.fillStyle = "#fbf8f1";
+    ctx.fillRect(W * 0.52, H * 0.66, W * 0.4, H * 0.27);
+    text(ctx, "BRUSTRO", W * 0.56, H * 0.74, { size: H * 0.04, weight: 800, color: "#1d1f22", spacing: 6 });
+    text(ctx, "CANVAS BOARD", W * 0.56, H * 0.79, { size: H * 0.024, weight: 700, color: "#3a3f46", spacing: 3 });
+    text(ctx, "8 × 10 in · 20 × 25 cm", W * 0.56, H * 0.835, { size: H * 0.022, weight: 500, color: "#3a3f46" });
+    text(ctx, "100% cotton · triple primed", W * 0.56, H * 0.875, { size: H * 0.02, weight: 500, color: "#6a6f77" });
+  });
+  const kraftMat = M.paper("#ffffff", { map: kraft, rough: 0.9 });
   const items = [];
-  for (let i = 0; i < 3; i++) {
-    const b = mesh(slab(w, d, t, { r: 0.12, bevel: 0.08, bevelSegs: 4 }), [top, side], { pos: [i * 0.7 - 0.7, i * (t + 0.005), -i * 0.5 + 0.5] });
-    b.rotation.y = deg(i * 5 - 5);
+  const back0 = mesh(slab(w, d, t, { r: 0.12, bevel: 0.08, bevelSegs: 4 }), [kraftMat, side], { pos: [3.2, 0, 3.6] });
+  back0.rotation.y = deg(12);
+  items.push(back0);
+  for (let i = 1; i < 3; i++) {
+    const b = mesh(slab(w, d, t, { r: 0.12, bevel: 0.08, bevelSegs: 4 }), [top, side], { pos: [i * 0.8 - 2.2, i * (t + 0.005), -i * 0.7 - 0.2] });
+    b.rotation.y = deg(i * 4 - 8);
     items.push(b);
   }
-  // kraft backing visible as a thin core line
-  void back;
   const g = group(items);
   g.rotation.y = deg(-22);
   return { object: g };
@@ -535,7 +552,18 @@ export function charcoal(p) {
       ctx.fillRect(r() * W, r() * H, 40 + r() * 300, 1 + r() * 3);
     }
   }, { data: true });
-  const mat = new THREE.MeshPhysicalMaterial({ color: new THREE.Color(c1), roughness: 0.78, metalness: 0.15, bumpMap: streak, bumpScale: 2, sheen: 0.5, sheenColor: new THREE.Color(c2), sheenRoughness: 0.5 });
+  const tone = canvasTexture(1024, 256, (ctx, W, H) => {
+    ctx.fillStyle = "#3a3a3d";
+    ctx.fillRect(0, 0, W, H);
+    for (let i = 0; i < 420; i++) {
+      const v = Math.round(25 + r() * 70);
+      ctx.fillStyle = `rgba(${v},${v},${v + 3},0.8)`;
+      ctx.fillRect(r() * W, r() * H, 60 + r() * 380, 1 + r() * 4);
+    }
+  });
+  const mat = new THREE.MeshPhysicalMaterial({ color: new THREE.Color("#ffffff"), map: tone, roughness: 0.62, metalness: 0.25, bumpMap: streak, bumpScale: 3, sheen: 0.8, sheenColor: new THREE.Color("#9a9aa2"), sheenRoughness: 0.45 });
+  void c1;
+  void c2;
   const sticks = [];
   for (let i = 0; i < n; i++) {
     const L = 14 + r() * 1.6;
