@@ -105,8 +105,8 @@ function nameLabel(ctx, x, y, w, h, k, fields, o = {}) {
   const n = fields.length;
   for (let i = 0; i < n; i++) {
     const yy = y + (h / (n + 0.3)) * (i + 1);
-    text(ctx, fields[i], x + 0.45 * k, yy, { size: 0.3 * k, weight: 600, color: o.ink ?? "#8a8f98", spacing: 0.04 * k });
-    ctx.fillStyle = o.line ?? "#d4d7dc";
+    text(ctx, fields[i], x + 0.45 * k, yy, { size: 0.32 * k, weight: 700, color: o.ink ?? "#6e747d", spacing: 0.05 * k });
+    ctx.fillStyle = o.line ?? "#c3c8cf";
     ctx.fillRect(x + 0.45 * k + 2.0 * k, yy + 0.05 * k, w - 2.9 * k, Math.max(2, 0.025 * k));
   }
   ctx.restore();
@@ -114,7 +114,7 @@ function nameLabel(ctx, x, y, w, h, k, fields, o = {}) {
 
 function classmateArt(c, label, sub) {
   return (ctx, W, H, k) => {
-    grad(ctx, W, H, c, 0.12);
+    grad(ctx, W, H, c, 0.05);
     // large soft arcs (premium, abstract)
     ctx.save();
     ctx.globalAlpha = 0.12;
@@ -153,7 +153,7 @@ export function notebookStack(p) {
       w,
       d,
       t,
-      cover: M.coated("#ffffff", { map: art, rough: 0.32, clearcoat: 0.75, ccRough: 0.08 }),
+      cover: M.coated("#ffffff", { map: art, rough: 0.4, clearcoat: 0.35, ccRough: 0.12 }),
       coverSide: M.coated(c, { rough: 0.4 }),
       spineColor: M.shade(c, -0.35),
       spineMat: M.coated(M.shade(c, -0.3), { rough: 0.5, clearcoat: 0.3 }),
@@ -180,7 +180,7 @@ function campusArt(c) {
     text(ctx, "B5 · Dot-ruled lines · 80 sheets", W - 1.4 * k, 5.6 * k, { size: 0.38 * k, weight: 500, color: "#6a707a", align: "right" });
     // dotted guide rows for title
     for (let r = 0; r < 4; r++) {
-      const yy = H - (8.5 - r * 1.6) * k;
+      const yy = H - (8.8 - r * 1.6) * k;
       ctx.fillStyle = "#c9ced6";
       ctx.fillRect(2.2 * k, yy, W - 4.4 * k, Math.max(2, 0.03 * k));
       for (let x = 2.2 * k; x < W - 2.2 * k; x += 0.9 * k) {
@@ -189,6 +189,9 @@ function campusArt(c) {
         ctx.fill();
       }
     }
+    ctx.fillStyle = c;
+    ctx.fillRect(0, H - 1.6 * k, W, 1.6 * k);
+    text(ctx, "Dot-ruled lines  ·  B5  ·  6 mm", 2.2 * k, H - 0.62 * k, { size: 0.42 * k, weight: 600, color: "#ffffff", spacing: 0.04 * k });
     text(ctx, "No.", 2.2 * k, H - 9.4 * k, { size: 0.4 * k, weight: 600, color: "#8a8f98" });
     text(ctx, "Date", W / 2, H - 9.4 * k, { size: 0.4 * k, weight: 600, color: "#8a8f98" });
   };
@@ -527,7 +530,7 @@ export function longBook(p) {
       w,
       d,
       t,
-      cover: M.coated("#ffffff", { map: coverTex(w, d, youvaArt(c, accent, p.art.label)), rough: 0.3, clearcoat: 0.8, ccRough: 0.07 }),
+      cover: M.coated("#ffffff", { map: coverTex(w, d, youvaArt(c, accent, p.art.label)), rough: 0.38, clearcoat: 0.4, ccRough: 0.1 }),
       coverSide: M.coated(c, { rough: 0.4 }),
       spineMat: M.coated(M.shade(c, -0.35), { rough: 0.5 }),
     });
@@ -611,7 +614,7 @@ export function graphBook(p) {
       w,
       d,
       t,
-      cover: M.coated("#ffffff", { map: coverTex(w, d, graphArt(cc, p.art.label)), rough: 0.35, clearcoat: 0.7 }),
+      cover: M.coated("#ffffff", { map: coverTex(w, d, graphArt(cc, p.art.label)), rough: 0.4, clearcoat: 0.35 }),
       coverSide: M.coated(cc, { rough: 0.4 }),
       spineMat: M.coated(M.shade(cc, -0.3), { rough: 0.5 }),
       spineW: 0.9,
@@ -638,22 +641,30 @@ export function drawingBook(p) {
     (ctx, W, H, k) => {
       ctx.fillStyle = "#fbfaf6";
       ctx.fillRect(0, 0, W, H);
-      // painterly colour field: three soft brush strokes
+      // painterly colour field: dry-brush strokes with ragged ends
+      const rs = rng(17);
       const strokes = [
-        [c, 0.18, 0.62, 0.52, 0.18],
-        [accent, 0.42, 0.5, 0.42, 0.14],
-        ["#2b6cb0", 0.62, 0.7, 0.3, 0.1],
+        [c, 0.16, 0.66, 0.56, 0.17, -0.16],
+        [accent, 0.36, 0.52, 0.48, 0.12, -0.2],
+        ["#2b6cb0", 0.58, 0.74, 0.34, 0.08, -0.12],
       ];
-      for (const [col, x, y, len, th] of strokes) {
+      for (const [col, x, y, len, th, rot] of strokes) {
         ctx.save();
         ctx.translate(W * x, H * y);
-        ctx.rotate(-0.18);
-        ctx.fillStyle = col;
-        ctx.beginPath();
-        ctx.roundRect(0, 0, W * len, H * th, H * th * 0.5);
-        ctx.fill();
+        ctx.rotate(rot);
+        const L = W * len,
+          T = H * th;
+        for (let i = 0; i < 160; i++) {
+          const yy = (rs() - 0.5) * T;
+          const x0 = rs() * L * 0.06,
+            x1 = L * (0.88 + rs() * 0.12) * (1 - Math.pow(Math.abs(yy) / (T / 2), 3) * 0.25);
+          ctx.globalAlpha = 0.35 + rs() * 0.4;
+          ctx.fillStyle = col;
+          ctx.fillRect(x0, yy, x1 - x0, 1.5 + rs() * T * 0.05);
+        }
         ctx.restore();
       }
+      ctx.globalAlpha = 1;
       text(ctx, p.art.label ?? "Camlin", 2.4 * k, 4.2 * k, { size: 2.2 * k, weight: 800, color: c, family: DISPLAY });
       text(ctx, "DRAWING BOOK", 2.5 * k, 6.0 * k, { size: 1.0 * k, weight: 800, color: "#1f2328", spacing: 0.3 * k });
       text(ctx, "A3 · 40 SHEETS · CARTRIDGE PAPER", 2.5 * k, 7.2 * k, { size: 0.5 * k, weight: 600, color: "#6b717b", spacing: 0.12 * k });
@@ -788,7 +799,7 @@ export function examPad(p) {
     ctx.fillStyle = accent;
     ctx.fillRect(W / 2 + 0.8 * k - 2 * k, H * 0.52 + 2.1 * k, 4 * k, 0.06 * k);
   });
-  const board = mesh(slab(w, d, t, { r: 0.9, bevel: 0.12 }), [M.plastic("#ffffff", { map: art, rough: 0.32, clearcoat: 0.6 }), M.plastic(c, { rough: 0.35 })]);
+  const board = mesh(slab(w, d, t, { r: 0.9, bevel: 0.12 }), [M.plastic("#ffffff", { rough: 0.32, clearcoat: 0.6, extra: { map: art } }), M.plastic(c, { rough: 0.35 })]);
   // clip assembly at the head
   const steel = M.metal("#cfd3d8", { rough: 0.22 });
   const clipBase = mesh(rbox(9.5, 0.16, 2.6, 0.07, 4), steel, { pos: [0, t, -d / 2 + 2.0] });

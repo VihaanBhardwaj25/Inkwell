@@ -1,6 +1,6 @@
 /** Shared parts for writing instruments: nibs, tips, clips, pencils, caps. All built along +Y. */
 import * as THREE from "three";
-import { sweep, lathe, fillet, densify, circleSection, polygonSection, mesh, group } from "../lib/geo.js";
+import { sweep, lathe, fillet, densify, circleSection, polygonSection, mesh, group, layDown } from "../lib/geo.js";
 import { canvasTexture, text, SANS } from "../lib/tex.js";
 import * as M from "../lib/mat.js";
 
@@ -347,7 +347,7 @@ export function hexPencil(o) {
       if (o.propsPaint) o.propsPaint(ctx, w, h, { X });
       ctx.fillStyle = "rgb(0,200,0)"; // wood: matte, no coat
       ctx.fillRect(X(L - cone), 0, w, h);
-      ctx.fillStyle = "rgb(0,120,110)"; // graphite: semi-gloss, a bit metallic
+      ctx.fillStyle = o.leadProps ?? "rgb(0,120,110)"; // graphite: semi-gloss, a bit metallic
       ctx.fillRect(X(L - lead), 0, w, h);
     },
     { data: true },
@@ -370,4 +370,105 @@ export function hexPencil(o) {
   void circleSection;
   void SANS;
   return mesh(geo, mat);
+}
+
+/**
+ * Curved print label wrapped on a round barrel (radius r) between y0..y1, centred on section
+ * angle `center` (deg, 240 = faces the camera once laid down), spanning `span` degrees.
+ * Canvas x runs along the barrel (y0 → y1), canvas up = towards smaller angles (screen-up).
+ */
+export function wrapLabel(r, y0, y1, center, span, tex, o = {}) {
+  const nt = 24,
+    ny = 2;
+  const pos = [],
+    uv = [],
+    idx = [];
+  const th0 = deg2rad(center - span / 2),
+    th1 = deg2rad(center + span / 2);
+  for (let j = 0; j <= ny; j++)
+    for (let i = 0; i <= nt; i++) {
+      const th = th0 + ((th1 - th0) * i) / nt,
+        y = y0 + ((y1 - y0) * j) / ny;
+      pos.push(r * Math.cos(th), y, -r * Math.sin(th));
+      uv.push(j / ny, 1 - i / nt);
+    }
+  for (let j = 0; j < ny; j++)
+    for (let i = 0; i < nt; i++) {
+      const a = j * (nt + 1) + i,
+        b = a + 1,
+        c = a + nt + 1,
+        d = c + 1;
+      idx.push(a, b, c, b, d, c);
+    }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  const m = mesh(g, M.print(tex, { rough: o.rough ?? 0.35, clearcoat: o.clearcoat ?? 0.5, metalness: o.metalness ?? 0 }));
+  m.userData.noCast = true;
+  return m;
+}
+const deg2rad = (d) => (d * Math.PI) / 180;
+
+/** Transparent print texture for wrapLabel / decals. draw(ctx, W, H). */
+export function printTex(W, H, draw) {
+  return canvasTexture(W, H, (ctx) => draw(ctx, W, H));
+}
+
+/** Simple filleted turned segment (cylinder/cone) between y0..y1. */
+export function seg(y0, y1, r0, r1, mat, f = 0.04, segs = 96) {
+  return mesh(
+    lathe(
+      prof(
+        [
+          [0, y0],
+          [r0, y0],
+          [r1, y1],
+          [0, y1],
+        ],
+        [0, Math.min(f, r0 * 0.5), Math.min(f, r1 * 0.5), 0],
+        Math.max(0.05, (y1 - y0) / 10),
+        6,
+      ),
+      segs,
+    ),
+    mat,
+  );
+}
+
+/** Ribbed grip: n shallow rings between y0..y1. */
+export function ribbed(y0, y1, r, n, mat, depth = 0.025) {
+  const pts = [
+    [0, y0],
+    [r - depth, y0],
+  ];
+  for (let i = 0; i <= n * 8; i++) {
+    const t = i / (n * 8);
+    const y = y0 + 0.02 + t * (y1 - y0 - 0.04);
+    pts.push([r - depth * (0.5 - 0.5 * Math.cos(t * n * Math.PI * 2)), y]);
+  }
+  pts.push([r - depth, y1], [0, y1]);
+  return mesh(lathe(pts, 96), mat);
+}
+
+/** Fan out objects built along +Y (back at y=0): backs ~`gap` apart, opening by dTheta (deg). */
+export function fan(objs, { gap = 1.2, dTheta = 3, stagger = [], yaw = 30, roll = 0 } = {}) {
+  const dt = deg2rad(dTheta);
+  const D = gap / Math.max(dt, 1e-3);
+  const n = objs.length;
+  const items = objs.map((o, i) => {
+    const g = layDown(o, Array.isArray(roll) ? roll[i] : roll);
+    g.position.x = D + (stagger[i % (stagger.length || 1)] ?? 0);
+    const f = group([g]);
+    f.rotation.y = (i - (n - 1) / 2) * dt;
+    if (dTheta === 0) {
+      g.position.x = stagger[i % (stagger.length || 1)] ?? 0;
+      f.position.z = (i - (n - 1) / 2) * gap;
+    }
+    return f;
+  });
+  const all = group(items);
+  all.rotation.y = deg2rad(yaw);
+  return all;
 }

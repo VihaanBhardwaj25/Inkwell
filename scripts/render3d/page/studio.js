@@ -282,7 +282,21 @@ function makeContactShadows(root, bounds, layers, scale, lightDir) {
     renderer.setRenderTarget(rtA);
     renderer.setClearColor(0x000000, 0);
     renderer.clear();
-    renderer.render(holder, cam);
+    // opaque casters at full darkness, clear plastics/glass faint; decals and noCast parts skipped
+    const meshes = [];
+    root.traverse((o) => o.isMesh && meshes.push([o, o.visible]));
+    const isClear = (o) => {
+      const m = Array.isArray(o.material) ? o.material[0] : o.material;
+      return m && m.transparent && m.opacity < 0.75;
+    };
+    renderer.autoClear = false;
+    for (const pass of [0, 1]) {
+      for (const [o, vis] of meshes) o.visible = vis && !o.userData.noCast && (pass === 0 ? !isClear(o) : isClear(o));
+      depthMat.uniforms.darkness.value = L.darkness * (pass === 0 ? 1 : 0.28);
+      renderer.render(holder, cam);
+    }
+    renderer.autoClear = true;
+    for (const [o, vis] of meshes) o.visible = vis;
     // blur (σ in world units → uv units), two iterations for a smooth falloff
     const sx = (L.blur * scale) / W,
       sy = (L.blur * scale) / D;
