@@ -461,6 +461,8 @@ await check("Wishlist saves products, and sold-out items offer a Notify button t
   await p.goto(`${BASE}/products/pilot-kakuno-fountain-pen-fine`);
   await p.getByTestId("buy-actions").getByTestId("wishlist-toggle").click();
   await p.getByTestId("wishlist-count").waitFor({ timeout: T });
+  // The heart fills instantly; wait for the server to confirm before reading the wishlist page.
+  await p.getByText(/to your wishlist/).first().waitFor({ timeout: T });
   const count = await p.getByTestId("wishlist-count").innerText();
   await p.goto(`${BASE}/wishlist`);
   const saved = await p.getByTestId("wishlist-grid").getByTestId("product-card").count();
@@ -471,7 +473,7 @@ await check("Wishlist saves products, and sold-out items offer a Notify button t
   assert(/^Notify when in stock$/.test(label), `notify label: ${label}`);
   await notify.click();
   await p.waitForFunction(() => document.querySelector('[data-testid="buy-actions"] [data-testid="notify-toggle"]')?.getAttribute("data-on") === "true", null, { timeout: T });
-  await p.waitForTimeout(1500);
+  await p.getByText(/We'll email/).first().waitFor({ timeout: T });
   await p.reload();
   const on = await p.getByTestId("buy-actions").getByTestId("notify-toggle").getAttribute("data-on");
   assert(on === "true", "notify did not persist after reload");
