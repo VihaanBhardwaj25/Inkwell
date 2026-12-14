@@ -6,6 +6,7 @@ import { orderItems, orders, products } from "@/db/schema";
 import { generateStructured } from "./ai";
 import { stockState } from "./catalog";
 import { ALL_FAQ, faqById, type FlatFaq } from "./faq";
+import { parseBudget } from "./kit-builder";
 import { formatINR } from "./money";
 import { looksLikeCode, SCOPE_REFUSAL, screenMessage, toPlainText } from "./support-scope";
 
@@ -137,10 +138,11 @@ function scoreFaq(query: string): { entry: FlatFaq; score: number }[] {
 
 const PRODUCT_INTENT = /\b(do you (have|sell|stock|carry)|have you got|in stock|available|price of|cost of|how much (is|are|does|do)|looking for|need an?|recommend|suggest|show me|any good|best|cheapest|under ₹?\d+)\b/i;
 
-function scoreProducts(query: string, catalogue: CatalogueRow[]) {
-  const qt = tokens(query);
+function scoreProducts(query: string, catalogue: CatalogueRow[], maxPrice?: number | null) {
+  const qt = tokens(query).filter((t) => !/^(under|below|within|less|than|rs|inr|budget)$/.test(t));
   if (!qt.length) return [];
   return catalogue
+    .filter((p) => !maxPrice || p.price <= maxPrice)
     .map((p) => {
       const name = new Set(tokens(p.name));
       const brand = new Set(tokens(p.brand));
@@ -155,7 +157,9 @@ function scoreProducts(query: string, catalogue: CatalogueRow[]) {
       return { p, score };
     })
     .filter((r) => r.score >= 2.5)
-    .sort((a, b) => b.score - a.score || a.p.price - b.p.price);
+    .sort((a, b) => b.score - a.score || a.p.price - b.p.price)
+    // Keep only close matches: "fountain pens" should list fountain pens, not every pen.
+    .filter((r, _i, all) => r.score >= all[0].score * 0.75);
 }
 
 const ORDER_INTENT = /\b(my orders?|order status|status of my|where('?s| is) my|track(ing)?|when will (it|my|the order)|has my order|did my order|latest order|last order|IW-\d{6}-[A-Z0-9]{3})\b/i;
@@ -217,7 +221,12 @@ async function offlineAnswer(text: string, viewer: Viewer, storeTopic: boolean, 
 
   const faqs = scoreFaq(t);
   const best = faqs[0];
-  const items = scoreProducts(t, catalogue);
+  const budget = parseBudget(t);
+  const items = scoreProducts(t, catalogue, budget);
+  if (budget && !items.length && scoreProducts(t, catalogue).length) {
+    const cheapest = scoreProducts(t, catalogue).sort((a, b) => a.p.price - b.p.price).slice(0, 3).map((r) => toProduct(r.p));
+    return reply({ text: `Nothing that matches costs ${formatINR(budget)} or less. These are the closest, from ${formatINR(cheapest[0].price)}.`, products: cheapest });
+  }
   const productish = PRODUCT_INTENT.test(t) || (items.length > 0 && (!best || best.score < 5));
 
   if (productish && items.length) {
@@ -227,7 +236,7 @@ async function offlineAnswer(text: string, viewer: Viewer, storeTopic: boolean, 
       text:
         top.length === 1
           ? `Yes, we have the ${top[0].brand} ${top[0].name} for ${formatINR(top[0].price)}. ${top[0].stockLabel}.`
-          : `Here's what we have that matches. ${inStock === top.length ? "All of these are in stock." : `${inStock} of these ${top.length} are in stock right now.`}`,
+          : `Here's what we have${budget ? ` for ${formatINR(budget)} or less` : " that matches"}. ${inStock === top.length ? "All of these are in stock." : `${inStock} of these ${top.length} are in stock right now.`}`,
       products: top,
       faq: best && best.score >= 5 ? [faqLink(best.entry.id)] : [],
     });
