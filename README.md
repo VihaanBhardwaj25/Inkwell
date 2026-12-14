@@ -22,7 +22,8 @@ The login page has one-click buttons that fill each account.
 - **Neon Postgres + Drizzle ORM** (`pg` driver with Fluid Compute pool handling). Schema in `src/db/schema.ts`, SQL migrations in `drizzle/`.
 - **Auth**: email/password with bcrypt hashes, 32-byte random session tokens (only their SHA-256 is stored), HTTP-only `SameSite=Lax` cookies signed with HMAC so the proxy can trust the role without a DB round-trip.
 - **AI**: Vercel AI SDK 7 structured output (`generateText` + `Output.object` + Zod) with a provider chain (`src/lib/ai.ts`).
-- **Imagery**: every product and class-list image is an in-house studio illustration generated procedurally (`scripts/art/`) and served as WebP from `/public`, so there are no broken or third-party image links.
+- **Design**: an Apple-style system (Inter, white and `#f5f5f7` surfaces, frosted-glass nav, sheets and drawers, pill buttons) with spring animations from `motion`. Every page is responsive down to 360 px phones. See `DESIGN.md`.
+- **Imagery**: every product, class-list and hero image is an in-house 3D studio render (three.js models lit and rendered headlessly by `scripts/render3d/`), served as transparent WebP from `/public`, so there are no broken or third-party image links.
 
 ## Feature map
 
@@ -79,8 +80,8 @@ npm run db:migrate && npm run db:seed
 npm run dev
 ```
 
-`npm run db:reset` wipes and reseeds a non-production database. `npm run art` re-renders the
-product illustrations.
+`npm run db:reset` wipes and reseeds a non-production database. `npm run render` re-renders the
+3D product, class-list and hero images (it needs Chromium with WebGL).
 
 ## Deployment
 
