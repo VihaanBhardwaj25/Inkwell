@@ -2,7 +2,7 @@ import "server-only";
 import { asc, eq } from "drizzle-orm";
 import { Resend } from "resend";
 import { db } from "@/db";
-import { orderItems, orders, users } from "@/db/schema";
+import { orderItems, orders, userEmails, users } from "@/db/schema";
 import { formatINR } from "./money";
 import { LABEL_FEE } from "./pricing";
 
@@ -29,7 +29,7 @@ export function emailConfigured(): boolean {
 
 let client: Resend | null = null;
 
-type Mail = { to: string; subject: string; html: string; text: string; idempotencyKey: string; tag: string };
+type Mail = { to: string; cc?: string[]; subject: string; html: string; text: string; idempotencyKey: string; tag: string };
 
 export async function sendMail(mail: Mail): Promise<{ ok: boolean; id?: string; skipped?: boolean }> {
   const key = process.env.RESEND_API_KEY?.trim();
@@ -46,7 +46,7 @@ export async function sendMail(mail: Mail): Promise<{ ok: boolean; id?: string; 
   client ??= new Resend(key);
   try {
     const { data, error } = await client.emails.send(
-      { from: FROM, to: mail.to, subject: mail.subject, html: mail.html, text: mail.text, tags: [{ name: "type", value: mail.tag }] },
+      { from: FROM, to: mail.to, ...(mail.cc?.length ? { cc: mail.cc } : {}), subject: mail.subject, html: mail.html, text: mail.text, tags: [{ name: "type", value: mail.tag }] },
       { idempotencyKey: mail.idempotencyKey },
     );
     if (error) {
@@ -136,6 +136,10 @@ export async function sendOrderConfirmationEmail(orderId: string) {
     .where(eq(orders.id, orderId));
   if (!o) return { ok: false };
   const items = await db.select().from(orderItems).where(eq(orderItems.orderId, orderId)).orderBy(asc(orderItems.id));
+  // Extra emails on the account get a copy (demo-domain addresses are never emailed).
+  const cc = (await db.select({ email: userEmails.email }).from(userEmails).where(eq(userEmails.userId, o.order.userId)))
+    .map((e) => e.email)
+    .filter((e) => !/@inkwell\.store$/i.test(e));
   const order = o.order;
   const url = `${siteUrl()}/orders/${order.id}`;
   const first = o.name.split(" ")[0];
@@ -184,5 +188,22 @@ export async function sendOrderConfirmationEmail(orderId: string) {
     (order.labelName ? `\nName labels ("${order.labelName}"): ${formatINR(order.labelFee || LABEL_FEE)}` : "") +
     `\nDelivery: ${order.shippingFee > 0 ? formatINR(order.shippingFee) : "Free"}\nTotal: ${formatINR(order.total)}\n\nView your order: ${url}\n`;
 
-  return sendMail({ to: o.email, subject: `Order ${order.orderNumber} confirmed`, html, text, idempotencyKey: `order/${order.id}`, tag: "order-confirmation" });
+  return sendMail({ to: o.email, cc, subject: `Order ${order.orderNumber} confirmed`, html, text, idempotencyKey: `order/${order.id}`, tag: "order-confirmation" });
+}
+
+/** Security notice after a sign-in email or password change, sent to the address that was in use. */
+export async function sendSecurityNotice(to: { name: string; email: string }, what: "email" | "password", detail: string, key: string) {
+  const first = to.name.split(" ")[0];
+  const url = siteUrl();
+  const title = what === "email" ? "Your sign-in email was changed" : "Your password was changed";
+  const html = layout({
+    preheader: title,
+    body:
+      h1(title) +
+      p(`Hi ${esc(first)}, ${esc(detail)}`) +
+      p("If this was you, there's nothing to do. If it wasn't, reset your password straight away.") +
+      button(`${url}/forgot-password`, "Reset password"),
+  });
+  const text = `Hi ${first}, ${detail}\n\nIf this wasn't you, reset your password: ${url}/forgot-password\n`;
+  return sendMail({ to: to.email, subject: `InkWell: ${title.toLowerCase()}`, html, text, idempotencyKey: `security/${key}`, tag: `security-${what}` });
 }

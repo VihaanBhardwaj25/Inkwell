@@ -327,9 +327,17 @@ export const FAQ: FaqSection[] = [
       },
       {
         id: "change-details",
-        q: "Can I change my name or email?",
-        a: "Not yet. Account details can't be edited in this version of InkWell. To use a different email, create a new account.",
-        keywords: ["change email", "change name", "update profile", "edit account", "delete account"],
+        q: "How do I change my name, email, picture or password?",
+        a: "Tap your profile picture (top right) and choose Account settings. You can upload a profile picture, change your name, change your sign-in email or password (confirmed with your current password, and we email you about it), add extra emails that get copies of order confirmations, and delete your account.",
+        keywords: ["change email", "change name", "update profile", "edit account", "profile picture", "photo", "avatar", "account settings", "change password", "delete account"],
+        link: { href: "/account", label: "Open account settings" },
+      },
+      {
+        id: "saved-details",
+        q: "Can I save my addresses, phone numbers and payment methods?",
+        a: "Yes. In Account settings you can save several delivery addresses, phone numbers, cards and UPI IDs, and pick a default for each. At checkout they appear as one-tap choices, and you can tick \"Save\" to keep a new address or card. For cards we keep only the brand, last four digits, expiry and name, never the full number or CVC.",
+        keywords: ["save address", "saved address", "address book", "save card", "saved card", "payment methods", "upi", "phone number", "default address", "delete card", "remove address"],
+        link: { href: "/account#addresses", label: "Manage saved details" },
       },
       {
         id: "privacy",

@@ -1,13 +1,14 @@
 "use client";
 
 import clsx from "clsx";
-import { ChevronRight, LayoutDashboard, LogOut, Package, Search, ShoppingBag, Sparkles, UserRound } from "lucide-react";
+import { ChevronRight, CircleHelp, LayoutDashboard, LogOut, Package, Search, ShoppingBag, Sparkles, UserRound } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { logout } from "@/app/actions/auth";
 import { CATEGORIES } from "@/lib/catalog";
+import { Avatar } from "./avatar";
 import { Wordmark } from "./logo";
 import { useCart, useKitModal } from "./providers";
 import { SearchOverlay } from "./search-overlay";
@@ -98,7 +99,12 @@ export function SiteHeader() {
                 <Search size={17} strokeWidth={1.9} />
               </IconButton>
               {user ? (
-                <AccountMenu name={user.name} isAdmin={user.role === "admin"} />
+                <>
+                  <AccountMenu user={user} />
+                  <Link href="/account" aria-label="Your account" className="grid h-9 w-9 place-items-center rounded-full sm:hidden" data-testid="account-link-mobile">
+                    <Avatar user={user} size={28} className="ring-1 ring-hair" />
+                  </Link>
+                </>
               ) : (
                 <Link href={`/login?redirect=${encodeURIComponent(pathname)}`} className="hidden h-9 items-center rounded-full px-3 text-[13px] text-ink/80 transition hover:text-ink sm:inline-flex">
                   Sign in
@@ -251,6 +257,14 @@ export function SiteHeader() {
               <motion.li className="mt-6 border-t border-hair pt-6" variants={{ hidden: { opacity: 0 }, show: { opacity: 1 } }}>
                 {user ? (
                   <div className="t-small space-y-3 font-medium text-ink-2">
+                    <Link href="/account" className="mb-5 flex items-center gap-3.5 rounded-[18px] bg-white/70 p-3 shadow-[inset_0_0_0_1px_var(--color-hair)]">
+                      <Avatar user={user} size={44} />
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-[16px] font-semibold text-ink">{user.name}</span>
+                        <span className="block truncate text-[13px] font-normal text-ink-2">Manage your account</span>
+                      </span>
+                      <ChevronRight size={18} className="text-ink-3" aria-hidden />
+                    </Link>
                     <Link href="/orders" className="block">Orders</Link>
                     <Link href="/help" className="block">Help centre</Link>
                     {user.role === "admin" && <Link href="/admin" className="block">Admin dashboard</Link>}
@@ -287,7 +301,9 @@ function IconButton({ label, onClick, children }: { label: string; onClick: () =
   );
 }
 
-function AccountMenu({ name, isAdmin }: { name: string; isAdmin: boolean }) {
+function AccountMenu({ user }: { user: NonNullable<ReturnType<typeof useCart>["user"]> }) {
+  const name = user.name;
+  const isAdmin = user.role === "admin";
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
@@ -317,10 +333,10 @@ function AccountMenu({ name, isAdmin }: { name: string; isAdmin: boolean }) {
         aria-expanded={open}
         aria-haspopup="menu"
         aria-label={`Account: ${name}`}
-        className="grid h-9 w-9 place-items-center rounded-full text-ink/85 transition hover:bg-black/[0.05] hover:text-ink"
+        className="grid h-9 w-9 place-items-center rounded-full transition hover:bg-black/[0.05]"
         data-testid="account-menu"
       >
-        <UserRound size={18} strokeWidth={1.9} />
+        <Avatar user={user} size={28} className="ring-1 ring-hair" />
       </button>
       <AnimatePresence>
         {open && (
@@ -332,9 +348,17 @@ function AccountMenu({ name, isAdmin }: { name: string; isAdmin: boolean }) {
             transition={{ duration: 0.2, ease: EASE }}
             className="glass-strong absolute right-0 mt-2 w-64 origin-top-right overflow-hidden rounded-[20px] p-2 shadow-[var(--shadow-float)]"
           >
-            <p className="px-3 pb-2 pt-2 text-[13px] text-ink-2">
-              Signed in as <span className="font-semibold text-ink">{name}</span>
-            </p>
+            <Link role="menuitem" href="/account" className="mb-1 flex items-center gap-3 rounded-[14px] px-3 py-2.5 hover:bg-black/[0.05]" data-testid="account-link">
+              <Avatar user={user} size={36} />
+              <span className="min-w-0">
+                <span className="block truncate text-[15px] font-semibold">{name}</span>
+                <span className="block truncate text-[12.5px] text-ink-2">{user.email}</span>
+              </span>
+            </Link>
+            <div className="mx-3 my-1 h-px bg-hair" />
+            <Link role="menuitem" href="/account" className="flex items-center gap-3 rounded-[12px] px-3 py-2.5 text-[15px] hover:bg-black/[0.05]">
+              <UserRound size={17} className="text-ink-2" /> Account settings
+            </Link>
             <Link role="menuitem" href="/orders" className="flex items-center gap-3 rounded-[12px] px-3 py-2.5 text-[15px] hover:bg-black/[0.05]">
               <Package size={17} className="text-ink-2" /> Orders
             </Link>
@@ -343,6 +367,9 @@ function AccountMenu({ name, isAdmin }: { name: string; isAdmin: boolean }) {
                 <LayoutDashboard size={17} className="text-ink-2" /> Admin dashboard
               </Link>
             )}
+            <Link role="menuitem" href="/help" className="flex items-center gap-3 rounded-[12px] px-3 py-2.5 text-[15px] hover:bg-black/[0.05]">
+              <CircleHelp size={17} className="text-ink-2" /> Help centre
+            </Link>
             <form action={logout}>
               <button role="menuitem" className="flex w-full items-center gap-3 rounded-[12px] px-3 py-2.5 text-[15px] hover:bg-black/[0.05]" data-testid="logout">
                 <LogOut size={17} className="text-ink-2" /> Sign out

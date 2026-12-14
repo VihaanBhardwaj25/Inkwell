@@ -33,14 +33,38 @@ import { useCart } from "./providers";
 import { Container } from "./section";
 
 type Address = { fullName: string; phone: string; addressLine1: string; addressLine2: string; city: string; state: string; pincode: string };
+type SavedAddress = Address & { id: number; label: string; isDefault: boolean };
+type SavedPayment = { id: number; type: "card" | "upi"; label: string; detail: string; expired: boolean; isDefault: boolean };
 type GeoState = { status: "idle" | "locating" | "looking-up" | "done" | "denied" | "error"; message?: string };
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
-export function CheckoutForm({ defaults, hasSaved }: { defaults: Address; hasSaved: boolean }) {
+export function CheckoutForm({
+  defaults,
+  hasSaved,
+  savedAddresses = [],
+  savedPayments = [],
+}: {
+  defaults: Address;
+  hasSaved: boolean;
+  savedAddresses?: SavedAddress[];
+  savedPayments?: SavedPayment[];
+}) {
   const router = useRouter();
   const { cart, totals } = useCart();
   const [addr, setAddr] = useState<Address>(defaults);
+  const [addrChoice, setAddrChoice] = useState<number | "new">(savedAddresses[0]?.id ?? "new");
+  const [saveAddr, setSaveAddr] = useState(true);
+  const usable = savedPayments.filter((m) => !m.expired);
+  const [savedPay, setSavedPay] = useState<number | null>(usable[0]?.id ?? null);
+  const [savedCvc, setSavedCvc] = useState("");
+  const [savePay, setSavePay] = useState(false);
+  const chooseAddress = (choice: number | "new") => {
+    setAddrChoice(choice);
+    const a = savedAddresses.find((x) => x.id === choice);
+    setAddr(a ? { fullName: a.fullName, phone: a.phone, addressLine1: a.addressLine1, addressLine2: a.addressLine2, city: a.city, state: a.state, pincode: a.pincode } : { ...addr, addressLine1: "", addressLine2: "", city: "", state: "", pincode: "" });
+    setFlash(new Set(["fullName", "phone", "addressLine1", "addressLine2", "city", "state", "pincode"]));
+  };
   const [method, setMethod] = useState<"card" | "upi">("card");
   const [card, setCard] = useState({ cardName: "", cardNumber: "", expiry: "", cvc: "" });
   const [upiId, setUpiId] = useState("");
@@ -105,7 +129,9 @@ export function CheckoutForm({ defaults, hasSaved }: { defaults: Address; hasSav
     setPlacing(true);
     const res = await placeOrder({
       address: addr,
-      payment: method === "card" ? { method: "card", ...card } : { method: "upi", upiId },
+      payment: savedPay !== null ? { method: "saved", id: savedPay, cvc: savedCvc } : method === "card" ? { method: "card", ...card } : { method: "upi", upiId },
+      saveAddress: addrChoice === "new" && saveAddr,
+      savePayment: savedPay === null && savePay,
     });
     if (!res.ok) {
       setPlacing(false);
@@ -248,6 +274,49 @@ export function CheckoutForm({ defaults, hasSaved }: { defaults: Address; hasSav
               {/* 1. Shipping */}
               <Step n={1} title="Where should we send your order?" id="ship-h">
                 <div className="card rounded-[28px] p-5 sm:p-8">
+                  {savedAddresses.length > 0 && (
+                    <div className="mb-5" role="radiogroup" aria-label="Saved addresses">
+                      <p className="mb-2.5 text-[14px] font-medium text-ink-2">Your addresses</p>
+                      <div className="grid gap-2.5 sm:grid-cols-2">
+                        {savedAddresses.map((a) => (
+                          <button
+                            key={a.id}
+                            type="button"
+                            role="radio"
+                            aria-checked={addrChoice === a.id}
+                            onClick={() => chooseAddress(a.id)}
+                            className={clsx(
+                              "rounded-[16px] p-3.5 text-left transition",
+                              addrChoice === a.id ? "bg-royal-tint/70 shadow-[inset_0_0_0_1.5px_var(--color-royal)]" : "bg-tile hover:bg-tile-2",
+                            )}
+                            data-testid="saved-address"
+                          >
+                            <span className="flex items-center gap-2 text-[14px] font-semibold">
+                              {a.label}
+                              {a.isDefault && <span className="rounded-full bg-white px-1.5 text-[11px] font-semibold text-ink-2">Default</span>}
+                            </span>
+                            <span className="mt-0.5 block truncate text-[13px] text-ink-2">
+                              {a.addressLine1}, {a.city} {a.pincode}
+                            </span>
+                          </button>
+                        ))}
+                        <button
+                          type="button"
+                          role="radio"
+                          aria-checked={addrChoice === "new"}
+                          onClick={() => chooseAddress("new")}
+                          className={clsx(
+                            "rounded-[16px] p-3.5 text-left text-[14px] font-semibold transition",
+                            addrChoice === "new" ? "bg-royal-tint/70 shadow-[inset_0_0_0_1.5px_var(--color-royal)]" : "bg-tile hover:bg-tile-2",
+                          )}
+                          data-testid="new-address"
+                        >
+                          + New address
+                          <span className="mt-0.5 block text-[13px] font-normal text-ink-2">Deliver somewhere else</span>
+                        </button>
+                      </div>
+                    </div>
+                  )}
                   <button
                     type="button"
                     onClick={useMyLocation}
@@ -384,6 +453,12 @@ export function CheckoutForm({ defaults, hasSaved }: { defaults: Address; hasSav
                       ))}
                     </SelectField>
                   </div>
+                  {addrChoice === "new" && (
+                    <label className="mt-4 flex items-center gap-2.5 text-[15px] text-ink">
+                      <input type="checkbox" className="h-4 w-4 accent-[var(--color-accent)]" checked={saveAddr} onChange={(e) => setSaveAddr(e.target.checked)} data-testid="save-address" />
+                      Save this address to my account
+                    </label>
+                  )}
                 </div>
               </Step>
 
@@ -395,6 +470,58 @@ export function CheckoutForm({ defaults, hasSaved }: { defaults: Address; hasSav
               {/* 3. Payment */}
               <Step n={3} title="How would you like to pay?" id="pay-h">
                 <div className="card rounded-[28px] p-5 sm:p-8">
+                  {savedPayments.length > 0 && (
+                    <div className="mb-5" role="radiogroup" aria-label="Saved payment methods">
+                      <p className="mb-2.5 text-[14px] font-medium text-ink-2">Saved payment methods</p>
+                      <div className="space-y-2">
+                        {savedPayments.map((m) => (
+                          <div key={m.id}>
+                            <button
+                              type="button"
+                              role="radio"
+                              aria-checked={savedPay === m.id}
+                              disabled={m.expired}
+                              onClick={() => {
+                                setSavedPay(m.id);
+                                setSavedCvc("");
+                              }}
+                              className={clsx(
+                                "flex w-full items-center gap-3 rounded-[16px] p-3.5 text-left transition disabled:cursor-not-allowed disabled:opacity-50",
+                                savedPay === m.id ? "bg-royal-tint/70 shadow-[inset_0_0_0_1.5px_var(--color-royal)]" : "bg-tile hover:bg-tile-2",
+                              )}
+                              data-testid="saved-payment"
+                            >
+                              <span className="grid h-9 w-12 shrink-0 place-items-center rounded-[8px] bg-white text-[11px] font-bold text-royal-deep shadow-[inset_0_0_0_1px_var(--color-hair)]">
+                                {m.type === "upi" ? "UPI" : <CreditCard size={18} strokeWidth={1.8} />}
+                              </span>
+                              <span className="min-w-0 flex-1">
+                                <span className="block truncate text-[15px] font-semibold" data-tabular>{m.label}</span>
+                                <span className="block text-[13px] text-ink-2">{m.expired ? "Expired" : m.detail}{m.isDefault ? " · Default" : ""}</span>
+                              </span>
+                            </button>
+                            {savedPay === m.id && m.type === "card" && (
+                              <Field id="savedCvc" label="CVC for this card" inputMode="numeric" maxLength={4} autoComplete="cc-csc" className="mt-2 max-w-[200px]" value={savedCvc} onChange={(e) => setSavedCvc(e.target.value.replace(/\D/g, ""))} error={errors.savedCvc} data-testid="saved-cvc" />
+                            )}
+                          </div>
+                        ))}
+                        <button
+                          type="button"
+                          role="radio"
+                          aria-checked={savedPay === null}
+                          onClick={() => setSavedPay(null)}
+                          className={clsx(
+                            "w-full rounded-[16px] p-3.5 text-left text-[15px] font-semibold transition",
+                            savedPay === null ? "bg-royal-tint/70 shadow-[inset_0_0_0_1.5px_var(--color-royal)]" : "bg-tile hover:bg-tile-2",
+                          )}
+                          data-testid="new-payment"
+                        >
+                          + Use a new card or UPI ID
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                  {savedPay === null && (
+                  <>
                   <div className="flex flex-col gap-4 rounded-[18px] bg-tile p-4 sm:flex-row sm:items-center sm:justify-between sm:pl-5">
                     <div className="min-w-0">
                       <p className="text-[15px] font-semibold tracking-[-0.012em]">Use the test card</p>
@@ -491,6 +618,12 @@ export function CheckoutForm({ defaults, hasSaved }: { defaults: Address; hasSav
                       </motion.div>
                     )}
                   </AnimatePresence>
+                  <label className="mt-4 flex items-center gap-2.5 text-[15px] text-ink">
+                    <input type="checkbox" className="h-4 w-4 accent-[var(--color-accent)]" checked={savePay} onChange={(e) => setSavePay(e.target.checked)} data-testid="save-payment" />
+                    Save {method === "card" ? "this card" : "this UPI ID"} for next time <span className="text-ink-3">(last four digits only)</span>
+                  </label>
+                  </>
+                  )}
                 </div>
               </Step>
             </div>

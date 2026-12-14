@@ -15,7 +15,7 @@ import {
   verifySessionCookie,
 } from "./session-token";
 
-export type SessionUser = { id: string; email: string; name: string; role: "user" | "admin" };
+export type SessionUser = { id: string; email: string; name: string; role: "user" | "admin"; avatarVersion: number };
 
 export async function hashPassword(password: string) {
   return bcrypt.hash(password, 10);
@@ -67,7 +67,7 @@ export const getCurrentUser = cache(async (): Promise<SessionUser | null> => {
   const verified = await verifySessionCookie(jar.get(SESSION_COOKIE)?.value);
   if (!verified) return null;
   const [row] = await db
-    .select({ id: users.id, email: users.email, name: users.name, role: users.role })
+    .select({ id: users.id, email: users.email, name: users.name, role: users.role, avatarVersion: users.avatarVersion })
     .from(sessions)
     .innerJoin(users, eq(users.id, sessions.userId))
     .where(and(eq(sessions.id, await hashToken(verified.token)), gt(sessions.expiresAt, new Date())))

@@ -15,7 +15,7 @@ import {
 import { priceCart, type CartTotals } from "@/lib/pricing";
 import type { CartState } from "@/lib/types";
 
-export type ClientUser = { id: string; name: string; email: string; role: "user" | "admin" } | null;
+export type ClientUser = { id: string; name: string; email: string; role: "user" | "admin"; avatarVersion: number } | null;
 
 type Notice = { tone: "info" | "warn"; title: string; lines: string[] } | null;
 

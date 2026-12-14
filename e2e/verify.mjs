@@ -412,6 +412,48 @@ await check("College kits switch by stream (Science, Commerce, Arts) and add to 
   return `science → ${shown.science.join(", ")}; commerce → ${shown.commerce.join(", ")}; arts → ${shown.arts.join(", ")}; kit page switch → Engineering kit, ${count} pieces in cart`;
 });
 
+await check("Account settings: picture, name, phone, address and card are saved and used at checkout", async () => {
+  const sharp = require("sharp");
+  const ctx = await newCtx();
+  const p = await ctx.newPage();
+  await signup(p, "Meera");
+  await p.goto(`${BASE}/account`);
+  const png = await sharp({ create: { width: 300, height: 300, channels: 3, background: "#3a2fe6" } }).png().toBuffer();
+  await p.getByTestId("avatar-input").setInputFiles({ name: "me.png", mimeType: "image/png", buffer: png });
+  await p.locator('[data-testid="account-menu"] img').waitFor({ timeout: T });
+  await p.getByTestId("acc-name").fill("Meera Joshi");
+  await p.getByTestId("acc-name-save").click();
+  await p.getByTestId("add-phone").fill("98765 43210");
+  await p.getByTestId("add-phone-submit").click();
+  await p.getByTestId("phone-number").first().waitFor({ timeout: T });
+  await p.getByTestId("add-address").click();
+  await p.getByTestId("acc-addr-line1").fill("Flat 7B, Sai Heights, FC Road");
+  await p.getByTestId("acc-addr-city").fill("Pune");
+  await p.getByTestId("acc-addr-pin").fill("411004");
+  await p.getByTestId("acc-addr-state").selectOption("Maharashtra");
+  await p.getByTestId("acc-addr-save").click();
+  await p.getByTestId("address-card").first().waitFor({ timeout: T });
+  await p.getByTestId("add-card").click();
+  await p.getByTestId("pm-name").fill("Meera Joshi");
+  await p.getByTestId("pm-number").fill("4242424242424242");
+  await p.getByTestId("pm-exp").fill("1230");
+  await p.getByTestId("pm-save").click();
+  await p.getByTestId("saved-card").first().waitFor({ timeout: T });
+  await p.goto(`${BASE}/class-lists`);
+  await p.getByTestId("add-class-list").first().click();
+  await p.waitForFunction(() => Number(document.querySelector('[data-testid="cart-count"]')?.textContent || 0) > 0, null, { timeout: T });
+  await p.goto(`${BASE}/checkout`);
+  const line1 = await p.locator("#addressLine1").inputValue();
+  assert(/Sai Heights/.test(line1), `checkout address not prefilled from account: ${line1}`);
+  await p.getByTestId("saved-cvc").fill("123");
+  await p.getByTestId("place-order").first().click();
+  await p.waitForURL(/\/orders\/[0-9a-f-]+\?placed=1/, { timeout: T });
+  const receipt = await p.getByTestId("receipt").innerText();
+  assert(/•••• 4242/.test(receipt) && /Pune/.test(receipt), "receipt missing saved card or address");
+  await ctx.close();
+  return "picture shows in header; phone, Pune address and Visa •••• 4242 saved; checkout prefilled and paid with the saved card";
+});
+
 // Cleanup: hide the test product and empty the demo shopper's cart (Buy Again filled it),
 // so verification runs leave the live demo exactly as evaluators expect it.
 try {
