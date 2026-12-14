@@ -34,7 +34,8 @@ const browser = await chromium.launch();
 const newCtx = (opts = {}) => browser.newContext({ viewport: { width: 1360, height: 900 }, ...opts });
 
 async function signup(page, name) {
-  const email = `e2e-${name.toLowerCase()}-${RUN}@example.com`;
+  // Resend's test inbox: accepts mail without bouncing, so test sign-ups never hurt the sending domain.
+  const email = `delivered+e2e-${name.toLowerCase()}-${RUN}@resend.dev`;
   await page.goto(`${BASE}/signup`);
   await page.getByTestId("signup-name").fill(`${name} Tester`);
   await page.getByTestId("signup-email").fill(email);

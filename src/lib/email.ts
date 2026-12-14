@@ -37,6 +37,12 @@ export async function sendMail(mail: Mail): Promise<{ ok: boolean; id?: string; 
     console.info(`[email] RESEND_API_KEY not set; skipped "${mail.tag}" email`);
     return { ok: false, skipped: true };
   }
+  // The demo accounts (admin@/shopper@/student@inkwell.store) are fictional addresses on a domain we
+  // don't own: never email them.
+  if (/@inkwell\.store$/i.test(mail.to.trim())) {
+    console.info(`[email] skipped "${mail.tag}" email to demo account`);
+    return { ok: false, skipped: true };
+  }
   client ??= new Resend(key);
   try {
     const { data, error } = await client.emails.send(
