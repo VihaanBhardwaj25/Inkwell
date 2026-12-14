@@ -14,7 +14,7 @@ summaries**.
 | Shopper | `shopper@inkwell.store` | `Shopper@1234` | 2 past orders (Buy Again skips the out-of-stock Tombow pens), reviews |
 | Second shopper | `student@inkwell.store` | `Student@1234` | Order-privacy checks (can't open the shopper's orders) |
 
-The login page has one-click buttons that fill each account.
+These accounts aren't shown on the sign-in page; type the email and password to use them.
 
 ## Stack
 

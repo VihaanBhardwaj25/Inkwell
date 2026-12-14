@@ -1,18 +1,13 @@
 "use client";
 
 import clsx from "clsx";
-import { AlertCircle, Check, ChevronRight, Eye, EyeOff, ShieldCheck, ShoppingBag, UserRound } from "lucide-react";
+import { AlertCircle, Check, Eye, EyeOff } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
-import { useActionState, useRef, useState, type InputHTMLAttributes, type ReactNode, type Ref } from "react";
+import { useActionState, useState, type InputHTMLAttributes, type ReactNode, type Ref } from "react";
 import { login, signup, type AuthFormState } from "@/app/actions/auth";
 import { requestPasswordReset, resetPassword, type ForgotState, type ResetState } from "@/app/actions/password";
 
-const DEMOS = [
-  { label: "Admin", email: "admin@inkwell.store", password: "Admin@1234", icon: ShieldCheck, note: "Dashboard, products, orders" },
-  { label: "Shopper", email: "shopper@inkwell.store", password: "Shopper@1234", icon: ShoppingBag, note: "2 past orders, reviews" },
-  { label: "Second shopper", email: "student@inkwell.store", password: "Student@1234", icon: UserRound, note: "For order-privacy checks" },
-];
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -153,20 +148,9 @@ function SubmitButton({ pending, idle, busy, testId }: { pending: boolean; idle:
 
 export function LoginForm({ redirectTo }: { redirectTo: string }) {
   const [state, action, pending] = useActionState<AuthFormState, FormData>(login, undefined);
-  const emailRef = useRef<HTMLInputElement>(null);
-  const formRef = useRef<HTMLFormElement>(null);
-  const [filled, setFilled] = useState<string | null>(null);
-
-  const fill = (email: string, password: string) => {
-    if (emailRef.current) emailRef.current.value = email;
-    const pw = formRef.current?.querySelector<HTMLInputElement>('input[name="password"]');
-    if (pw) pw.value = password;
-    setFilled(email);
-  };
-
   return (
     <div>
-      <form ref={formRef} action={action} className="space-y-3.5" noValidate onInput={() => setFilled(null)}>
+      <form action={action} className="space-y-3.5" noValidate>
         <input type="hidden" name="redirect" value={redirectTo} />
         <FormAlert msg={state?.error} />
         <FloatingField
@@ -179,7 +163,6 @@ export function LoginForm({ redirectTo }: { redirectTo: string }) {
           defaultValue={state?.fields?.email}
           required
           error={state?.fieldErrors?.email}
-          inputRef={emailRef}
           data-testid="login-email"
         />
         <PasswordField autoComplete="current-password" error={state?.fieldErrors?.password} testId="login-password" />
@@ -200,52 +183,6 @@ export function LoginForm({ redirectTo }: { redirectTo: string }) {
         </Link>
       </p>
 
-      <div className="mt-9">
-        <div className="flex items-center gap-4 text-[13px] text-ink-3">
-          <span className="h-px flex-1 bg-hair" />
-          Or use a demo account
-          <span className="h-px flex-1 bg-hair" />
-        </div>
-        <ul className="mt-4 overflow-hidden rounded-[20px] bg-tile">
-          {DEMOS.map((d) => {
-            const active = filled === d.email;
-            return (
-              <li key={d.email} className="relative [&+li]:before:absolute [&+li]:before:left-[68px] [&+li]:before:right-0 [&+li]:before:top-0 [&+li]:before:h-px [&+li]:before:bg-black/[0.07]">
-                <button
-                  type="button"
-                  onClick={() => fill(d.email, d.password)}
-                  className={clsx("flex min-h-[64px] w-full items-center gap-3.5 px-4 py-2.5 text-left transition-colors duration-200", active ? "bg-accent/[0.06]" : "hover:bg-tile-2")}
-                  aria-pressed={active}
-                  data-testid={`demo-${d.label.toLowerCase().replace(/\s+/g, "-")}`}
-                >
-                  <span className={clsx("grid h-10 w-10 shrink-0 place-items-center rounded-full transition-colors", active ? "bg-accent text-white" : "bg-white text-ink shadow-[0_1px_2px_rgb(0_0_0/0.06)]")}>
-                    <d.icon size={18} strokeWidth={1.9} aria-hidden />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-[15px] font-semibold leading-tight tracking-[-0.012em]">{d.label}</span>
-                    <span className="mt-0.5 block truncate text-[13px] text-ink-2">{d.email}</span>
-                    <span className="block truncate text-[12px] text-ink-3">{d.note}</span>
-                  </span>
-                  <AnimatePresence mode="wait" initial={false}>
-                    {active ? (
-                      <motion.span key="on" className="text-[13px] font-medium text-accent" initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }}>
-                        <span className="inline-flex items-center gap-1">
-                          <Check size={15} strokeWidth={2.6} aria-hidden /> Filled
-                        </span>
-                      </motion.span>
-                    ) : (
-                      <motion.span key="off" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-                        <ChevronRight size={18} className="text-ink-3" aria-hidden />
-                      </motion.span>
-                    )}
-                  </AnimatePresence>
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-        <p className="mt-3 text-center text-[12px] leading-snug text-ink-3">Choose an account to fill in its email and password, then sign in.</p>
-      </div>
     </div>
   );
 }

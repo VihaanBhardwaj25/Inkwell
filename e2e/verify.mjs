@@ -46,7 +46,9 @@ async function signup(page, name) {
 }
 async function loginDemo(page, which, redirect = "") {
   await page.goto(`${BASE}/login${redirect ? `?redirect=${encodeURIComponent(redirect)}` : ""}`);
-  await page.getByTestId(`demo-${which}`).click();
+  const creds = { admin: ["admin@inkwell.store", "Admin@1234"], shopper: ["shopper@inkwell.store", "Shopper@1234"], "second-shopper": ["student@inkwell.store", "Student@1234"] }[which];
+  await page.getByTestId("login-email").fill(creds[0]);
+  await page.getByTestId("login-password").fill(creds[1]);
   await page.getByTestId("login-submit").click();
   await page.waitForURL((u) => !u.pathname.startsWith("/login"), { timeout: T });
 }
