@@ -135,7 +135,7 @@ export function ShopShell({ brands, total, children }: { brands: string[]; total
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
                 placeholder="Search products"
-                className="h-11 w-full rounded-full bg-black/[0.05] pl-11 pr-10 text-[16px] text-ink outline-none transition-[background-color,box-shadow] duration-200 placeholder:text-ink-3 hover:bg-black/[0.07] focus:bg-white focus:shadow-[inset_0_0_0_1px_var(--color-accent),0_0_0_4px_rgb(0_113_227/0.16)] md:text-[15px] [&::-webkit-search-cancel-button]:appearance-none"
+                className="h-11 w-full rounded-full bg-black/[0.05] pl-11 pr-10 text-[16px] text-ink outline-none transition-[background-color,box-shadow] duration-200 placeholder:text-ink-3 hover:bg-black/[0.07] focus:bg-white focus:shadow-[inset_0_0_0_1px_var(--color-accent),0_0_0_4px_rgb(58_47_230/0.16)] md:text-[15px] [&::-webkit-search-cancel-button]:appearance-none"
                 data-testid="shop-search"
                 type="search"
                 enterKeyHint="search"
@@ -198,7 +198,7 @@ export function ShopShell({ brands, total, children }: { brands: string[]; total
             </div>
 
             {/* Sort: a native select (great picker on iOS) wearing a pill */}
-            <label className="relative inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-black/[0.05] text-[14px] font-medium text-ink transition hover:bg-black/[0.08] focus-within:shadow-[0_0_0_3px_rgb(0_113_227/0.35)] md:ml-auto lg:w-auto lg:px-4">
+            <label className="relative inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-black/[0.05] text-[14px] font-medium text-ink transition hover:bg-black/[0.08] focus-within:shadow-[0_0_0_3px_rgb(58_47_230/0.35)] md:ml-auto lg:w-auto lg:px-4">
               <ArrowUpDown size={16} strokeWidth={2} className="text-ink-2" />
               <span className="hidden lg:inline">
                 <span className="text-ink-2">Sort by </span>

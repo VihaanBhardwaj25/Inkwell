@@ -362,6 +362,28 @@ await check("Support assistant answers store questions, checks orders and refuse
   return `delivery → ₹499 answer; "Where is my order?" → order status; refused ${offTopic.length}/${offTopic.length} off-topic (maths, code, prompt injection, trivia)`;
 });
 
+await check("Forgot password answers the same for any email, and bad reset links are refused", async () => {
+  const ctx = await newCtx();
+  const p = await ctx.newPage();
+  await p.goto(`${BASE}/login`);
+  await p.getByTestId("forgot-password-link").click();
+  await p.waitForURL(/\/forgot-password/, { timeout: T });
+  const outcome = async (email) => {
+    await p.goto(`${BASE}/forgot-password`);
+    await p.getByTestId("forgot-email").fill(email);
+    await p.getByTestId("forgot-submit").click();
+    await p.waitForFunction(() => document.querySelector('[data-testid="forgot-sent"]') || document.querySelector('[role="alert"]')?.textContent?.trim(), null, { timeout: T });
+    return (await p.getByTestId("forgot-sent").count()) ? "sent" : (await p.getByRole("alert").first().innerText()).trim();
+  };
+  const unknown = await outcome(`nobody-${RUN}@example.com`);
+  const known = await outcome("student@inkwell.store");
+  assert(unknown === known, `answers differ: unknown → ${unknown} / known → ${known}`);
+  await p.goto(`${BASE}/reset-password?token=not-a-real-token-${RUN}`);
+  await p.getByTestId("reset-invalid").waitFor({ timeout: T });
+  await ctx.close();
+  return `same answer for unknown and known emails (${unknown === "sent" ? "“Check your inbox”" : "email not configured"}); fake reset link refused`;
+});
+
 // Cleanup: hide the test product and empty the demo shopper's cart (Buy Again filled it),
 // so verification runs leave the live demo exactly as evaluators expect it.
 try {

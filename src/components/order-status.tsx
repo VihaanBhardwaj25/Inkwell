@@ -67,7 +67,7 @@ export function StatusTrack({ status }: { status: OrderStatus }) {
               className={clsx(
                 "relative z-[1] grid h-5 w-5 place-items-center rounded-full transition-colors",
                 done && "bg-accent text-white",
-                current && "bg-accent text-white shadow-[0_0_0_5px_rgb(0_113_227/0.14)]",
+                current && "bg-accent text-white shadow-[0_0_0_5px_rgb(58_47_230/0.14)]",
                 !done && !current && "bg-white shadow-[inset_0_0_0_2px_var(--color-tile-2)]",
               )}
             >

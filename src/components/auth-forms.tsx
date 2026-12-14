@@ -6,6 +6,7 @@ import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { useActionState, useRef, useState, type InputHTMLAttributes, type ReactNode, type Ref } from "react";
 import { login, signup, type AuthFormState } from "@/app/actions/auth";
+import { requestPasswordReset, resetPassword, type ForgotState, type ResetState } from "@/app/actions/password";
 
 const DEMOS = [
   { label: "Admin", email: "admin@inkwell.store", password: "Admin@1234", icon: ShieldCheck, note: "Dashboard, products, orders" },
@@ -69,7 +70,7 @@ function FloatingField({
             "peer block h-[58px] w-full rounded-[12px] border bg-white px-4 pb-[7px] pt-[23px] text-[17px] leading-[1.3] text-ink outline-none transition-[border-color,box-shadow] duration-200",
             error
               ? "border-danger shadow-[0_0_0_4px_rgb(215_0_21/0.1)]"
-              : "border-[#d2d2d7] hover:border-[#b0b0b5] focus:border-accent focus:shadow-[0_0_0_4px_rgb(0_113_227/0.16)]",
+              : "border-[#d6d5e3] hover:border-[#b3b2c8] focus:border-accent focus:shadow-[0_0_0_4px_rgb(58_47_230/0.16)]",
             trailing ? "pr-14" : "",
           )}
         />
@@ -182,6 +183,11 @@ export function LoginForm({ redirectTo }: { redirectTo: string }) {
           data-testid="login-email"
         />
         <PasswordField autoComplete="current-password" error={state?.fieldErrors?.password} testId="login-password" />
+        <div className="flex justify-end">
+          <Link href="/forgot-password" className="link text-[15px]" data-testid="forgot-password-link">
+            Forgot password?
+          </Link>
+        </div>
         <div className="pt-2.5">
           <SubmitButton pending={pending} idle="Sign in" busy="Signing in…" testId="login-submit" />
         </div>
@@ -315,6 +321,90 @@ export function SignupForm({ redirectTo }: { redirectTo: string }) {
           Sign in
         </Link>
       </p>
+    </div>
+  );
+}
+
+export function ForgotPasswordForm() {
+  const [state, action, pending] = useActionState<ForgotState, FormData>(requestPasswordReset, undefined);
+  if (state?.sent) {
+    return (
+      <div className="text-center" data-testid="forgot-sent">
+        <span className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-leaf-tint text-leaf-deep">
+          <Check size={22} strokeWidth={2.4} aria-hidden />
+        </span>
+        <p className="mt-4 text-[17px] font-semibold">Check your inbox</p>
+        <p className="mx-auto mt-2 max-w-[22rem] text-[15px] leading-[1.5] text-ink-2">
+          If there&apos;s an InkWell account for <span className="font-medium text-ink">{state.sent}</span>, we&apos;ve sent a link to reset its password. It
+          works once and expires in 30 minutes. Check your spam folder if it doesn&apos;t arrive in a minute.
+        </p>
+        <Link href="/login" className="btn btn-secondary mt-7">
+          Back to sign in
+        </Link>
+      </div>
+    );
+  }
+  return (
+    <div>
+      <form action={action} className="space-y-3.5" noValidate>
+        <FormAlert msg={state?.error} />
+        <FloatingField
+          id="email"
+          name="email"
+          label="Email"
+          type="email"
+          autoComplete="email"
+          inputMode="email"
+          required
+          error={state?.fieldError}
+          data-testid="forgot-email"
+        />
+        <div className="pt-2.5">
+          <SubmitButton pending={pending} idle="Email me a reset link" busy="Sending…" testId="forgot-submit" />
+        </div>
+      </form>
+      <p className="mt-6 text-center text-[15px] text-ink-2">
+        Remembered it?{" "}
+        <Link href="/login" className="link link-chevron">
+          Sign in
+        </Link>
+      </p>
+    </div>
+  );
+}
+
+export function ResetPasswordForm({ token }: { token: string }) {
+  const [state, action, pending] = useActionState<ResetState, FormData>(resetPassword, undefined);
+  const [pw, setPw] = useState("");
+  return (
+    <div>
+      <form action={action} className="space-y-3.5" noValidate>
+        <input type="hidden" name="token" value={token} />
+        <FormAlert msg={state?.error} />
+        <PasswordField
+          autoComplete="new-password"
+          error={state?.fieldError}
+          testId="reset-password"
+          onValue={setPw}
+          hint={
+            <div className="flex flex-wrap gap-x-4 gap-y-1.5 px-1" aria-label="Password requirements">
+              <Requirement ok={pw.length >= 8}>8 or more characters</Requirement>
+              <Requirement ok={/[A-Za-z]/.test(pw)}>A letter</Requirement>
+              <Requirement ok={/[0-9]/.test(pw)}>A number</Requirement>
+            </div>
+          }
+        />
+        <div className="pt-2.5">
+          <SubmitButton pending={pending} idle="Save new password" busy="Saving…" testId="reset-submit" />
+        </div>
+      </form>
+      {state?.error && (
+        <p className="mt-6 text-center text-[15px] text-ink-2">
+          <Link href="/forgot-password" className="link link-chevron">
+            Request a new link
+          </Link>
+        </p>
+      )}
     </div>
   );
 }

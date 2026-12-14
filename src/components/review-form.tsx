@@ -86,7 +86,7 @@ export function ReviewForm({
               >
                 <Star
                   size={28}
-                  className={clsx("transition-colors duration-200", n <= shown ? "text-[#f5a300]" : "text-[#d2d2d7]")}
+                  className={clsx("transition-colors duration-200", n <= shown ? "text-[#f5a300]" : "text-[#d6d5e3]")}
                   fill="currentColor"
                   strokeWidth={0}
                 />

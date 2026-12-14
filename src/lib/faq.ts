@@ -59,6 +59,13 @@ export const FAQ: FaqSection[] = [
         link: { href: "/orders", label: "Go to your orders" },
       },
       {
+        id: "order-email",
+        q: "Will I get an order confirmation email?",
+        a: "Yes. As soon as your order is placed, we email a confirmation to the address on your account with every item, your bulk savings, delivery charge, the delivery address and a link to the order. If it isn't in your inbox within a few minutes, check your spam folder.",
+        keywords: ["confirmation", "confirmation email", "receipt email", "email", "didn't get email", "no email", "invoice email", "order email"],
+        link: { href: "/orders", label: "See your orders" },
+      },
+      {
         id: "cancel-order",
         q: "Can I cancel my order?",
         a: "Orders can be cancelled until they ship, while they still show Placed or Packed. InkWell's store team cancels orders from the admin dashboard, and a cancelled order shows Cancelled on your orders page. In this demo store no real money is charged, so there's nothing to refund.",
@@ -307,9 +314,9 @@ export const FAQ: FaqSection[] = [
       {
         id: "forgot-password",
         q: "I forgot my password. What can I do?",
-        a: "Password reset isn't available in this demo store yet. Create a new account with a different email address, or use one of the demo accounts listed on the sign-in page.",
-        keywords: ["forgot password", "reset password", "can't log in", "cannot sign in", "locked out", "wrong password"],
-        link: { href: "/login", label: "Go to sign in" },
+        a: "Choose Forgot password? on the sign-in page and enter your email. We'll email you a link to choose a new password. It works once and expires in 30 minutes, and saving a new password signs you out on every other device.",
+        keywords: ["forgot password", "reset password", "can't log in", "cannot sign in", "locked out", "wrong password", "change password"],
+        link: { href: "/forgot-password", label: "Reset your password" },
       },
       {
         id: "change-details",
@@ -371,7 +378,7 @@ export const FAQ: FaqSection[] = [
       {
         id: "contact",
         q: "How do I contact InkWell?",
-        a: "Ask the InkWell assistant: the Help button in the corner of every page. It answers questions about orders, delivery, prices, products and your account. InkWell is a demo store, so there's no phone line or email inbox.",
+        a: "Ask the InkWell assistant: the Help button in the corner of every page. It answers questions about orders, delivery, prices, products and your account. InkWell is a demo store, so there's no phone line, and our emails come from an address that doesn't take replies.",
         keywords: ["contact", "support", "help", "customer care", "phone", "email", "talk to someone", "human", "agent"],
       },
       {

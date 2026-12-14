@@ -1,7 +1,10 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { z } from "zod";
+import { sendWelcomeEmail } from "@/lib/email";
+import { passwordSchema } from "@/lib/password-rules";
 import { db } from "@/db";
 import { users } from "@/db/schema";
 import { createSession, destroySession, findUserByEmail, hashPassword, safeRedirectPath, verifyPassword } from "@/lib/auth";
@@ -11,12 +14,7 @@ export type AuthFormState = { error?: string; fields?: Record<string, string>; f
 const signupSchema = z.object({
   name: z.string().trim().min(2, "Enter your name.").max(60, "Keep it under 60 characters."),
   email: z.string().trim().toLowerCase().email("Enter a valid email address."),
-  password: z
-    .string()
-    .min(8, "Use at least 8 characters.")
-    .max(72, "Use at most 72 characters.")
-    .regex(/[A-Za-z]/, "Include at least one letter.")
-    .regex(/[0-9]/, "Include at least one number."),
+  password: passwordSchema,
 });
 
 export async function signup(_prev: AuthFormState, formData: FormData): Promise<AuthFormState> {
@@ -39,6 +37,7 @@ export async function signup(_prev: AuthFormState, formData: FormData): Promise<
     .values({ name: parsed.data.name, email: parsed.data.email, passwordHash: await hashPassword(parsed.data.password) })
     .returning({ id: users.id, role: users.role });
   await createSession(user);
+  after(() => sendWelcomeEmail({ id: user.id, name: parsed.data.name, email: parsed.data.email }));
   redirect(safeRedirectPath(String(formData.get("redirect") ?? ""), "/"));
 }
 

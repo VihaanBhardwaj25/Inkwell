@@ -11,7 +11,7 @@ type Base = { id: string; label: string; error?: string; className?: string; fla
 const FLOAT =
   "pointer-events-none absolute left-4 right-4 top-1/2 -translate-y-1/2 truncate text-[17px] leading-tight text-ink-3 transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] peer-focus:top-[17px] peer-focus:text-[12px] peer-[:not(:placeholder-shown)]:top-[17px] peer-[:not(:placeholder-shown)]:text-[12px] peer-aria-[invalid=true]:text-danger";
 
-const FLASH = "!border-accent !shadow-[0_0_0_4px_rgb(0_113_227/0.16)]";
+const FLASH = "!border-accent !shadow-[0_0_0_4px_rgb(58_47_230/0.16)]";
 
 function FieldError({ id, error }: { id: string; error?: string }) {
   if (!error) return null;

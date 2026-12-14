@@ -158,7 +158,7 @@ export function ImagePicker({
             onChange={(e) => setFilter(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && e.preventDefault()}
             placeholder="Filter, e.g. pencil"
-            className="h-9 w-full rounded-full bg-tile pl-8 pr-3 text-[14px] outline-none transition placeholder:text-ink-3 focus:bg-white focus:shadow-[0_0_0_1px_var(--color-accent),0_0_0_4px_rgb(0_113_227/0.16)]"
+            className="h-9 w-full rounded-full bg-tile pl-8 pr-3 text-[14px] outline-none transition placeholder:text-ink-3 focus:bg-white focus:shadow-[0_0_0_1px_var(--color-accent),0_0_0_4px_rgb(58_47_230/0.16)]"
           />
         </label>
       </div>

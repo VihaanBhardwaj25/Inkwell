@@ -50,7 +50,7 @@ export function AdminProductSearch({ initial, lowOnly, counts }: { initial: stri
         <Search size={16} strokeWidth={2} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-3" aria-hidden />
         <input
           ref={inputRef}
-          className="h-10 w-full rounded-[12px] bg-tile pl-10 pr-10 text-[15px] text-ink outline-none transition-[background-color,box-shadow] duration-200 placeholder:text-ink-3 hover:bg-tile-2/70 focus:bg-white focus:shadow-[0_0_0_1px_var(--color-accent),0_0_0_4px_rgb(0_113_227/0.16)]"
+          className="h-10 w-full rounded-[12px] bg-tile pl-10 pr-10 text-[15px] text-ink outline-none transition-[background-color,box-shadow] duration-200 placeholder:text-ink-3 hover:bg-tile-2/70 focus:bg-white focus:shadow-[0_0_0_1px_var(--color-accent),0_0_0_4px_rgb(58_47_230/0.16)]"
           placeholder="Search by name, brand or category"
           value={q}
           onChange={(e) => setQ(e.target.value)}

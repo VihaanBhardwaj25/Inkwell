@@ -1,5 +1,6 @@
 "use server";
 
+import { after } from "next/server";
 import { and, eq, gte, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
@@ -7,6 +8,7 @@ import { db } from "@/db";
 import { cartItems, carts, orderItems, orders, products } from "@/db/schema";
 import { assertUser, AuthError } from "@/lib/auth";
 import { getCart } from "@/lib/cart";
+import { sendOrderConfirmationEmail } from "@/lib/email";
 import { digitsOnly, expiryValid, luhnValid, TEST_CARDS, UPI_RE } from "@/lib/payment";
 import { normalizeLabel, priceCart, priceLine } from "@/lib/pricing";
 import type { ActionResult } from "@/lib/types";
@@ -133,6 +135,7 @@ export async function placeOrder(
     });
 
     revalidatePath("/", "layout");
+    after(() => sendOrderConfirmationEmail(result.id));
     return { ok: true, data: { orderId: result.id, orderNumber: result.orderNumber } };
   } catch (err) {
     if (err instanceof CheckoutError) return { ok: false, error: err.message };

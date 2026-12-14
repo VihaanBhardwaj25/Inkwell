@@ -94,7 +94,7 @@ export function ClassListBrowser({ lists }: { lists: ClientClassList[] }) {
                 <AnimatePresence>
                   {chosen && (
                     <motion.span
-                      className="pointer-events-none absolute right-4 top-4 grid h-7 w-7 place-items-center rounded-full bg-accent text-white shadow-[0_4px_12px_rgb(0_113_227/0.35)]"
+                      className="pointer-events-none absolute right-4 top-4 grid h-7 w-7 place-items-center rounded-full bg-accent text-white shadow-[0_4px_12px_rgb(58_47_230/0.35)]"
                       initial={{ scale: 0.4, opacity: 0 }}
                       animate={{ scale: 1, opacity: 1 }}
                       exit={{ scale: 0.4, opacity: 0 }}
