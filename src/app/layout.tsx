@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { Analytics } from "@vercel/analytics/next";
 import { Familjen_Grotesk, Inter } from "next/font/google";
 import type { ReactNode } from "react";
 import { Toaster } from "sonner";
@@ -66,6 +67,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
             />
           </KitModalProvider>
         </CartProvider>
+        <Analytics />
       </body>
     </html>
   );

@@ -20,6 +20,7 @@
     "@ai-sdk/gateway": "^4.0.167",
     "@ai-sdk/google": "^4.0.139",
     "@ai-sdk/openai": "^4.0.134",
+    "@vercel/analytics": "^2.0.1",
     "@vercel/functions": "^4.0.0",
     "ai": "^7.1.5",
     "bcryptjs": "^3.0.3",
@@ -47,9 +48,9 @@
     "eslint": "^10",
     "eslint-config-next": "16.5.1",
     "tailwindcss": "4.3.3",
+    "three": "^0.187.0",
     "tsx": "^4.23.16",
-    "typescript": "^5",
-    "three": "^0.187.0"
+    "typescript": "^5"
   },
   "engines": {
     "node": "24.x"
