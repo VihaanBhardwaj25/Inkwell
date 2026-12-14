@@ -44,7 +44,7 @@ export function SiteFooter() {
             <span>Free delivery over ₹499</span>
             <span>Name labels from ₹99</span>
             <span>Ships across India</span>
-            <span>Bengaluru, Karnataka</span>
+            <span>Pune, Maharashtra</span>
           </FooterCol>
         </div>
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-black/[0.1] py-5">

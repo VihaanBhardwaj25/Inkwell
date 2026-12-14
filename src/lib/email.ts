@@ -86,7 +86,7 @@ function layout(opts: { preheader: string; body: string }) {
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px">
 <tr><td style="padding:0 8px 20px;font:700 20px ${FONT};letter-spacing:-0.4px;color:${INK}"><a href="${esc(url)}" style="color:${INK};text-decoration:none"><span style="color:${ROYAL}">&#9679;</span> InkWell</a></td></tr>
 <tr><td style="background:#ffffff;border-radius:24px;padding:36px 32px;font:16px/1.55 ${FONT};color:${INK}">${opts.body}</td></tr>
-<tr><td style="padding:20px 8px 0;font:12px/1.6 ${FONT};color:${MUTED}">InkWell Stationery &middot; Bengaluru, India. This is a demo store: checkout is simulated and no real money is charged.<br><a href="${esc(url)}/help" style="color:${MUTED}">Help centre</a></td></tr>
+<tr><td style="padding:20px 8px 0;font:12px/1.6 ${FONT};color:${MUTED}">InkWell Stationery &middot; Pune, India. This is a demo store: checkout is simulated and no real money is charged.<br><a href="${esc(url)}/help" style="color:${MUTED}">Help centre</a></td></tr>
 </table></td></tr></table></body></html>`;
 }
 

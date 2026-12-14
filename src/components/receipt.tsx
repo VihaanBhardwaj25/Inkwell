@@ -19,7 +19,7 @@ export function Receipt({ order, linkProducts = true }: { order: FullOrder; link
             <InkWellMark size={20} className="text-accent" />
             InkWell
           </p>
-          <p className="t-micro mt-2 text-ink-3">Stationery &amp; Art Supplies · Bengaluru</p>
+          <p className="t-micro mt-2 text-ink-3">Stationery &amp; Art Supplies · Pune</p>
         </div>
         <div className="text-left sm:text-right">
           <p className="t-micro text-ink-3">Order number</p>
