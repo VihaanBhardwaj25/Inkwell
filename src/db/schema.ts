@@ -333,3 +333,34 @@ export type Review = typeof reviews.$inferSelect;
 export type ReviewSummary = typeof reviewSummaries.$inferSelect;
 export type Category = (typeof categoryEnum.enumValues)[number];
 export type OrderStatus = (typeof orderStatusEnum.enumValues)[number];
+
+/** Products a shopper saved for later. */
+export const wishlistItems = pgTable(
+  "wishlist_items",
+  {
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    productId: integer("product_id")
+      .notNull()
+      .references(() => products.id, { onDelete: "cascade" }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.productId] }), index("wishlist_user_idx").on(t.userId, t.createdAt)],
+);
+
+/** "Notify me when it's back": one row per shopper per product; notifiedAt is set when the email goes out. */
+export const stockAlerts = pgTable(
+  "stock_alerts",
+  {
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    productId: integer("product_id")
+      .notNull()
+      .references(() => products.id, { onDelete: "cascade" }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    notifiedAt: timestamp("notified_at", { withTimezone: true }),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.productId] }), index("stock_alerts_product_idx").on(t.productId)],
+);

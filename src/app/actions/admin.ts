@@ -2,12 +2,14 @@
 
 import { and, eq, gte, ne, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { z } from "zod";
 import { db } from "@/db";
 import { categoryEnum, classListItems, classLists, orders, orderStatusEnum, products, reviews } from "@/db/schema";
 import { assertAdmin, AuthError } from "@/lib/auth";
 import { probeAI } from "@/lib/ai";
 import { refreshProductReviews, SUMMARY_MIN_REVIEWS } from "@/lib/review-summary";
+import { notifyBackInStock } from "@/lib/stock-alerts";
 import type { ActionResult } from "@/lib/types";
 
 export type AdminFormState =
@@ -138,6 +140,7 @@ export async function updateProduct(id: number, _prev: AdminFormState, formData:
       .returning({ id: products.id });
     if (!row) return { error: "That product no longer exists." };
     revalidatePath("/", "layout");
+    after(() => notifyBackInStock([row.id]));
     return { ok: true, message: "Changes saved.", id: row.id };
   } catch (err) {
     return authFail(err);
@@ -154,6 +157,7 @@ export async function adjustStock(productId: number, delta: number): Promise<Act
       .returning({ stock: products.stock });
     if (!row) return { ok: false, error: "Product not found." };
     revalidatePath("/", "layout");
+    if (row.stock > 0) after(() => notifyBackInStock([productId]));
     return { ok: true, data: { stock: row.stock } };
   } catch (err) {
     return { ok: false, ...authFail(err) };

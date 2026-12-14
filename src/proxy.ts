@@ -3,7 +3,7 @@ import { SESSION_COOKIE, verifySessionCookie } from "@/lib/session-token";
 
 /**
  * First line of defence (optimistic, no DB):
- *  - /account, /cart, /checkout, /orders/**  → must be signed in, else redirect to /login?redirect=…
+ *  - /account, /wishlist, /cart, /checkout, /orders/**  → must be signed in, else redirect to /login?redirect=…
  *  - /admin/**                     → must carry a validly-signed admin session, else redirect / 403
  *  - /api/admin/**                 → 401/403 JSON
  * Every page, server action and route handler re-checks against Postgres (src/lib/auth.ts).
@@ -31,5 +31,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/account/:path*", "/cart", "/checkout/:path*", "/orders/:path*", "/admin/:path*", "/api/admin/:path*"],
+  matcher: ["/account/:path*", "/wishlist", "/cart", "/checkout/:path*", "/orders/:path*", "/admin/:path*", "/api/admin/:path*"],
 };

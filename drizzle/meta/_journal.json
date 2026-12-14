@@ -29,6 +29,13 @@
       "when": 1797262028186,
       "tag": "0003_account_management",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797262897939,
+      "tag": "0004_wishlist_and_stock_alerts",
+      "breakpoints": true
     }
   ]
 }

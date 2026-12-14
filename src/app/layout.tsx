@@ -6,6 +6,8 @@ import { Toaster } from "sonner";
 import { CartDrawer } from "@/components/cart-drawer";
 import { KitBuilderModal } from "@/components/kit-builder";
 import { SupportChat } from "@/components/support-chat";
+import { WishlistProvider } from "@/components/wishlist";
+import { getStockAlertIds, getWishlistIds } from "@/lib/wishlist";
 import { CartProvider, KitModalProvider } from "@/components/providers";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
@@ -33,7 +35,9 @@ export const viewport: Viewport = {
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const user = await getCurrentUser();
-  const cart = user ? await getCart(user.id) : { lines: [], labelName: null };
+  const [cart, wishlistIds, alertIds] = user
+    ? await Promise.all([getCart(user.id), getWishlistIds(user.id), getStockAlertIds(user.id)])
+    : [{ lines: [], labelName: null }, [], []];
   return (
     <html lang="en-IN" className={`${inter.variable} ${familjen.variable}`}>
       <body className="flex min-h-dvh flex-col">
@@ -44,6 +48,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           Skip to content
         </a>
         <CartProvider user={user} initialCart={cart}>
+          <WishlistProvider initialIds={wishlistIds} initialAlertIds={alertIds}>
           <KitModalProvider>
             <SiteHeader />
             <main id="main" className="flex-1">
@@ -66,6 +71,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
               }}
             />
           </KitModalProvider>
+          </WishlistProvider>
         </CartProvider>
         <Analytics />
       </body>

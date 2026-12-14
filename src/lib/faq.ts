@@ -110,6 +110,19 @@ export const FAQ: FaqSection[] = [
         keywords: ["reserve", "hold", "cart", "ran out", "not enough stock", "checkout failed"],
       },
       {
+        id: "notify-in-stock",
+        q: "Can you tell me when something is back in stock?",
+        a: "Yes. On any sold-out product, tap Notify (or Notify when in stock on the product page). As soon as it's restocked we email you once with a link to add it to your cart. Tap it again to cancel. You need to be signed in so we know where to send the email.",
+        keywords: ["notify", "notify me", "back in stock", "restock alert", "email when available", "out of stock alert", "sold out", "waitlist"],
+      },
+      {
+        id: "wishlist",
+        q: "How do I save products for later?",
+        a: "Tap the heart on any product to add it to your wishlist. Find everything you've saved under the heart at the top of the page, with live prices and stock, and add all the in-stock items to your cart in one tap.",
+        keywords: ["wishlist", "wish list", "save for later", "saved items", "favourites", "favorites", "heart", "bookmark"],
+        link: { href: "/wishlist", label: "Open your wishlist" },
+      },
+      {
         id: "restock",
         q: "Will out-of-stock items come back?",
         a: "Yes. We restock regularly, and products come back as soon as new stock arrives. Check the product page again later.",

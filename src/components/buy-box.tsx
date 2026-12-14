@@ -8,6 +8,7 @@ import { createPortal } from "react-dom";
 import { formatINR } from "@/lib/money";
 import { BULK_MIN_QTY, priceLine } from "@/lib/pricing";
 import { useCart } from "./providers";
+import { NotifyButton, WishlistButton } from "./wishlist";
 import { QuantityStepper } from "./ui";
 
 const noopSubscribe = () => () => {};
@@ -129,17 +130,25 @@ export function BuyBox({ productId, price, stock, name }: { productId: number; p
         <QuantityStepper value={qty} onChange={setQty} max={max} disabled={out} />
       </div>
 
-      <button
-        ref={ctaRef}
-        type="button"
-        className="btn btn-primary mt-5 h-14 w-full text-[17px]"
-        disabled={out || busy}
-        onClick={addToCart}
-        data-testid="add-to-cart"
-      >
-        {justAdded ? <Check size={19} strokeWidth={2.4} /> : <ShoppingBag size={18} strokeWidth={2} />}
-        <span data-tabular>{label}</span>
-      </button>
+      <div className="mt-5 flex gap-2.5" data-testid="buy-actions">
+        {out ? (
+          <NotifyButton productId={productId} className="flex-1" />
+        ) : (
+          <button
+            ref={ctaRef}
+            type="button"
+            className="btn btn-primary h-14 flex-1 text-[17px]"
+            disabled={busy}
+            onClick={addToCart}
+            data-testid="add-to-cart"
+          >
+            {justAdded ? <Check size={19} strokeWidth={2.4} /> : <ShoppingBag size={18} strokeWidth={2} />}
+            <span data-tabular>{label}</span>
+          </button>
+        )}
+        <WishlistButton productId={productId} name={name} className="!h-14 !w-14 shrink-0 !bg-tile !shadow-none hover:!bg-tile-2" />
+      </div>
+      {out && <p className="t-small mt-2.5 text-center text-ink-2">Sold out right now. We&apos;ll email you once it&apos;s restocked.</p>}
 
       <div className="t-small mt-3 min-h-5 space-y-1 text-center" data-tabular aria-live="polite">
         {p.bulkApplied ? (

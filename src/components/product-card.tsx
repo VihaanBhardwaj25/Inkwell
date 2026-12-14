@@ -9,6 +9,7 @@ import { formatINR } from "@/lib/money";
 import type { ProductCardData } from "@/lib/types";
 import { ProductImage } from "./product-image";
 import { useCart } from "./providers";
+import { NotifyButton, WishlistButton } from "./wishlist";
 import { Stars } from "./ui";
 
 export function ProductCard({ product, priority, isNew }: { product: ProductCardData; priority?: boolean; isNew?: boolean }) {
@@ -54,16 +55,24 @@ export function ProductCard({ product, priority, isNew }: { product: ProductCard
           </div>
         </div>
       </Link>
-      <button
-        type="button"
-        disabled={out || pendingIds.has(product.id)}
-        onClick={() => add(product.id, 1)}
-        className="absolute right-3 top-3 grid h-9 w-9 place-items-center rounded-full bg-white/85 text-ink shadow-[0_2px_10px_rgb(0_0_0/0.08)] backdrop-blur-xl transition duration-300 hover:bg-accent hover:text-white disabled:cursor-not-allowed disabled:opacity-0 sm:translate-y-1 sm:opacity-0 sm:group-hover:translate-y-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
-        aria-label={out ? `${product.name} is out of stock` : `Add ${product.name} to cart`}
-        data-testid="quick-add"
-      >
-        <Plus size={18} strokeWidth={2.2} />
-      </button>
+      {/* Controls sit on an overlay the size of the image, outside the link (no nested interactive elements). */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 aspect-square">
+        <WishlistButton productId={product.id} name={product.name} size="sm" className="pointer-events-auto absolute right-3 top-3" />
+        {out ? (
+          <NotifyButton productId={product.id} compact className="pointer-events-auto absolute bottom-3 right-3" />
+        ) : (
+          <button
+            type="button"
+            disabled={pendingIds.has(product.id)}
+            onClick={() => add(product.id, 1)}
+            className="pointer-events-auto absolute bottom-3 right-3 grid h-9 w-9 place-items-center rounded-full bg-white/85 text-ink shadow-[0_2px_10px_rgb(0_0_0/0.08)] backdrop-blur-xl transition duration-300 hover:bg-accent hover:text-white disabled:cursor-not-allowed sm:translate-y-1 sm:opacity-0 sm:group-hover:translate-y-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
+            aria-label={`Add ${product.name} to cart`}
+            data-testid="quick-add"
+          >
+            <Plus size={18} strokeWidth={2.2} />
+          </button>
+        )}
+      </div>
     </div>
   );
 }

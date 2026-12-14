@@ -1,7 +1,7 @@
 "use client";
 
 import clsx from "clsx";
-import { ChevronRight, CircleHelp, LayoutDashboard, LogOut, Package, Search, ShoppingBag, Sparkles, UserRound } from "lucide-react";
+import { ChevronRight, CircleHelp, Heart, LayoutDashboard, LogOut, Package, Search, ShoppingBag, Sparkles, UserRound } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -12,11 +12,13 @@ import { Avatar } from "./avatar";
 import { Wordmark } from "./logo";
 import { useCart, useKitModal } from "./providers";
 import { SearchOverlay } from "./search-overlay";
+import { useWishlist } from "./wishlist";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
 export function SiteHeader() {
   const { user, count, bump, open: openCart } = useCart();
+  const { count: saved } = useWishlist();
   const { openKitBuilder } = useKitModal();
   const pathname = usePathname();
   const [searchOpen, setSearchOpen] = useState(false);
@@ -98,6 +100,21 @@ export function SiteHeader() {
               <IconButton label="Search" onClick={() => setSearchOpen(true)}>
                 <Search size={17} strokeWidth={1.9} />
               </IconButton>
+              {user && (
+                <Link
+                  href="/wishlist"
+                  aria-label={`Wishlist, ${saved} saved`}
+                  className="relative grid h-9 w-9 place-items-center rounded-full text-ink/85 transition hover:bg-black/[0.05] hover:text-ink"
+                  data-testid="wishlist-link"
+                >
+                  <Heart size={18} strokeWidth={1.9} />
+                  {saved > 0 && (
+                    <span className="absolute -right-0.5 -top-0.5 grid h-[17px] min-w-[17px] place-items-center rounded-full bg-rose px-1 text-[10px] font-semibold leading-none text-white" data-tabular data-testid="wishlist-count">
+                      {saved}
+                    </span>
+                  )}
+                </Link>
+              )}
               {user ? (
                 <>
                   <AccountMenu user={user} />
@@ -266,6 +283,7 @@ export function SiteHeader() {
                       <ChevronRight size={18} className="text-ink-3" aria-hidden />
                     </Link>
                     <Link href="/orders" className="block">Orders</Link>
+                    <Link href="/wishlist" className="block">Wishlist</Link>
                     <Link href="/help" className="block">Help centre</Link>
                     {user.role === "admin" && <Link href="/admin" className="block">Admin dashboard</Link>}
                     <form action={logout}>
@@ -358,6 +376,9 @@ function AccountMenu({ user }: { user: NonNullable<ReturnType<typeof useCart>["u
             <div className="mx-3 my-1 h-px bg-hair" />
             <Link role="menuitem" href="/account" className="flex items-center gap-3 rounded-[12px] px-3 py-2.5 text-[15px] hover:bg-black/[0.05]">
               <UserRound size={17} className="text-ink-2" /> Account settings
+            </Link>
+            <Link role="menuitem" href="/wishlist" className="flex items-center gap-3 rounded-[12px] px-3 py-2.5 text-[15px] hover:bg-black/[0.05]">
+              <Heart size={17} className="text-ink-2" /> Wishlist
             </Link>
             <Link role="menuitem" href="/orders" className="flex items-center gap-3 rounded-[12px] px-3 py-2.5 text-[15px] hover:bg-black/[0.05]">
               <Package size={17} className="text-ink-2" /> Orders

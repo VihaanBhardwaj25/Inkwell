@@ -207,3 +207,23 @@ export async function sendSecurityNotice(to: { name: string; email: string }, wh
   const text = `Hi ${first}, ${detail}\n\nIf this wasn't you, reset your password: ${url}/forgot-password\n`;
   return sendMail({ to: to.email, subject: `InkWell: ${title.toLowerCase()}`, html, text, idempotencyKey: `security/${key}`, tag: `security-${what}` });
 }
+
+/** "It's back": sent once per alert when an admin restocks a product someone asked about. */
+export async function sendBackInStockEmail(to: { name: string; email: string }, product: { slug: string; name: string; brand: string; price: number; imageUrl: string; stock: number }, key: string) {
+  const first = to.name.split(" ")[0];
+  const url = `${siteUrl()}/products/${product.slug}`;
+  const img = product.imageUrl.startsWith("/") ? `${siteUrl()}${product.imageUrl}` : product.imageUrl;
+  const html = layout({
+    preheader: `${product.brand} ${product.name} is back in stock.`,
+    body:
+      h1("It's back in stock.") +
+      p(`Hi ${esc(first)}, you asked us to tell you when this was available again. It's back, but there ${product.stock <= 10 ? `are only ${product.stock} left` : "may not be many for long"}.`) +
+      `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:18px 0 4px;background:#f4f4f9;border-radius:18px"><tr>
+<td width="120" style="padding:14px"><img src="${esc(img)}" width="104" height="104" alt="" style="display:block;border-radius:12px;background:#ffffff"></td>
+<td style="padding:14px 18px 14px 0;font:15px/1.45 ${FONT};color:${INK}"><div style="font-size:13px;color:${MUTED}">${esc(product.brand)}</div><div style="font-weight:700">${esc(product.name)}</div><div style="margin-top:4px">${formatINR(product.price)}</div></td></tr></table>` +
+      button(url, "Add it to your cart") +
+      p("You'll get this email once. To be told again, tap Notify me on the product page next time it sells out."),
+  });
+  const text = `Hi ${first}, ${product.brand} ${product.name} is back in stock (${formatINR(product.price)}).\n\nAdd it to your cart: ${url}\n`;
+  return sendMail({ to: to.email, subject: `Back in stock: ${product.name}`, html, text, idempotencyKey: `restock/${key}`, tag: "back-in-stock" });
+}
