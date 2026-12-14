@@ -78,8 +78,8 @@ const CLASS_LAYOUTS = {
   ],
   "college-commerce-kit": [
     { slug: "casio-mj-12d-business-calculator", x: -11, z: -2, rot: -12 },
-    { slug: "navneet-youva-accounts-register", x: 10, z: -6, rot: 8 },
-    { slug: "faber-castell-textliner-pastel-6", x: 13, z: 11, rot: 28 },
+    { slug: "navneet-youva-accounts-register", x: 8, z: -8, rot: 8 },
+    { slug: "faber-castell-textliner-pastel-6", x: 17, z: 15, rot: 28 },
     { slug: "pilot-g2-gel-pen-07-black-3", x: -6, z: 15, rot: 6 },
   ],
   "college-arts-humanities-kit": [

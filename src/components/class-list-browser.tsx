@@ -128,13 +128,13 @@ export function ClassListBrowser({ lists, initialStream = "science" }: { lists: 
               </h3>
               <p className="mt-2 text-[15px] leading-[1.5] text-ink-2 sm:text-[16px]">{l.description}</p>
               <ul className="mt-5 flex flex-wrap gap-2" aria-label={`What's in the ${l.name}`}>
-                {l.items.slice(0, 8).map((i) => (
+                {l.items.slice(0, 7).map((i) => (
                   <li key={i.product.id} title={`${i.quantity} × ${i.product.brand} ${i.product.name}`} className="relative h-12 w-12 overflow-hidden rounded-[12px] bg-white shadow-[inset_0_0_0_1px_var(--color-hair)]">
                     <ProductImage src={i.product.imageUrl} alt={`${i.product.brand} ${i.product.name}`} sizes="48px" />
                   </li>
                 ))}
-                {l.items.length > 8 && (
-                  <li className="grid h-12 w-12 place-items-center rounded-[12px] bg-white text-[13px] font-semibold text-ink-2 shadow-[inset_0_0_0_1px_var(--color-hair)]">+{l.items.length - 8}</li>
+                {l.items.length > 7 && (
+                  <li className="grid h-12 w-12 place-items-center rounded-[12px] bg-white text-[13px] font-semibold text-ink-2 shadow-[inset_0_0_0_1px_var(--color-hair)]">+{l.items.length - 7}</li>
                 )}
               </ul>
               <div className="mt-6" data-tabular>

@@ -725,7 +725,7 @@ export const PRODUCTS: SeedProduct[] = [
   { slug: "navneet-youva-accounts-register", name: "Youva Accounts Register, 200 Pages", brand: "Navneet", category: "paper", price: 150, stock: 90,
     description: "Pre-ruled with columns for date, particulars, L.F., debit and credit: ready for journal entries, ledgers and trial balances in accountancy classes.",
     tags: ["kind:register", "register", "accounts", "commerce", "college"], daysAgo: 3,
-    art: { kind: "long-book", colors: ["#7f1d1d", "#f2e8cf"], label: "ACCOUNTS" } },
+    art: { kind: "long-book", colors: ["#7f1d1d", "#f2e8cf"], label: "LEDGER" } },
   { slug: "navneet-youva-graph-pad-a4", name: "Youva Graph Pad A4, 50 Sheets", brand: "Navneet", category: "paper", price: 120, stock: 110,
     description: "1 mm graph sheets on a gummed pad: tear off cleanly for physics practicals, engineering plots and economics graphs.",
     tags: ["kind:graph", "graph", "science", "engineering", "commerce", "college"], daysAgo: 6,
