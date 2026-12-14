@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Familjen_Grotesk, Inter } from "next/font/google";
 import type { ReactNode } from "react";
 import { Toaster } from "sonner";
+import { Analytics } from "@vercel/analytics/next";
 import { CartDrawer } from "@/components/cart-drawer";
 import { KitBuilderModal } from "@/components/kit-builder";
 import { SupportChat } from "@/components/support-chat";
@@ -66,6 +67,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
             />
           </KitModalProvider>
         </CartProvider>
+        <Analytics />
       </body>
     </html>
   );

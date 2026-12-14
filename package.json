@@ -20,6 +20,7 @@
     "@ai-sdk/gateway": "^4.0.167",
     "@ai-sdk/google": "^4.0.139",
     "@ai-sdk/openai": "^4.0.134",
+    "@vercel/analytics": "^1.4.1",
     "@vercel/functions": "^4.0.0",
     "ai": "^7.1.5",
     "bcryptjs": "^3.0.3",
