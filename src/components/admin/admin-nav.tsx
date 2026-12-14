@@ -105,7 +105,7 @@ export function AdminNav({ name, email, counts }: { name: string; email: string;
       <aside className="hidden lg:sticky lg:top-[52px] lg:block lg:h-[calc(100dvh-52px)] lg:self-start lg:py-6">
         <div className="flex h-full flex-col rounded-[24px] bg-tile/75 p-3 shadow-[inset_0_0_0_1px_rgb(0_0_0/0.04)] backdrop-blur-2xl backdrop-saturate-150">
           <div className="flex items-center gap-2.5 px-2 pb-5 pt-1.5">
-            <span className="grid h-9 w-9 place-items-center rounded-[10px] bg-ink text-white shadow-[0_1px_2px_rgb(0_0_0/0.2)]">
+            <span className="grid h-9 w-9 place-items-center rounded-[10px] bg-accent text-white shadow-[0_1px_2px_rgb(0_0_0/0.2)]">
               <InkWellMark size={17} />
             </span>
             <span className="leading-tight">
@@ -177,7 +177,7 @@ export function AdminNav({ name, email, counts }: { name: string; email: string;
           </Link>
 
           <div className="mt-auto flex items-center gap-2.5 rounded-[14px] bg-white/60 p-2.5 shadow-[inset_0_0_0_1px_rgb(0_0_0/0.04)]">
-            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#5e5ce6] to-[#0a84ff] text-[12px] font-semibold text-white">
+            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#5a35eb] to-[#3a2fe6] text-[12px] font-semibold text-white">
               {initials(name)}
             </span>
             <span className="min-w-0 leading-tight">

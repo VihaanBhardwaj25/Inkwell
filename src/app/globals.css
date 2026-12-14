@@ -1,39 +1,58 @@
 @import "tailwindcss";
 
 /* ------------------------------------------------------------------------ */
-/* InkWell v2 — Apple × Meta retail system. See DESIGN.md.                   */
+/* InkWell — "ink & pigment" system. See DESIGN.md.                          */
 /* ------------------------------------------------------------------------ */
 @theme {
   --color-canvas: #ffffff;
-  --color-tile: #f5f5f7;
-  --color-tile-2: #e8e8ed;
-  --color-ink: #1d1d1f;
-  --color-ink-2: #6e6e73;
-  --color-ink-3: #86868b;
-  --color-hair: rgb(0 0 0 / 0.08);
-  --color-accent: #0071e3;
-  --color-accent-hover: #0077ed;
-  --color-link: #0066cc;
-  --color-success: #1d8a4e;
+  --color-tile: #f4f4f9;
+  --color-tile-2: #e8e7f1;
+  --color-ink: #17163a;
+  --color-ink-2: #5d5c78;
+  --color-ink-3: #85849c;
+  --color-hair: rgb(23 22 58 / 0.09);
+  /* Royal ink: the blue-violet of school fountain-pen ink. The brand colour. */
+  --color-accent: #3a2fe6;
+  --color-accent-hover: #2d22cf;
+  --color-link: #3a2fe6;
+  --color-success: #0b8a5f;
   --color-warning: #b64400;
-  --color-danger: #d70015;
-  --color-night: #000000;
-  --color-night-2: #161617;
-  --color-night-3: #1d1d1f;
+  --color-danger: #d70032;
+  /* Night ink: dark surfaces are deep indigo, never black. */
+  --color-night: #16144a;
+  --color-night-2: #201d5e;
+  --color-night-3: #2b2873;
 
-  --font-sans: var(--font-inter), -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+  /* Pigments: one per aisle. Base for fills, tint for surfaces, deep for text on tints. */
+  --color-royal: #3a2fe6;
+  --color-royal-tint: #ecebff;
+  --color-royal-deep: #2a20b8;
+  --color-saffron: #ffb81c;
+  --color-saffron-tint: #fff3d6;
+  --color-saffron-deep: #8a5300;
+  --color-rose: #ee3f72;
+  --color-rose-tint: #ffe8ef;
+  --color-rose-deep: #b01e4d;
+  --color-leaf: #0fa37a;
+  --color-leaf-tint: #ddf5ec;
+  --color-leaf-deep: #08694e;
+
+  --font-sans: var(--font-inter), -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  --font-display: var(--font-familjen), var(--font-inter), -apple-system, "Helvetica Neue", Arial, sans-serif;
 
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
 
-  --shadow-float: 0 1px 1px rgb(0 0 0 / 0.04), 0 12px 40px -8px rgb(0 0 0 / 0.18);
-  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 24px -12px rgb(0 0 0 / 0.12);
+  --shadow-float: 0 1px 1px rgb(23 22 58 / 0.04), 0 12px 40px -8px rgb(23 22 58 / 0.2);
+  --shadow-card: 0 1px 2px rgb(23 22 58 / 0.04), 0 8px 24px -12px rgb(23 22 58 / 0.14);
 
   --animate-shimmer: shimmer 1.4s linear infinite;
   --animate-badge-pop: badge-pop 450ms cubic-bezier(0.34, 1.56, 0.64, 1);
   --animate-ai-spin: ai-spin 4s linear infinite;
   --animate-float: float 7s ease-in-out infinite;
   --animate-fade-up: fade-up 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-bloom-a: bloom-a 26s ease-in-out infinite;
+  --animate-bloom-b: bloom-b 31s ease-in-out infinite;
 
   @keyframes shimmer {
     0% { background-position: -480px 0; }
@@ -50,6 +69,14 @@
   @keyframes float {
     0%, 100% { transform: translateY(0); }
     50% { transform: translateY(-10px); }
+  }
+  @keyframes bloom-a {
+    0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+    50% { transform: translate3d(4%, -3%, 0) rotate(8deg) scale(1.06); }
+  }
+  @keyframes bloom-b {
+    0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1.04); }
+    50% { transform: translate3d(-4%, 3%, 0) rotate(-7deg) scale(0.97); }
   }
   @keyframes fade-up {
     from { opacity: 0; transform: translateY(16px); }
@@ -81,15 +108,26 @@
     font-feature-settings: "cv11", "ss03";
   }
   h1, h2, h3, h4 {
+    font-family: var(--font-display);
     font-weight: 650;
     letter-spacing: -0.022em;
     text-wrap: balance;
+  }
+  /* Tailwind v4 resets buttons to the arrow cursor; anything clickable gets the hand. */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  select:not(:disabled),
+  summary,
+  label[for],
+  input[type="checkbox"]:not(:disabled),
+  input[type="radio"]:not(:disabled) {
+    cursor: pointer;
   }
   p {
     text-wrap: pretty;
   }
   ::selection {
-    background: rgb(0 113 227 / 0.18);
+    background: rgb(58 47 230 / 0.18);
   }
   :focus-visible {
     outline: 2px solid var(--color-accent);
@@ -108,24 +146,28 @@
 @layer components {
   /* ---------- type ---------- */
   .t-hero {
+    font-family: var(--font-display);
     font-size: clamp(48px, 8vw, 96px);
     line-height: 1.03;
     font-weight: 700;
-    letter-spacing: -0.042em;
+    letter-spacing: -0.035em;
   }
   .t-display {
+    font-family: var(--font-display);
     font-size: clamp(40px, 5.5vw, 64px);
     line-height: 1.05;
     font-weight: 700;
     letter-spacing: -0.036em;
   }
   .t-headline {
+    font-family: var(--font-display);
     font-size: clamp(30px, 3.6vw, 44px);
     line-height: 1.1;
     font-weight: 650;
     letter-spacing: -0.028em;
   }
   .t-title {
+    font-family: var(--font-display);
     font-size: clamp(21px, 2.2vw, 28px);
     line-height: 1.2;
     font-weight: 650;
@@ -161,10 +203,10 @@
     backdrop-filter: saturate(180%) blur(40px);
   }
   .glass-dark {
-    background: rgb(22 22 23 / 0.72);
+    background: rgb(22 20 74 / 0.74);
     -webkit-backdrop-filter: saturate(180%) blur(24px);
     backdrop-filter: saturate(180%) blur(24px);
-    color: #f5f5f7;
+    color: #f4f4f9;
   }
   .tile {
     background: var(--color-tile);
@@ -198,12 +240,13 @@
   .btn-primary:hover:not(:disabled) { background: var(--color-accent-hover); }
   .btn-secondary { background: var(--color-tile); color: var(--color-ink); }
   .btn-secondary:hover:not(:disabled) { background: var(--color-tile-2); }
-  .btn-dark { background: var(--color-ink); color: #fff; }
-  .btn-dark:hover:not(:disabled) { background: #000; }
+  .btn-primary:hover:not(:disabled) { box-shadow: 0 8px 24px -10px rgb(58 47 230 / 0.7); }
+  .btn-dark { background: var(--color-night); color: #fff; }
+  .btn-dark:hover:not(:disabled) { background: var(--color-night-2); }
   .btn-light { background: #fff; color: var(--color-ink); }
-  .btn-light:hover:not(:disabled) { background: #f5f5f7; }
-  .btn-ghost { background: transparent; color: var(--color-ink); box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.14); }
-  .btn-ghost:hover:not(:disabled) { background: rgb(0 0 0 / 0.04); }
+  .btn-light:hover:not(:disabled) { background: var(--color-tile); }
+  .btn-ghost { background: transparent; color: var(--color-ink); box-shadow: inset 0 0 0 1px rgb(23 22 58 / 0.16); }
+  .btn-ghost:hover:not(:disabled) { background: rgb(23 22 58 / 0.04); }
   .btn-sm { font-size: 14px; padding: 0.6rem 1rem; }
   .btn-lg { font-size: 17px; padding: 1rem 1.6rem; }
 
@@ -222,16 +265,16 @@
     width: 100%;
     border-radius: 12px;
     background: #fff;
-    border: 1px solid #d2d2d7;
+    border: 1px solid #d6d5e3;
     padding: 0.85rem 1rem;
     font-size: 17px;
     color: var(--color-ink);
     transition: border-color 0.2s, box-shadow 0.2s;
   }
   .field::placeholder { color: var(--color-ink-3); }
-  .field:hover { border-color: #b0b0b5; }
-  .field:focus { outline: none; border-color: var(--color-accent); box-shadow: 0 0 0 4px rgb(0 113 227 / 0.16); }
-  .field[aria-invalid="true"] { border-color: var(--color-danger); box-shadow: 0 0 0 4px rgb(215 0 21 / 0.1); }
+  .field:hover { border-color: #b3b2c8; }
+  .field:focus { outline: none; border-color: var(--color-accent); box-shadow: 0 0 0 4px rgb(58 47 230 / 0.16); }
+  .field[aria-invalid="true"] { border-color: var(--color-danger); box-shadow: 0 0 0 4px rgb(215 0 50 / 0.1); }
   .label { display: block; font-size: 14px; font-weight: 500; color: var(--color-ink); margin-bottom: 0.45rem; }
 
   .pill {
@@ -247,10 +290,10 @@
     transition: background-color 0.2s, color 0.2s;
   }
   .pill:hover { background: var(--color-tile-2); }
-  .pill[data-active="true"] { background: var(--color-ink); color: #fff; }
+  .pill[data-active="true"] { background: var(--color-night); color: #fff; }
 
   .skeleton {
-    background: linear-gradient(90deg, #f0f0f2 0px, #e6e6ea 120px, #f0f0f2 240px);
+    background: linear-gradient(90deg, #f0f0f6 0px, #e5e4ef 120px, #f0f0f6 240px);
     background-size: 960px 100%;
     animation: var(--animate-shimmer);
     border-radius: 12px;
@@ -258,7 +301,7 @@
 
   /* ---------- AI (Apple-Intelligence-style) ---------- */
   .ai-gradient {
-    background: conic-gradient(from var(--ai-angle), #0a84ff, #5e5ce6, #bf5af2, #ff375f, #ff9f0a, #30d158, #0a84ff);
+    background: conic-gradient(from var(--ai-angle), #3a2fe6, #7b3cf0, #ee3f72, #ffb81c, #0fa37a, #3a2fe6);
   }
   .ai-ring {
     position: relative;
@@ -270,7 +313,7 @@
     inset: -1.5px;
     border-radius: inherit;
     padding: 1.5px;
-    background: conic-gradient(from var(--ai-angle), #0a84ff, #5e5ce6, #bf5af2, #ff375f, #ff9f0a, #0a84ff);
+    background: conic-gradient(from var(--ai-angle), #3a2fe6, #7b3cf0, #ee3f72, #ffb81c, #0fa37a, #3a2fe6);
     -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
     -webkit-mask-composite: xor;
     mask-composite: exclude;
@@ -282,14 +325,21 @@
     position: absolute;
     inset: -14px;
     border-radius: inherit;
-    background: conic-gradient(from var(--ai-angle), #0a84ff, #5e5ce6, #bf5af2, #ff375f, #ff9f0a, #0a84ff);
+    background: conic-gradient(from var(--ai-angle), #3a2fe6, #7b3cf0, #ee3f72, #ffb81c, #0fa37a, #3a2fe6);
     filter: blur(28px);
     opacity: 0.35;
     animation: var(--animate-ai-spin);
     z-index: -2;
   }
   .ai-text {
-    background: linear-gradient(90deg, #0a84ff, #5e5ce6 30%, #bf5af2 55%, #ff375f 80%, #ff9f0a);
+    background: linear-gradient(90deg, #3a2fe6, #7b3cf0 35%, #d6336c 70%, #e8590c);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .ai-text-dark {
+    background: linear-gradient(90deg, #9d97ff, #c4a1ff 35%, #ff8fb1 65%, #ffd166);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
@@ -300,6 +350,12 @@
     -webkit-mask: radial-gradient(circle 7px at 50% 0, transparent 98%, #000) 0 0 / 22px 100% repeat-x;
     mask: radial-gradient(circle 7px at 50% 0, transparent 98%, #000) 0 0 / 22px 100% repeat-x;
   }
+
+  /* ---------- pigment surfaces (one per aisle) ---------- */
+  .pigment-writing { --pg: var(--color-royal); --pg-tint: var(--color-royal-tint); --pg-deep: var(--color-royal-deep); }
+  .pigment-paper { --pg: var(--color-saffron); --pg-tint: var(--color-saffron-tint); --pg-deep: var(--color-saffron-deep); }
+  .pigment-art { --pg: var(--color-rose); --pg-tint: var(--color-rose-tint); --pg-deep: var(--color-rose-deep); }
+  .pigment-school { --pg: var(--color-leaf); --pg-tint: var(--color-leaf-tint); --pg-deep: var(--color-leaf-deep); }
 
   .no-scrollbar { scrollbar-width: none; }
   .no-scrollbar::-webkit-scrollbar { display: none; }

@@ -88,7 +88,7 @@ export function SiteHeader() {
                 Class Lists
               </Link>
               <button type="button" onClick={() => openKitBuilder()} onMouseEnter={closeFly} className={clsx(navLink, "inline-flex items-center gap-1")} data-testid="nav-kit-builder">
-                <Sparkles size={13} className="text-[#5e5ce6]" />
+                <Sparkles size={13} className="text-[#5a35eb]" />
                 <span className="ai-text font-medium">AI Kit Builder</span>
               </button>
             </div>

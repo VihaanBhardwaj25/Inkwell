@@ -10,7 +10,7 @@ export function InkWellMark({ size = 22, className }: { size?: number; className
 export function Wordmark({ className }: { className?: string }) {
   return (
     <span className={`inline-flex items-center gap-1.5 ${className ?? ""}`}>
-      <InkWellMark />
+      <InkWellMark className="text-accent" />
       <span className="text-[19px] font-semibold leading-none tracking-[-0.035em]">InkWell</span>
     </span>
   );

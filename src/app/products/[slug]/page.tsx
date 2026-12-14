@@ -19,6 +19,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { categoryLabel } from "@/lib/catalog";
 import { formatINR } from "@/lib/money";
 import { FREE_SHIPPING_MIN, LABEL_FEE, SHIPPING_FEE } from "@/lib/pricing";
+import { pigmentClass } from "@/lib/pigments";
 import { cardColumns } from "@/lib/queries";
 import { refreshProductReviews, SUMMARY_MIN_REVIEWS } from "@/lib/review-summary";
 
@@ -102,7 +103,7 @@ export default async function ProductPage({ params }: { params: Params }) {
 
         <div className="mt-3 grid gap-7 sm:mt-5 lg:grid-cols-[minmax(0,1.12fr)_minmax(0,0.88fr)] lg:gap-16">
           <div className="lg:sticky lg:top-[76px] lg:self-start">
-            <div className="relative aspect-square animate-fade-up overflow-hidden rounded-[28px] bg-tile">
+            <div className={`relative aspect-square animate-fade-up overflow-hidden rounded-[28px] bg-[var(--pg-tint)] ${pigmentClass(product.category)}`}>
               <ProductImage src={product.imageUrl} alt={`${product.brand} ${product.name}`} sizes="(min-width: 1024px) 680px, 100vw" priority />
             </div>
           </div>
@@ -225,7 +226,7 @@ export default async function ProductPage({ params }: { params: Params }) {
                         </div>
                         <SummaryBody text={summary.summary} tags={summary.tags} chipClass="bg-tile" />
                         <p className="t-micro mt-6 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 border-t border-hair pt-4 text-ink-3" data-testid="ai-summary-label">
-                          <Sparkles size={12} className="shrink-0 text-[#5e5ce6]" aria-hidden />
+                          <Sparkles size={12} className="shrink-0 text-[#5a35eb]" aria-hidden />
                           <span>AI-generated from customer reviews</span>
                           <span aria-hidden>·</span>
                           <span>Based on {summary.reviewCount} reviews</span>
@@ -251,7 +252,7 @@ export default async function ProductPage({ params }: { params: Params }) {
                   <div className="rounded-[28px] border border-dashed border-black/[0.14] p-6 sm:p-7" data-testid="ai-summary-pending">
                     <div className="flex items-start gap-4">
                       <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-tile">
-                        <Sparkles size={17} className="text-[#5e5ce6]" />
+                        <Sparkles size={17} className="text-[#5a35eb]" />
                       </span>
                       <div className="min-w-0 flex-1">
                         <p className="text-[17px] font-semibold tracking-[-0.016em]">A summary is on its way.</p>
@@ -265,7 +266,7 @@ export default async function ProductPage({ params }: { params: Params }) {
                             <span
                               key={i}
                               className={
-                                i < reviewRows.length ? "h-1 flex-1 rounded-full bg-linear-to-r from-[#0a84ff] via-[#5e5ce6] to-[#bf5af2]" : "h-1 flex-1 rounded-full bg-black/[0.08]"
+                                i < reviewRows.length ? "h-1 flex-1 rounded-full bg-linear-to-r from-[#3a2fe6] via-[#5a35eb] to-[#7b3cf0]" : "h-1 flex-1 rounded-full bg-black/[0.08]"
                               }
                             />
                           ))}

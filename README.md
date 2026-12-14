@@ -22,7 +22,7 @@ The login page has one-click buttons that fill each account.
 - **Neon Postgres + Drizzle ORM** (`pg` driver with Fluid Compute pool handling). Schema in `src/db/schema.ts`, SQL migrations in `drizzle/`.
 - **Auth**: email/password with bcrypt hashes, 32-byte random session tokens (only their SHA-256 is stored), HTTP-only `SameSite=Lax` cookies signed with HMAC so the proxy can trust the role without a DB round-trip.
 - **AI**: Vercel AI SDK 7 structured output (`generateText` + `Output.object` + Zod) with a provider chain (`src/lib/ai.ts`).
-- **Design**: an Apple-style system (Inter, white and `#f5f5f7` surfaces, frosted-glass nav, sheets and drawers, pill buttons) with spring animations from `motion`. Every page is responsive down to 360 px phones. See `DESIGN.md`.
+- **Design**: an "ink & pigment" system. Royal-ink blue is the brand colour, each aisle owns a pigment (saffron, rose, leaf), headings are set in Familjen Grotesk (a grotesk with ink traps), and watercolour ink blooms open the home page. It keeps frosted-glass nav, sheets and drawers and spring animations from `motion`. Every page is responsive down to 360 px phones. See `DESIGN.md`.
 - **Imagery**: every product, class-list and hero image is an in-house 3D studio render (three.js models lit and rendered headlessly by `scripts/render3d/`), served as transparent WebP from `/public`, so there are no broken or third-party image links.
 
 ## Feature map

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter } from "next/font/google";
+import { Familjen_Grotesk, Inter } from "next/font/google";
 import type { ReactNode } from "react";
 import { Toaster } from "sonner";
 import { CartDrawer } from "@/components/cart-drawer";
@@ -12,6 +12,8 @@ import { getCart } from "@/lib/cart";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap", axes: ["opsz"] });
+// Headings: a grotesk with ink traps (notches where strokes meet so ink doesn't pool).
+const familjen = Familjen_Grotesk({ subsets: ["latin"], variable: "--font-familjen", display: "swap" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://inkwell-stationery-eta.vercel.app"),
@@ -31,7 +33,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   const user = await getCurrentUser();
   const cart = user ? await getCart(user.id) : { lines: [], labelName: null };
   return (
-    <html lang="en-IN" className={inter.variable}>
+    <html lang="en-IN" className={`${inter.variable} ${familjen.variable}`}>
       <body className="flex min-h-dvh flex-col">
         <a
           href="#main"

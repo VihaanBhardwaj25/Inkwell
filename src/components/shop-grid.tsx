@@ -62,7 +62,7 @@ export function ShopEmpty({ q }: { q: string }) {
           Clear search and filters
         </Link>
         <button type="button" onClick={() => openKitBuilder(q)} className="btn btn-light shadow-[inset_0_0_0_1px_rgb(0_0_0/0.08)]">
-          <Sparkles size={16} className="text-[#5e5ce6]" />
+          <Sparkles size={16} className="text-[#5a35eb]" />
           <span className="ai-text font-medium">Ask the AI Kit Builder</span>
         </button>
       </div>
@@ -76,9 +76,9 @@ export function ShopKitPrompt({ className }: { className?: string }) {
     <div className={clsx("text-right", className)}>
       <p className="t-small text-ink-2">Need a whole kit?</p>
       <button type="button" onClick={() => openKitBuilder()} className="group mt-0.5 inline-flex items-center gap-1.5 text-[14px] font-medium">
-        <Sparkles size={14} className="text-[#5e5ce6]" />
+        <Sparkles size={14} className="text-[#5a35eb]" />
         <span className="ai-text">Ask the AI Kit Builder</span>
-        <span aria-hidden className="text-[#bf5af2] transition-transform duration-300 group-hover:translate-x-0.5">
+        <span aria-hidden className="text-[#7b3cf0] transition-transform duration-300 group-hover:translate-x-0.5">
           ›
         </span>
       </button>

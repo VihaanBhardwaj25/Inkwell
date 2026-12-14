@@ -135,7 +135,7 @@ export default async function AdminHome() {
       sub: hidden ? `${hidden} hidden from the shop` : "Every product is visible",
       href: "/admin/products",
       icon: Package,
-      iconClass: "bg-[#5e5ce6]/10 text-[#5e5ce6]",
+      iconClass: "bg-[#5a35eb]/10 text-[#5a35eb]",
     },
     {
       label: "Low or out of stock",

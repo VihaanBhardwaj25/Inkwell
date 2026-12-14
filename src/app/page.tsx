@@ -26,10 +26,10 @@ const HERO = [
 ];
 
 const CATEGORY_ART: Record<string, { image: string; line: string; tone: string }> = {
-  writing: { image: "/hero/cat-writing.webp", line: "Fountain pens, gel pens and the pencils that never break.", tone: "bg-tile" },
-  paper: { image: "/hero/cat-paper.webp", line: "Notebooks, sketchbooks and pads that take every ink.", tone: "bg-tile" },
-  art: { image: "/hero/cat-art.webp", line: "Watercolours, pastels, brushes and canvas.", tone: "bg-tile" },
-  school: { image: "/hero/cat-school.webp", line: "Geometry, calculators and the everyday essentials.", tone: "bg-tile" },
+  writing: { image: "/hero/cat-writing.webp", line: "Fountain pens, gel pens and the pencils that never break.", tone: "pigment-writing" },
+  paper: { image: "/hero/cat-paper.webp", line: "Notebooks, sketchbooks and pads that take every ink.", tone: "pigment-paper" },
+  art: { image: "/hero/cat-art.webp", line: "Watercolours, pastels, brushes and canvas.", tone: "pigment-art" },
+  school: { image: "/hero/cat-school.webp", line: "Geometry, calculators and the everyday essentials.", tone: "pigment-school" },
 };
 
 export default async function HomePage() {
@@ -82,12 +82,12 @@ export default async function HomePage() {
                 <StaggerItem key={c.slug} className={big ? "lg:col-span-4" : "lg:col-span-2"}>
                   <Link
                     href={`/shop?category=${c.slug}`}
-                    className={`group relative flex h-[400px] flex-col overflow-hidden rounded-[28px] ${art.tone} p-7 sm:h-[440px] sm:p-9`}
+                    className={`group relative flex h-[400px] flex-col overflow-hidden rounded-[28px] bg-[var(--pg-tint)] ${art.tone} p-7 sm:h-[440px] sm:p-9`}
                   >
                     <div className="relative z-10 max-w-[22rem]">
                       <h3 className="text-[28px] font-semibold tracking-[-0.03em] sm:text-[32px]">{c.label}</h3>
-                      <p className="mt-2 text-[15px] text-ink-2 sm:text-[17px]">{art.line}</p>
-                      <p className="mt-3 text-[15px] text-link group-hover:underline sm:text-[17px]">
+                      <p className="mt-2 text-[15px] text-ink/70 sm:text-[17px]">{art.line}</p>
+                      <p className="mt-3 text-[15px] font-medium text-[var(--pg-deep)] group-hover:underline sm:text-[17px]">
                         Shop {countOf(c.slug)} items <span aria-hidden>›</span>
                       </p>
                     </div>
@@ -110,16 +110,16 @@ export default async function HomePage() {
 
       {/* AI Kit Builder */}
       <section className="px-3 sm:px-4" aria-labelledby="ai-title">
-        <div className="relative mx-auto max-w-[1440px] overflow-hidden rounded-[32px] bg-black px-5 pb-0 pt-20 text-white sm:rounded-[40px] sm:pt-28">
-          <div aria-hidden className="pointer-events-none absolute left-1/2 top-[-30%] h-[600px] w-[900px] -translate-x-1/2 rounded-full opacity-40 blur-[120px] [background:radial-gradient(closest-side,#5e5ce6,transparent),radial-gradient(closest-side,#bf5af2,transparent)]" />
+        <div className="relative mx-auto max-w-[1440px] overflow-hidden rounded-[32px] bg-night px-5 pb-0 pt-20 text-white sm:rounded-[40px] sm:pt-28">
+          <div aria-hidden className="pointer-events-none absolute left-1/2 top-[-30%] h-[600px] w-[900px] -translate-x-1/2 rounded-full opacity-40 blur-[120px] [background:radial-gradient(closest-side,#3a2fe6,transparent),radial-gradient(closest-side,#ee3f72,transparent)]" />
           <Reveal className="relative text-center">
             <p className="inline-flex items-center gap-2 text-[17px] font-semibold">
-              <span className="ai-text">AI Kit Builder</span>
+              <span className="ai-text-dark">AI Kit Builder</span>
             </p>
             <h2 id="ai-title" className="t-display mx-auto mt-3 max-w-[820px]">
               Describe it. We&apos;ll build the kit.
             </h2>
-            <p className="mx-auto mt-5 max-w-[600px] text-[19px] leading-[1.45] text-white/60 sm:text-[21px]">
+            <p className="mx-auto mt-5 max-w-[600px] text-[19px] leading-[1.45] text-white/70 sm:text-[21px]">
               Tell us who it&apos;s for and your budget. InkWell picks in-stock items, explains every choice, and adds the whole kit to your cart in one tap.
             </p>
           </Reveal>
@@ -150,7 +150,7 @@ export default async function HomePage() {
       </section>
 
       {/* Bulk pricing story */}
-      <section className="bg-tile py-20 sm:py-28" aria-labelledby="bulk-title">
+      <section className="bg-saffron-tint py-20 sm:py-28" aria-labelledby="bulk-title">
         <Container>
           <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
             <Reveal>
@@ -174,7 +174,7 @@ export default async function HomePage() {
             <Reveal delay={0.1}>
               <div className="rounded-[28px] bg-white p-7 shadow-[var(--shadow-card)] sm:p-9" data-tabular>
                 <div className="flex items-center gap-4">
-                  <span className="relative h-16 w-16 shrink-0 overflow-hidden rounded-[16px] bg-tile">
+                  <span className="relative h-16 w-16 shrink-0 overflow-hidden rounded-[16px] bg-saffron-tint">
                     <Image src={P("classmate-notebook-single-line-172")} alt="" fill sizes="64px" className="object-cover" />
                   </span>
                   <div>
@@ -202,13 +202,15 @@ export default async function HomePage() {
 
           <Stagger className="mt-16 grid gap-4 sm:mt-20 sm:grid-cols-2 lg:grid-cols-4">
             {[
-              { icon: Truck, title: "Free delivery", body: "On every order over ₹499, anywhere in India." },
-              { icon: Tag, title: "Name labels", body: "36 waterproof printed labels for ₹99." },
-              { icon: PackageCheck, title: "Stock you can trust", body: "Live inventory. If it's in your cart, it's on the shelf." },
-              { icon: ShieldCheck, title: "Secure checkout", body: "A simulated test checkout — no real money is charged." },
+              { icon: Truck, title: "Free delivery", body: "On every order over ₹499, anywhere in India.", tone: "pigment-writing" },
+              { icon: Tag, title: "Name labels", body: "36 waterproof printed labels for ₹99.", tone: "pigment-art" },
+              { icon: PackageCheck, title: "Stock you can trust", body: "Live inventory. If it's in your cart, it's on the shelf.", tone: "pigment-school" },
+              { icon: ShieldCheck, title: "Secure checkout", body: "A simulated test checkout — no real money is charged.", tone: "pigment-paper" },
             ].map((f) => (
-              <StaggerItem key={f.title} className="rounded-[24px] bg-white p-6">
-                <f.icon size={26} strokeWidth={1.6} className="text-accent" />
+              <StaggerItem key={f.title} className={`rounded-[24px] bg-white p-6 ${f.tone}`}>
+                <span className="grid h-11 w-11 place-items-center rounded-full bg-[var(--pg-tint)] text-[var(--pg-deep)]">
+                  <f.icon size={22} strokeWidth={1.8} />
+                </span>
                 <p className="mt-4 text-[17px] font-semibold">{f.title}</p>
                 <p className="mt-1 text-[15px] text-ink-2">{f.body}</p>
               </StaggerItem>

@@ -6,7 +6,7 @@ import { useId } from "react";
 
 /** Gradient text that stays legible on dark glass (lighter stops than `.ai-text`). */
 export const AI_TEXT_ON_DARK =
-  "bg-[linear-gradient(90deg,#5ac8fa,#a78bfa_35%,#ff7eb6_65%,#ffb340)] bg-clip-text text-transparent [-webkit-background-clip:text]";
+  "bg-[linear-gradient(90deg,#9d97ff,#c4a1ff_35%,#ff8fb1_65%,#ffd166)] bg-clip-text text-transparent [-webkit-background-clip:text]";
 
 /** Four-point sparkle filled with the Apple-Intelligence style gradient. */
 export function AiSparkle({ size = 16, className, mono }: { size?: number; className?: string; mono?: boolean }) {
@@ -16,10 +16,10 @@ export function AiSparkle({ size = 16, className, mono }: { size?: number; class
       {!mono && (
         <defs>
           <linearGradient id={`g${id}`} x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
-            <stop offset="0" stopColor="#5ac8fa" />
-            <stop offset="0.35" stopColor="#8e7cff" />
-            <stop offset="0.65" stopColor="#ff6fa8" />
-            <stop offset="1" stopColor="#ffa94d" />
+            <stop offset="0" stopColor="#9d97ff" />
+            <stop offset="0.35" stopColor="#c4a1ff" />
+            <stop offset="0.65" stopColor="#ff8fb1" />
+            <stop offset="1" stopColor="#ffd166" />
           </linearGradient>
         </defs>
       )}
@@ -36,16 +36,16 @@ export function AiSparkle({ size = 16, className, mono }: { size?: number; class
 export function AiOrb({ size = 36, className }: { size?: number; className?: string }) {
   return (
     <span aria-hidden className={clsx("ai-gradient relative grid shrink-0 place-items-center rounded-full animate-ai-spin", className)} style={{ width: size, height: size }}>
-      <span className="absolute inset-[1.5px] rounded-full bg-[#141416]" />
+      <span className="absolute inset-[1.5px] rounded-full bg-[#0e0c36]" />
       <AiSparkle size={Math.round(size * 0.5)} className="relative" />
     </span>
   );
 }
 
 const BLOBS = [
-  { color: "#0a84ff", className: "left-[6%] w-[46%]", opacity: 0.5, drift: { x: [0, 60, -10, 0], y: [0, 24, -8, 0] }, duration: 19 },
-  { color: "#8e5cf7", className: "left-[34%] w-[40%]", opacity: 0.48, drift: { x: [0, -50, 30, 0], y: [0, -10, 20, 0] }, duration: 23 },
-  { color: "#ff375f", className: "left-[60%] w-[34%]", opacity: 0.32, drift: { x: [0, -30, 40, 0], y: [0, 18, 0, 0] }, duration: 27 },
+  { color: "#3a2fe6", className: "left-[6%] w-[46%]", opacity: 0.5, drift: { x: [0, 60, -10, 0], y: [0, 24, -8, 0] }, duration: 19 },
+  { color: "#7b3cf0", className: "left-[34%] w-[40%]", opacity: 0.48, drift: { x: [0, -50, 30, 0], y: [0, -10, 20, 0] }, duration: 23 },
+  { color: "#ee3f72", className: "left-[60%] w-[34%]", opacity: 0.32, drift: { x: [0, -30, 40, 0], y: [0, 18, 0, 0] }, duration: 27 },
 ];
 
 /** Soft, slowly drifting colour field for dark AI surfaces. Transform-only animation, so it stays cheap. */

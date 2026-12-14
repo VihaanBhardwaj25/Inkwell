@@ -47,7 +47,7 @@ export function LabelPreview({ name, compact }: { name: string; compact?: boolea
       <div className={clsx("relative z-[1] flex h-full items-center", compact ? "gap-2.5 px-3.5" : "gap-4 px-5 sm:px-6")}>
         <span
           className={clsx("grid shrink-0 place-items-center bg-ink text-white", compact ? "h-8 w-8 rounded-[9px]" : "h-11 w-11 rounded-[12px]")}
-          style={{ backgroundImage: "linear-gradient(160deg, #3a3a3c 0%, #1d1d1f 55%, #000 100%)" }}
+          style={{ backgroundImage: "linear-gradient(160deg, #2b2873 0%, #16144a 55%, #0e0c36 100%)" }}
         >
           <InkWellMark size={compact ? 17 : 23} />
         </span>

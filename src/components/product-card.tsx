@@ -4,6 +4,7 @@ import clsx from "clsx";
 import { Plus } from "lucide-react";
 import Link from "next/link";
 import { stockState } from "@/lib/catalog";
+import { pigmentClass } from "@/lib/pigments";
 import { formatINR } from "@/lib/money";
 import type { ProductCardData } from "@/lib/types";
 import { ProductImage } from "./product-image";
@@ -18,7 +19,7 @@ export function ProductCard({ product, priority, isNew }: { product: ProductCard
   return (
     <div className="group relative" data-testid="product-card">
       <Link href={`/products/${product.slug}`} className="block" aria-label={`${product.brand} ${product.name}`}>
-        <div className="relative aspect-square overflow-hidden rounded-[24px] bg-tile">
+        <div className={clsx("relative aspect-square overflow-hidden rounded-[24px] bg-[var(--pg-tint)]", pigmentClass(product.category))}>
           <ProductImage
             src={product.imageUrl}
             alt={`${product.brand} ${product.name}`}
@@ -29,7 +30,7 @@ export function ProductCard({ product, priority, isNew }: { product: ProductCard
             <span
               className={clsx(
                 "absolute left-4 top-4 rounded-full px-2.5 py-1 text-[12px] font-semibold backdrop-blur-xl",
-                stock.tone === "out" ? "bg-black/70 text-white" : "bg-white/80 text-warning",
+                stock.tone === "out" ? "bg-night/80 text-white" : "bg-white/80 text-warning",
               )}
             >
               {stock.label}

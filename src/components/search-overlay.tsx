@@ -158,7 +158,7 @@ export function SearchOverlay({ open, onClose }: { open: boolean; onClose: () =>
                       {!l.href ? (
                         <span className="inline-flex items-center gap-1.5">
                           <span className="ai-text">{l.label}</span>
-                          <Sparkles size={13} className="text-[#bf5af2]" />
+                          <Sparkles size={13} className="text-[#7b3cf0]" />
                         </span>
                       ) : (
                         l.label
@@ -225,7 +225,7 @@ export function SearchOverlay({ open, onClose }: { open: boolean; onClose: () =>
             <p className="text-[17px] font-semibold tracking-[-0.016em]">No results for “{term}”.</p>
             <p className="t-small mx-auto mt-1.5 max-w-sm text-ink-2">Try a brand like Camlin or a type like “brush”.</p>
             <button type="button" onClick={openKit} className="mt-5 inline-flex h-10 items-center gap-1.5 rounded-full bg-black/[0.05] px-4 text-[14px] font-medium transition-colors hover:bg-black/[0.09]">
-              <Sparkles size={14} className="text-[#5e5ce6]" />
+              <Sparkles size={14} className="text-[#5a35eb]" />
               <span className="ai-text">Ask the AI Kit Builder</span>
             </button>
           </div>

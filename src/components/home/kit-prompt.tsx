@@ -28,8 +28,8 @@ export function KitPrompt() {
         }}
         className="ai-ring ai-glow relative rounded-full"
       >
-        <div className="relative flex items-center gap-3 rounded-full bg-[#111113] py-2 pl-5 pr-2">
-          <Sparkles size={20} className="shrink-0 text-[#bf5af2]" />
+        <div className="relative flex items-center gap-3 rounded-full bg-[#0e0c36] py-2 pl-5 pr-2">
+          <Sparkles size={20} className="shrink-0 text-[#c4a1ff]" />
           <label htmlFor="home-kit" className="sr-only">
             Describe the kit you need
           </label>
@@ -57,7 +57,7 @@ export function KitPrompt() {
               )}
             </AnimatePresence>
           </div>
-          <button type="submit" aria-label="Build my kit" className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white text-black transition hover:scale-105 active:scale-95">
+          <button type="submit" aria-label="Build my kit" className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white text-night transition hover:scale-105 active:scale-95">
             <ArrowUp size={20} strokeWidth={2.4} />
           </button>
         </div>

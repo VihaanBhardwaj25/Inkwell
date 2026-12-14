@@ -15,7 +15,7 @@ export function Stars({ value, size = 14, className }: { value: number; size?: n
           <span key={i} className="relative inline-block" style={{ width: size, height: size }}>
             <Star aria-hidden size={size} className="absolute inset-0 text-[#d2d2d7]" fill="currentColor" strokeWidth={0} />
             <span className="absolute inset-0 overflow-hidden" style={{ width: `${fill * 100}%` }}>
-              <Star aria-hidden size={size} className="text-[#ff9f0a]" fill="currentColor" strokeWidth={0} />
+              <Star aria-hidden size={size} className="text-[#f5a300]" fill="currentColor" strokeWidth={0} />
             </span>
           </span>
         );

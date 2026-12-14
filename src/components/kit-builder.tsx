@@ -66,7 +66,7 @@ function ShimmerText({ children }: { children: string }) {
       className="animate-shimmer bg-clip-text text-transparent [-webkit-background-clip:text]"
       style={{
         backgroundImage:
-          "linear-gradient(90deg, rgb(255 255 255 / 0.55) 0px, rgb(255 255 255 / 0.55) 150px, #5ac8fa 200px, #a78bfa 240px, #ff7eb6 280px, #ffb340 310px, rgb(255 255 255 / 0.55) 360px, rgb(255 255 255 / 0.55) 480px)",
+          "linear-gradient(90deg, rgb(255 255 255 / 0.55) 0px, rgb(255 255 255 / 0.55) 150px, #9d97ff 200px, #c4a1ff 240px, #ff8fb1 280px, #ffd166 310px, rgb(255 255 255 / 0.55) 360px, rgb(255 255 255 / 0.55) 480px)",
         backgroundSize: "480px 100%",
         animationDuration: "2.4s",
       }}
@@ -246,7 +246,7 @@ export function KitBuilder({ initial = "", onAdded, variant = "modal" }: { initi
               run(query);
             }}
           >
-            <div className="relative rounded-[inherit] bg-[#111113]">
+            <div className="relative rounded-[inherit] bg-[#0e0c36]">
               <label htmlFor="kit-query" className="sr-only">
                 What do you need?
               </label>
@@ -266,7 +266,7 @@ export function KitBuilder({ initial = "", onAdded, variant = "modal" }: { initi
                   }
                 }}
                 placeholder="e.g. Watercolour beginner kit under ₹1,000"
-                className="block w-full resize-none bg-transparent py-4 pl-5 pr-16 text-[17px] leading-[1.45] text-white caret-[#a78bfa] outline-none placeholder:text-white/35 sm:px-6 sm:pb-[60px] sm:pt-5 sm:text-[20px]"
+                className="block w-full resize-none bg-transparent py-4 pl-5 pr-16 text-[17px] leading-[1.45] text-white caret-[#c4a1ff] outline-none placeholder:text-white/35 sm:px-6 sm:pb-[60px] sm:pt-5 sm:text-[20px]"
                 data-testid="kit-input"
               />
               <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-end gap-3 pb-2.5 pl-5 pr-2.5 sm:justify-between sm:pl-6">
@@ -456,7 +456,7 @@ export function KitBuilder({ initial = "", onAdded, variant = "modal" }: { initi
                       <>
                         <div className="mt-4 h-[6px] overflow-hidden rounded-full bg-white/10" role="presentation">
                           <motion.div
-                            className="h-full rounded-full bg-[linear-gradient(90deg,#0a84ff,#5e5ce6,#bf5af2,#ff375f)]"
+                            className="h-full rounded-full bg-[linear-gradient(90deg,#3a2fe6,#5a35eb,#7b3cf0,#ee3f72)]"
                             initial={{ width: "0%" }}
                             animate={{ width: `${Math.min(100, (kit.total / budget) * 100)}%` }}
                             transition={{ delay: 0.5, duration: 1.2, ease: EASE }}
