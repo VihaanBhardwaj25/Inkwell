@@ -1,14 +1,16 @@
 "use client";
 
 import clsx from "clsx";
-import { Check, Columns2, Eye, Minus, X } from "lucide-react";
+import { Check, ChevronDown, Columns2, Eye, Minus, X } from "lucide-react";
 import { AnimatePresence, motion, type Variants } from "motion/react";
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
 import { useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import { stockState } from "@/lib/catalog";
 import { formatINR } from "@/lib/money";
 import { priceCart, priceLine } from "@/lib/pricing";
+import { isStream, STREAMS, type Stream } from "@/lib/streams";
 import { AddClassListButton } from "./class-list-actions";
 import { ProductImage } from "./product-image";
 import { Sheet } from "./ui";
@@ -18,6 +20,7 @@ export type ClientClassList = {
   slug: string;
   name: string;
   gradeLabel: string;
+  stream: string | null;
   description: string;
   imageUrl: string;
   items: { quantity: number; product: { id: number; slug: string; name: string; brand: string; price: number; stock: number; imageUrl: string } }[];
@@ -44,7 +47,44 @@ export function GradePill({ children, className }: { children: string; className
   return <span className={clsx("inline-flex items-center rounded-full px-2.5 py-[3px] text-[12px] font-semibold", className ?? "bg-tile text-ink-2")}>{children}</span>;
 }
 
-export function ClassListBrowser({ lists }: { lists: ClientClassList[] }) {
+
+/** Styled native select: keyboard, screen-reader and phone friendly by default. */
+export function StreamSelect({ value, onChange, id = "stream" }: { value: Stream; onChange: (s: Stream) => void; id?: string }) {
+  return (
+    <div className="inline-flex items-center gap-3">
+      <label htmlFor={id} className="text-[15px] font-medium text-ink-2">
+        Stream
+      </label>
+      <div className="relative">
+        <select
+          id={id}
+          value={value}
+          onChange={(e) => isStream(e.target.value) && onChange(e.target.value)}
+          className="h-11 appearance-none rounded-full bg-night py-0 pl-5 pr-11 text-[15px] font-medium text-white outline-none transition-colors hover:bg-night-2 focus-visible:shadow-[0_0_0_4px_rgb(58_47_230/0.3)]"
+          data-testid="stream-select"
+        >
+          {STREAMS.map((s) => (
+            <option key={s.value} value={s.value} className="bg-white text-ink">
+              {s.label}
+            </option>
+          ))}
+        </select>
+        <ChevronDown size={17} strokeWidth={2.2} className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-white/80" aria-hidden />
+      </div>
+    </div>
+  );
+}
+
+export function ClassListBrowser({ lists, initialStream = "science" }: { lists: ClientClassList[]; initialStream?: Stream }) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const [stream, setStream] = useState<Stream>(initialStream);
+  const school = lists.filter((l) => !l.stream);
+  const college = lists.filter((l) => l.stream === stream);
+  const chooseStream = (s: Stream) => {
+    setStream(s);
+    router.replace(`${pathname}?stream=${s}#college`, { scroll: false });
+  };
   const [previewId, setPreviewId] = useState<number | null>(null);
   const [previewOpen, setPreviewOpen] = useState(false);
   const [compare, setCompare] = useState<number[]>([]);
@@ -56,17 +96,89 @@ export function ClassListBrowser({ lists }: { lists: ClientClassList[] }) {
   const toggleCompare = (id: number) =>
     setCompare((c) => (c.includes(id) ? c.filter((x) => x !== id) : c.length >= MAX_COMPARE ? [...c.slice(1), id] : [...c, id]));
 
-  return (
-    <>
+  const renderFeatured = (items: ClientClassList[]) => (
+    <motion.div key={stream} className="space-y-6" variants={gridIn} initial="hidden" animate="show" data-testid="college-list-grid">
+      {items.map((l, idx) => {
+        const t = totalsOf(l);
+        const short = shortItems(l).length;
+        const chosen = compare.includes(l.id);
+        return (
+          <motion.article
+            key={l.id}
+            variants={cardIn}
+            className={clsx("group grid overflow-hidden rounded-[32px] bg-tile transition-shadow duration-300 lg:grid-cols-[1.15fr_1fr]", chosen && "shadow-[0_0_0_2px_var(--color-accent)]")}
+            data-testid="college-kit-card"
+          >
+            <Link href={`/class-lists/${l.slug}`} className="relative block aspect-[4/3] lg:aspect-auto lg:min-h-[420px]" aria-label={l.name}>
+              <Image
+                src={l.imageUrl}
+                alt={`Items in the ${l.name}`}
+                fill
+                priority={idx === 0}
+                sizes="(min-width: 1024px) 640px, 100vw"
+                className="object-contain p-4 transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03] sm:p-8"
+              />
+            </Link>
+            <div className="flex flex-col bg-white/60 p-6 sm:p-9">
+              <GradePill className="w-fit bg-white text-ink">{l.gradeLabel}</GradePill>
+              <h3 className="t-title mt-3">
+                <Link href={`/class-lists/${l.slug}`} className="hover:text-ink/75">
+                  {l.name}
+                </Link>
+              </h3>
+              <p className="mt-2 text-[15px] leading-[1.5] text-ink-2 sm:text-[16px]">{l.description}</p>
+              <ul className="mt-5 flex flex-wrap gap-2" aria-label={`What's in the ${l.name}`}>
+                {l.items.slice(0, 8).map((i) => (
+                  <li key={i.product.id} title={`${i.quantity} × ${i.product.brand} ${i.product.name}`} className="relative h-12 w-12 overflow-hidden rounded-[12px] bg-white shadow-[inset_0_0_0_1px_var(--color-hair)]">
+                    <ProductImage src={i.product.imageUrl} alt={`${i.product.brand} ${i.product.name}`} sizes="48px" />
+                  </li>
+                ))}
+                {l.items.length > 8 && (
+                  <li className="grid h-12 w-12 place-items-center rounded-[12px] bg-white text-[13px] font-semibold text-ink-2 shadow-[inset_0_0_0_1px_var(--color-hair)]">+{l.items.length - 8}</li>
+                )}
+              </ul>
+              <div className="mt-6" data-tabular>
+                <p className="text-[26px] font-semibold tracking-[-0.025em]">{formatINR(t.merchandiseTotal)}</p>
+                <p className="mt-0.5 text-[14px] text-ink-2">
+                  {l.items.length} products · {t.itemCount} pieces
+                  {t.bulkDiscount > 0 && <span className="font-medium text-success"> · saves {formatINR(t.bulkDiscount)}</span>}
+                </p>
+                {short > 0 && <p className="mt-0.5 text-[14px] text-warning">{short} item{short > 1 ? "s" : ""} short on stock</p>}
+              </div>
+              <div className="mt-auto flex flex-wrap gap-2.5 pt-7">
+                <AddClassListButton classListId={l.id} className="min-w-[220px] flex-1" />
+                <button
+                  type="button"
+                  className="btn btn-light min-h-11 !px-4 !text-[15px]"
+                  onClick={() => {
+                    setPreviewId(l.id);
+                    setPreviewOpen(true);
+                  }}
+                >
+                  <Eye size={16} aria-hidden /> Preview
+                </button>
+                <button type="button" className={clsx("btn min-h-11 !px-4 !text-[15px]", chosen ? "bg-accent/10 text-accent" : "btn-light")} aria-pressed={chosen} onClick={() => toggleCompare(l.id)}>
+                  {chosen ? <Check size={16} aria-hidden /> : <Columns2 size={16} aria-hidden />} Compare
+                </button>
+              </div>
+            </div>
+          </motion.article>
+        );
+      })}
+    </motion.div>
+  );
+
+  const renderGrid = (items: ClientClassList[], testId: string, key: string) => (
       <motion.div
+        key={key}
         className="grid gap-x-5 gap-y-14 sm:grid-cols-2 xl:grid-cols-4"
         variants={gridIn}
         initial="hidden"
         whileInView="show"
         viewport={{ once: true, margin: "0px 0px -60px 0px" }}
-        data-testid="class-list-grid"
+        data-testid={testId}
       >
-        {lists.map((l, idx) => {
+        {items.map((l, idx) => {
           const t = totalsOf(l);
           const short = shortItems(l).length;
           const chosen = compare.includes(l.id);
@@ -107,11 +219,11 @@ export function ClassListBrowser({ lists }: { lists: ClientClassList[] }) {
               </div>
 
               <div className="flex flex-1 flex-col px-1 pt-5">
-                <h2 className="text-[22px] font-semibold leading-[1.15] tracking-[-0.022em]">
+                <h3 className="text-[22px] font-semibold leading-[1.15] tracking-[-0.022em]">
                   <Link href={`/class-lists/${l.slug}`} className="hover:text-ink/75">
                     {l.name}
                   </Link>
-                </h2>
+                </h3>
                 <p className="mt-2 line-clamp-2 text-[15px] leading-[1.45] text-ink-2">{l.description}</p>
                 <div className="mt-4" data-tabular>
                   <p className="text-[21px] font-semibold tracking-[-0.02em]">{formatINR(t.merchandiseTotal)}</p>
@@ -165,6 +277,39 @@ export function ClassListBrowser({ lists }: { lists: ClientClassList[] }) {
           );
         })}
       </motion.div>
+  );
+
+
+  return (
+    <>
+      <section aria-labelledby="school-kits" className="scroll-mt-24">
+        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <h2 id="school-kits" className="t-title">
+              School kits
+            </h2>
+            <p className="mt-1.5 text-[16px] text-ink-2">Class 5, Class 8 and Class 10 board exams.</p>
+          </div>
+        </div>
+        {renderGrid(school, "class-list-grid", "school")}
+      </section>
+
+      <section id="college" aria-labelledby="college-kits" className="mt-20 scroll-mt-24 border-t border-hair pt-14 sm:mt-24">
+        <div className="mb-8 flex flex-wrap items-end justify-between gap-x-8 gap-y-5">
+          <div className="max-w-[40rem]">
+            <h2 id="college-kits" className="t-title">
+              College kits
+            </h2>
+            <p className="mt-1.5 text-[16px] text-ink-2">Pick your stream and we&apos;ll show the kit built for it, from calculators allowed in university exams to accounts registers and drawing books.</p>
+          </div>
+          <StreamSelect value={stream} onChange={chooseStream} />
+        </div>
+        {college.length ? (
+          renderFeatured(college)
+        ) : (
+          <p className="rounded-[24px] bg-tile p-8 text-center text-ink-2">No kits for this stream yet.</p>
+        )}
+      </section>
 
       {/* Leave room so the floating bar never covers the last row of buttons. */}
       <div aria-hidden className={clsx("transition-[height] duration-300", compare.length ? "h-24" : "h-0")} />

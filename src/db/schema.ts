@@ -101,6 +101,8 @@ export const classLists = pgTable("class_lists", {
   slug: text("slug").notNull().unique(),
   name: text("name").notNull(),
   gradeLabel: text("grade_label").notNull(),
+  /** College stream this kit is built for ("science" | "commerce" | "arts"); null for school kits. */
+  stream: text("stream"),
   description: text("description").notNull(),
   imageUrl: text("image_url").notNull(),
   isActive: boolean("is_active").notNull().default(true),

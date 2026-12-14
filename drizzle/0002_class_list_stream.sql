@@ -1,0 +1,1 @@
+ALTER TABLE "class_lists" ADD COLUMN "stream" text;

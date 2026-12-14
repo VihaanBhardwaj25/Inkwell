@@ -70,6 +70,24 @@ const CLASS_LAYOUTS = {
     { kind: "charcoal", x: -10, z: 15.5, rot: 12 },
     { kind: "mech-pencil", x: 7, z: 15, rot: 18 },
   ],
+  "college-engineering-science-kit": [
+    { slug: "classmate-engineering-drawing-book-a3", x: -9, z: -3, rot: -8, scale: 0.8 },
+    { slug: "casio-fx-991es-plus-scientific-calculator", x: 17, z: -6, rot: 14 },
+    { slug: "staedtler-pigment-liner-set-6", x: 15, z: 11, rot: 26 },
+    { slug: "uniball-kuru-toga-mechanical-pencil-05", x: -6, z: 16, rot: 8 },
+  ],
+  "college-commerce-kit": [
+    { slug: "casio-mj-12d-business-calculator", x: -11, z: -2, rot: -12 },
+    { slug: "navneet-youva-accounts-register", x: 10, z: -6, rot: 8 },
+    { slug: "faber-castell-textliner-pastel-6", x: 13, z: 11, rot: 28 },
+    { slug: "pilot-g2-gel-pen-07-black-3", x: -6, z: 15, rot: 6 },
+  ],
+  "college-arts-humanities-kit": [
+    { slug: "kokuyo-campus-binder-notebook-b5", x: -9, z: -4, rot: -10 },
+    { slug: "classmate-pulse-journal-dotted-a5", x: 13, z: -6, rot: 14 },
+    { slug: "kokuyo-campus-flag-notes", x: -9, z: 15, rot: -6 },
+    { slug: "faber-castell-textliner-pastel-6", x: 10, z: 12, rot: 24 },
+  ],
 };
 
 const SCENES = {

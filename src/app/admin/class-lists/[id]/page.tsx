@@ -71,7 +71,7 @@ export default async function EditClassList({ params }: { params: Promise<{ id: 
         mode="edit"
         products={all}
         gallery={await getClassListGallery()}
-        initial={{ name: list.name, gradeLabel: list.gradeLabel, description: list.description, imageUrl: list.imageUrl, isActive: list.isActive, items }}
+        initial={{ name: list.name, gradeLabel: list.gradeLabel, stream: list.stream, description: list.description, imageUrl: list.imageUrl, isActive: list.isActive, items }}
       />
     </div>
   );

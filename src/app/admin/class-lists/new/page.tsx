@@ -36,7 +36,7 @@ export default async function NewClassList() {
         mode="create"
         products={all}
         gallery={await getClassListGallery()}
-        initial={{ name: "", gradeLabel: "", description: "", imageUrl: "", isActive: true, items: [] }}
+        initial={{ name: "", gradeLabel: "", stream: null, description: "", imageUrl: "", isActive: true, items: [] }}
       />
     </div>
   );

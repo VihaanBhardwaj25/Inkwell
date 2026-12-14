@@ -12,9 +12,20 @@ import { Container } from "@/components/section";
 import { formatINR } from "@/lib/money";
 import { priceCart, priceLine } from "@/lib/pricing";
 import { getClassListsWithItems } from "@/lib/queries";
+import { isStream, STREAMS, type Stream } from "@/lib/streams";
+import { StreamSwitcher } from "@/components/stream-switcher";
 
 async function getList(slug: string) {
-  return (await getClassListsWithItems()).find((l) => l.slug === slug) ?? null;
+  const all = await getClassListsWithItems();
+  const list = all.find((l) => l.slug === slug) ?? null;
+  // For each stream, the kit to open when a shopper switches stream (same kit if it already matches).
+  const targets: Partial<Record<Stream, string>> = {};
+  for (const s of STREAMS) {
+    const same = list?.stream === s.value ? list : null;
+    const first = all.find((l) => l.stream === s.value);
+    if (same ?? first) targets[s.value] = (same ?? first)!.slug;
+  }
+  return list ? Object.assign(list, { targets }) : null;
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
@@ -34,8 +45,8 @@ export default async function ClassListPage({ params }: { params: Promise<{ slug
       <ClassListBuyBar targetId="class-list-cta" classListId={list.id} name={list.name} price={formatINR(t.merchandiseTotal)} />
 
       <Container className="pt-4 sm:pt-8">
-        <Link href="/class-lists" className="-ml-1 inline-flex min-h-11 items-center gap-0.5 rounded-full pr-2 text-[14px] text-ink-2 transition hover:text-ink">
-          <ChevronLeft size={17} aria-hidden /> All class lists
+        <Link href={list.stream ? `/class-lists?stream=${list.stream}#college` : "/class-lists"} className="-ml-1 inline-flex min-h-11 items-center gap-0.5 rounded-full pr-2 text-[14px] text-ink-2 transition hover:text-ink">
+          <ChevronLeft size={17} aria-hidden /> {list.stream ? "All college kits" : "All class lists"}
         </Link>
 
         <div className="mt-3 grid gap-8 sm:mt-6 lg:grid-cols-[1.1fr_1fr] lg:items-center lg:gap-16">
@@ -46,7 +57,10 @@ export default async function ClassListPage({ params }: { params: Promise<{ slug
           </Reveal>
 
           <Reveal delay={0.08}>
-            <GradePill>{list.gradeLabel}</GradePill>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <GradePill>{list.gradeLabel}</GradePill>
+              {isStream(list.stream) && <StreamSwitcher current={list.stream} targets={list.targets} />}
+            </div>
             <h1 className="t-headline mt-3" data-testid="class-list-name">
               {list.name}
             </h1>

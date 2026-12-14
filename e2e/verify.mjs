@@ -387,6 +387,31 @@ await check("Forgot password answers the same for any email, and bad reset links
   return `same answer for unknown and known emails (${unknown === "sent" ? "“Check your inbox”" : "email not configured"}); fake reset link refused`;
 });
 
+await check("College kits switch by stream (Science, Commerce, Arts) and add to the cart", async () => {
+  const ctx = await newCtx();
+  const p = await ctx.newPage();
+  await signup(p, "Kabir");
+  await p.goto(`${BASE}/class-lists`);
+  const shown = {};
+  for (const s of ["science", "commerce", "arts"]) {
+    await p.getByTestId("stream-select").selectOption(s);
+    await p.waitForURL(new RegExp(`stream=${s}`), { timeout: T });
+    await p.getByTestId("college-kit-card").first().waitFor({ timeout: T });
+    shown[s] = await p.getByTestId("college-list-grid").getByRole("heading", { level: 3 }).allInnerTexts();
+  }
+  assert(shown.science.some((n) => /Engineering/.test(n)), `science shows ${shown.science}`);
+  assert(shown.commerce.some((n) => /Commerce/.test(n)), `commerce shows ${shown.commerce}`);
+  assert(shown.arts.some((n) => /Arts/.test(n)), `arts shows ${shown.arts}`);
+  await p.goto(`${BASE}/class-lists/college-commerce-kit`);
+  await p.getByTestId("stream-select").selectOption("science");
+  await p.waitForURL(/college-engineering-science-kit/, { timeout: T });
+  await p.getByTestId("add-class-list").first().click();
+  await p.waitForFunction(() => Number(document.querySelector('[data-testid="cart-count"]')?.textContent || 0) > 0, null, { timeout: T });
+  const count = await cartCount(p);
+  await ctx.close();
+  return `science → ${shown.science.join(", ")}; commerce → ${shown.commerce.join(", ")}; arts → ${shown.arts.join(", ")}; kit page switch → Engineering kit, ${count} pieces in cart`;
+});
+
 // Cleanup: hide the test product and empty the demo shopper's cart (Buy Again filled it),
 // so verification runs leave the live demo exactly as evaluators expect it.
 try {

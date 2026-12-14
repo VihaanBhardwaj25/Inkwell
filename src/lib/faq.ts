@@ -206,9 +206,16 @@ export const FAQ: FaqSection[] = [
       {
         id: "class-lists-what",
         q: "What are class lists?",
-        a: "Ready-made kits for a grade or course, built from InkWell stock: Class 5, Class 8 Art & Geometry, Class 10 Board Exam, and a College Sketching Starter kit. Each one lists every item and quantity with a total price.",
-        keywords: ["class list", "school list", "kit", "grade", "class 5", "class 8", "class 10", "college", "back to school", "supply list"],
+        a: "Ready-made kits built from InkWell stock. School kits cover Class 5, Class 8 Art & Geometry and the Class 10 Board Exam. College kits are matched to your stream: Science (Engineering), Commerce, or Arts, which has an Arts & Humanities kit and a Sketching Starter kit. Each kit lists every item and quantity with a total price.",
+        keywords: ["class list", "school list", "kit", "grade", "class 5", "class 8", "class 10", "college", "back to school", "supply list", "stream", "engineering", "science", "commerce", "arts", "b.tech", "b.com", "ba"],
         link: { href: "/class-lists", label: "See all class lists" },
+      },
+      {
+        id: "college-stream",
+        q: "How do I find the right college kit for my stream?",
+        a: "On the class lists page, scroll to College kits and choose your stream from the Stream menu: Science (Engineering), Commerce or Arts. The kit for that stream appears straight away, and you can switch stream from any college kit's page too.",
+        keywords: ["stream", "college kit", "engineering kit", "commerce kit", "arts kit", "science kit", "b.tech", "b.com", "bba", "ba", "first year", "university"],
+        link: { href: "/class-lists#college", label: "See college kits" },
       },
       {
         id: "class-lists-add",

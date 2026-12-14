@@ -163,6 +163,7 @@ export async function adjustStock(productId: number, delta: number): Promise<Act
 const classListSchema = z.object({
   name: z.string().trim().min(3, "Name the list.").max(80),
   gradeLabel: z.string().trim().min(2, "Add a grade or audience, e.g. Class 6.").max(40),
+  stream: z.enum(["science", "commerce", "arts"]).nullable(),
   description: z.string().trim().min(20, "Describe who it's for (20+ characters).").max(600),
   imageUrl,
   isActive: z.boolean(),
@@ -180,6 +181,7 @@ function readClassList(formData: FormData) {
   return {
     name: String(formData.get("name") ?? ""),
     gradeLabel: String(formData.get("gradeLabel") ?? ""),
+    stream: String(formData.get("stream") ?? "") || null,
     description: String(formData.get("description") ?? ""),
     imageUrl: String(formData.get("imageUrl") ?? ""),
     isActive: formData.get("isActive") === "on",
@@ -199,7 +201,7 @@ export async function saveClassList(id: number | null, _prev: AdminFormState, fo
       if (listId) {
         const [row] = await tx
           .update(classLists)
-          .set({ name: d.name, gradeLabel: d.gradeLabel, description: d.description, imageUrl: d.imageUrl, isActive: d.isActive, updatedAt: new Date() })
+          .set({ name: d.name, gradeLabel: d.gradeLabel, stream: d.stream, description: d.description, imageUrl: d.imageUrl, isActive: d.isActive, updatedAt: new Date() })
           .where(eq(classLists.id, listId))
           .returning({ id: classLists.id });
         if (!row) throw new Error("Class list not found");
@@ -208,7 +210,7 @@ export async function saveClassList(id: number | null, _prev: AdminFormState, fo
         const slug = await uniqueSlug(classLists, slugify(d.name));
         const [row] = await tx
           .insert(classLists)
-          .values({ slug, name: d.name, gradeLabel: d.gradeLabel, description: d.description, imageUrl: d.imageUrl, isActive: d.isActive })
+          .values({ slug, name: d.name, gradeLabel: d.gradeLabel, stream: d.stream, description: d.description, imageUrl: d.imageUrl, isActive: d.isActive })
           .returning({ id: classLists.id });
         listId = row.id;
       }

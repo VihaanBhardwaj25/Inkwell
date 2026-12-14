@@ -6,7 +6,7 @@
  */
 import "dotenv/config";
 import bcrypt from "bcryptjs";
-import { and, count, eq, ne, sql } from "drizzle-orm";
+import { and, count, eq, inArray, isNull, ne, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
 import * as schema from "../src/db/schema";
@@ -36,7 +36,8 @@ async function main() {
 
   const [{ n }] = await db.select({ n: count() }).from(schema.products);
   if (n > 0 && !force) {
-    console.log(`[seed] catalogue already present (${n} products) — skipping.`);
+    await syncCatalogue(db);
+    console.log(`[seed] catalogue already present (${n} products) — skipping full seed.`);
     await pool.end();
     return;
   }
@@ -104,6 +105,7 @@ async function main() {
         slug: cl.slug,
         name: cl.name,
         gradeLabel: cl.gradeLabel,
+        stream: cl.stream ?? null,
         description: cl.description,
         imageUrl: `/class-lists/${cl.slug}.webp`,
         createdAt: ago(30 - i),
@@ -226,3 +228,56 @@ main()
     console.error("[seed] failed", err);
     process.exit(1);
   });
+
+/**
+ * Brings an already-seeded database up to date with seed-data without touching anything an admin
+ * may have edited: adds products and class lists that don't exist yet (matched by slug), and tags
+ * existing college kits with their stream if they have none. Safe to run on every deploy.
+ */
+async function syncCatalogue(db: ReturnType<typeof drizzle<typeof schema>>) {
+  const existing = new Set((await db.select({ slug: schema.products.slug }).from(schema.products)).map((r) => r.slug));
+  const missing = PRODUCTS.filter((p) => !existing.has(p.slug));
+  if (missing.length) {
+    await db.insert(schema.products).values(
+      missing.map((p) => ({
+        slug: p.slug,
+        name: p.name,
+        brand: p.brand,
+        category: p.category,
+        description: p.description,
+        price: p.price * 100,
+        stock: p.stock,
+        imageUrl: `/products/${p.slug}.webp`,
+        tags: p.tags,
+        createdAt: ago(p.daysAgo),
+        updatedAt: ago(p.daysAgo),
+      })),
+    );
+    console.log(`[seed] sync: added ${missing.length} new products`);
+  }
+
+  const lists = await db.select({ id: schema.classLists.id, slug: schema.classLists.slug, stream: schema.classLists.stream }).from(schema.classLists);
+  const bySlug = new Map(lists.map((l) => [l.slug, l]));
+  const needed = CLASS_LISTS.flatMap((cl) => cl.items.map((i) => i.slug));
+  const prodRows = await db.select({ id: schema.products.id, slug: schema.products.slug }).from(schema.products).where(inArray(schema.products.slug, needed));
+  const pid = new Map(prodRows.map((r) => [r.slug, r.id]));
+  for (const cl of CLASS_LISTS) {
+    const row = bySlug.get(cl.slug);
+    if (!row) {
+      const [created] = await db
+        .insert(schema.classLists)
+        .values({ slug: cl.slug, name: cl.name, gradeLabel: cl.gradeLabel, stream: cl.stream ?? null, description: cl.description, imageUrl: `/class-lists/${cl.slug}.webp` })
+        .returning({ id: schema.classLists.id });
+      await db.insert(schema.classListItems).values(
+        cl.items.filter((i) => pid.has(i.slug)).map((it, pos) => ({ classListId: created.id, productId: pid.get(it.slug)!, quantity: it.quantity, position: pos })),
+      );
+      console.log(`[seed] sync: added class list ${cl.slug}`);
+    } else if (cl.stream && !row.stream) {
+      await db
+        .update(schema.classLists)
+        .set({ stream: cl.stream, gradeLabel: cl.gradeLabel })
+        .where(and(eq(schema.classLists.id, row.id), isNull(schema.classLists.stream)));
+      console.log(`[seed] sync: tagged ${cl.slug} as ${cl.stream}`);
+    }
+  }
+}

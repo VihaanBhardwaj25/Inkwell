@@ -17,7 +17,7 @@ import { Field, FieldError, FormSection, ImagePicker, SaveBar, SaveStatus, Switc
 
 type P = { id: number; name: string; brand: string; price: number; stock: number; imageUrl: string; category: string };
 type Item = { productId: number; quantity: number };
-type Initial = { name: string; gradeLabel: string; description: string; imageUrl: string; isActive: boolean; items: Item[] };
+type Initial = { name: string; gradeLabel: string; stream: string | null; description: string; imageUrl: string; isActive: boolean; items: Item[] };
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -42,6 +42,7 @@ export function ClassListForm({
   const [state, formAction, pending] = useActionState(action, undefined);
   const [name, setName] = useState(initial.name);
   const [grade, setGrade] = useState(initial.gradeLabel);
+  const [stream, setStream] = useState(initial.stream ?? "");
   const [description, setDescription] = useState(initial.description);
   const [isActive, setIsActive] = useState(initial.isActive);
   const [items, setItems] = useState<Item[]>(initial.items);
@@ -95,6 +96,7 @@ export function ClassListForm({
   const dirty =
     name !== initial.name ||
     grade !== initial.gradeLabel ||
+    stream !== (initial.stream ?? "") ||
     description !== initial.description ||
     isActive !== initial.isActive ||
     image !== (initial.imageUrl || gallery[0] || "") ||
@@ -161,6 +163,14 @@ export function ClassListForm({
                 aria-invalid={Boolean(err("gradeLabel"))}
                 data-testid="cl-grade"
               />
+            </Field>
+            <Field label="College stream" htmlFor="cl-stream" hint="Pick a stream to list this kit under College kits. Leave as School for class kits.">
+              <select id="cl-stream" name="stream" className="field" value={stream} onChange={(e) => setStream(e.target.value)} data-testid="cl-stream">
+                <option value="">School (no stream)</option>
+                <option value="science">Science (Engineering)</option>
+                <option value="commerce">Commerce</option>
+                <option value="arts">Arts</option>
+              </select>
             </Field>
             <Field
               label="Description"
