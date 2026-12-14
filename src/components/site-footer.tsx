@@ -12,7 +12,7 @@ export function SiteFooter() {
           <p>2. This is a demo store. Checkout uses a simulated payment step and no real money is ever charged.</p>
           <p>Product images are studio renders created for InkWell. Brand names belong to their respective owners.</p>
         </div>
-        <div className="grid grid-cols-2 gap-8 py-8 sm:grid-cols-4">
+        <div className="grid grid-cols-2 gap-8 py-8 sm:grid-cols-3 lg:grid-cols-5">
           <FooterCol title="Shop">
             <Link href="/shop">All products</Link>
             {CATEGORIES.map((c) => (
@@ -32,6 +32,13 @@ export function SiteFooter() {
             <Link href="/cart">Cart</Link>
             <Link href="/login">Sign in</Link>
             <Link href="/signup">Create account</Link>
+          </FooterCol>
+          <FooterCol title="Help">
+            <Link href="/help">Help centre</Link>
+            <Link href="/help#delivery-time">Delivery</Link>
+            <Link href="/help#returns-policy">Returns</Link>
+            <Link href="/help#payment-methods">Payments</Link>
+            <Link href="/help#contact">Contact us</Link>
           </FooterCol>
           <FooterCol title="InkWell Store">
             <span>Free delivery over ₹499</span>

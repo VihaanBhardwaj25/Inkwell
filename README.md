@@ -39,6 +39,8 @@ The login page has one-click buttons that fill each account.
 | Class lists + “Add whole list” | `src/app/class-lists`, `addClassListToCart` |
 | Bulk discount (10+ ⇒ 10% off the line) | `src/lib/pricing.ts`, the single source of truth for client previews and server charging |
 | RBAC | `src/proxy.ts` (optimistic, signed cookie) + `requireAdmin`/`assertAdmin` in every admin page, action and API; orders are queried with `WHERE id = ? AND user_id = ?`, so another user's order is a 404 |
+| Help centre (46 FAQs, search, deep links like `/help#delivery-cost`) | `src/lib/faq.ts` (single source, numbers pulled from `pricing.ts`), `src/app/help`, `src/components/help-center.tsx` |
+| Support assistant (scope-limited) | `src/lib/support.ts`, `src/lib/support-scope.ts`, `src/components/support-chat.tsx`. Uses the Kit Builder's provider chain. Scope is enforced three ways: a deterministic gate refuses maths, code, writing tasks, general knowledge and prompt injection before any model call; the model must return `inScope` and a false verdict returns a fixed refusal; answers are checked for code and may only cite the FAQ, the live catalogue and the shopper's own orders. Offline it answers by retrieval from those same sources. |
 | Use my location | `src/components/checkout-form.tsx` + `src/app/api/geo/reverse` (Nominatim, BigDataCloud fallback) |
 | AI Kit Builder | `src/lib/kit-builder.ts`: live in-stock inventory under budget → LLM picks + reasons → server re-validates IDs, stock and budget |
 | Name labels (+₹99, ≤ 20 chars, live preview) | `src/components/name-label.tsx`, persisted on the cart and the order |

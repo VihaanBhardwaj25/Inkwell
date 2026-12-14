@@ -759,7 +759,7 @@ export const CLASS_LISTS: SeedClassList[] = [
 /* --------------------------------------------------------------------------------------- */
 
 export const DEMO_USERS = {
-  admin: { email: "admin@inkwell.store", password: "Admin@1234", name: "Ishita Rao (Admin)" },
+  admin: { email: "admin@inkwell.store", password: "Admin@1234", name: "Vihaan Bhardwaj (Admin)" },
   shopper: { email: "shopper@inkwell.store", password: "Shopper@1234", name: "Aarav Sharma" },
   student: { email: "student@inkwell.store", password: "Student@1234", name: "Riya Kapoor" },
 };

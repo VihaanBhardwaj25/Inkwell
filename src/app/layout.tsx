@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { Toaster } from "sonner";
 import { CartDrawer } from "@/components/cart-drawer";
 import { KitBuilderModal } from "@/components/kit-builder";
+import { SupportChat } from "@/components/support-chat";
 import { CartProvider, KitModalProvider } from "@/components/providers";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
@@ -50,6 +51,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
             <SiteFooter />
             <CartDrawer />
             <KitBuilderModal />
+            <SupportChat />
             <Toaster
               position="bottom-center"
               offset={24}

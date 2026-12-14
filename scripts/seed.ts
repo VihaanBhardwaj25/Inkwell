@@ -6,7 +6,7 @@
  */
 import "dotenv/config";
 import bcrypt from "bcryptjs";
-import { count, eq, sql } from "drizzle-orm";
+import { and, count, eq, ne, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
 import * as schema from "../src/db/schema";
@@ -25,6 +25,14 @@ async function main() {
   const force = process.argv.includes("--force");
   const pool = new Pool({ connectionString: url, max: 2 });
   const db = drizzle(pool, { schema });
+
+  // Databases seeded earlier keep the demo admin's display name in step with seed-data (idempotent).
+  const renamed = await db
+    .update(schema.users)
+    .set({ name: DEMO_USERS.admin.name })
+    .where(and(eq(schema.users.email, DEMO_USERS.admin.email), ne(schema.users.name, DEMO_USERS.admin.name)))
+    .returning({ id: schema.users.id });
+  if (renamed.length) console.log(`[seed] demo admin renamed to "${DEMO_USERS.admin.name}"`);
 
   const [{ n }] = await db.select({ n: count() }).from(schema.products);
   if (n > 0 && !force) {

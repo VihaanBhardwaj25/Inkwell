@@ -175,6 +175,7 @@ export function SiteHeader() {
                       <li><Link href="/shop?sort=rating" className="hover:text-accent">Top rated</Link></li>
                       <li><Link href="/shop?sort=newest" className="hover:text-accent">New arrivals</Link></li>
                       <li><Link href="/orders" className="hover:text-accent">Order status</Link></li>
+                      <li><Link href="/help" className="hover:text-accent">Help centre</Link></li>
                     </ul>
                   </div>
                   <div>
@@ -251,6 +252,7 @@ export function SiteHeader() {
                 {user ? (
                   <div className="t-small space-y-3 font-medium text-ink-2">
                     <Link href="/orders" className="block">Orders</Link>
+                    <Link href="/help" className="block">Help centre</Link>
                     {user.role === "admin" && <Link href="/admin" className="block">Admin dashboard</Link>}
                     <form action={logout}>
                       <button className="block">Sign out {user.name.split(" ")[0]}</button>
@@ -259,6 +261,11 @@ export function SiteHeader() {
                 ) : (
                   <Link href={`/login?redirect=${encodeURIComponent(pathname)}`} className="btn btn-primary w-full">
                     Sign in
+                  </Link>
+                )}
+                {!user && (
+                  <Link href="/help" className="t-small mt-5 block font-medium text-ink-2">
+                    Help centre
                   </Link>
                 )}
               </motion.li>
