@@ -170,7 +170,7 @@ export function CheckoutForm({
           <motion.header initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease: EASE }}>
             <h1 className="t-headline">Checkout</h1>
             <div className="mt-4 flex items-start gap-3 rounded-[16px] bg-tile px-4 py-3 sm:inline-flex sm:items-center sm:rounded-full sm:py-2.5 sm:pl-4 sm:pr-5">
-              <FlaskConical size={16} strokeWidth={2} className="mt-[2px] shrink-0 text-accent sm:mt-0" aria-hidden />
+              <FlaskConical size={16} strokeWidth={2} className="mt-[2px] shrink-0 text-accent-deep sm:mt-0" aria-hidden />
               <p className="t-small">
                 <span className="font-semibold">Test checkout.</span>{" "}
                 <span className="text-ink-2">Payments are simulated — no real money is charged.</span>
@@ -229,7 +229,7 @@ export function CheckoutForm({
                 </div>
 
                 {/* One place-order control: a frosted bottom bar on phones, inline on desktop */}
-                <div className="max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-40 max-lg:border-t max-lg:border-hair max-lg:bg-white/80 max-lg:px-5 max-lg:pb-[calc(12px+env(safe-area-inset-bottom))] max-lg:pt-3 max-lg:backdrop-blur-2xl max-lg:backdrop-saturate-[1.8] lg:px-7 lg:pb-7">
+                <div className="max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-40 max-lg:border-t max-lg:border-hair max-lg:bg-paper/80 max-lg:px-5 max-lg:pb-[calc(12px+env(safe-area-inset-bottom))] max-lg:pt-3 max-lg:backdrop-blur-2xl max-lg:backdrop-saturate-[1.8] lg:px-7 lg:pb-7">
                   <AnimatePresence initial={false}>
                     {formError && (
                       <motion.p
@@ -293,7 +293,7 @@ export function CheckoutForm({
                           >
                             <span className="flex items-center gap-2 text-[14px] font-semibold">
                               {a.label}
-                              {a.isDefault && <span className="rounded-full bg-white px-1.5 text-[11px] font-semibold text-ink-2">Default</span>}
+                              {a.isDefault && <span className="rounded-full bg-paper px-1.5 text-[11px] font-semibold text-ink-2">Default</span>}
                             </span>
                             <span className="mt-0.5 block truncate text-[13px] text-ink-2">
                               {a.addressLine1}, {a.city} {a.pincode}
@@ -324,7 +324,7 @@ export function CheckoutForm({
                     className="group flex min-h-[68px] w-full items-center gap-4 rounded-[18px] bg-tile px-4 py-3 text-left transition-colors duration-200 hover:bg-tile-2 disabled:cursor-progress"
                     data-testid="use-location"
                   >
-                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white text-accent shadow-[0_1px_2px_rgb(0_0_0/0.06),0_0_0_0.5px_rgb(0_0_0/0.05)]">
+                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-paper text-accent-deep shadow-[0_1px_2px_rgb(0_0_0/0.06),0_0_0_0.5px_rgb(0_0_0/0.05)]">
                       {geoBusy ? (
                         <Loader2 size={18} className="animate-spin" aria-hidden />
                       ) : geo.status === "done" ? (
@@ -491,7 +491,7 @@ export function CheckoutForm({
                               )}
                               data-testid="saved-payment"
                             >
-                              <span className="grid h-9 w-12 shrink-0 place-items-center rounded-[8px] bg-white text-[11px] font-bold text-royal-deep shadow-[inset_0_0_0_1px_var(--color-hair)]">
+                              <span className="grid h-9 w-12 shrink-0 place-items-center rounded-[8px] bg-paper text-[11px] font-bold text-royal-deep shadow-[inset_0_0_0_1px_var(--color-hair)]">
                                 {m.type === "upi" ? "UPI" : <CreditCard size={18} strokeWidth={1.8} />}
                               </span>
                               <span className="min-w-0 flex-1">
@@ -709,7 +709,7 @@ function Segmented({ value, onChange }: { value: "card" | "upi"; onChange: (v: "
             {active && (
               <motion.span
                 layoutId="pay-method-thumb"
-                className="absolute inset-0 -z-[1] rounded-[10px] bg-white shadow-[0_1px_3px_rgb(0_0_0/0.1),0_0_0_0.5px_rgb(0_0_0/0.04)]"
+                className="absolute inset-0 -z-[1] rounded-[10px] bg-paper shadow-[0_1px_3px_rgb(0_0_0/0.1),0_0_0_0.5px_rgb(0_0_0/0.04)]"
                 transition={{ type: "spring", stiffness: 420, damping: 36 }}
               />
             )}
@@ -732,7 +732,7 @@ function ProcessingOverlay({ show }: { show: boolean }) {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.3 }}
-          className="fixed inset-0 z-[55] grid place-items-center bg-white/45 p-6 backdrop-blur-[6px]"
+          className="fixed inset-0 z-[55] grid place-items-center bg-paper/45 p-6 backdrop-blur-[6px]"
           role="status"
           aria-live="polite"
         >

@@ -20,7 +20,7 @@ export function FormSection({
   className?: string;
 }) {
   return (
-    <section className={clsx("rounded-[20px] bg-white p-5 ring-1 ring-black/[0.08] sm:p-6", className)}>
+    <section className={clsx("rounded-[20px] bg-paper p-5 ring-1 ring-black/[0.08] sm:p-6", className)}>
       <div className="mb-5 flex items-start justify-between gap-4">
         <div className="min-w-0">
           <h2 className="text-[17px] font-semibold leading-tight tracking-[-0.018em]">{title}</h2>
@@ -110,7 +110,7 @@ export function Switch({
         />
         <span
           aria-hidden
-          className="pointer-events-none absolute left-[2px] top-[2px] h-[26px] w-[26px] rounded-full bg-white shadow-[0_2px_6px_rgb(0_0_0/0.18),0_0_0_0.5px_rgb(0_0_0/0.04)] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] peer-checked:translate-x-[20px]"
+          className="pointer-events-none absolute left-[2px] top-[2px] h-[26px] w-[26px] rounded-full bg-paper shadow-[0_2px_6px_rgb(0_0_0/0.18),0_0_0_0.5px_rgb(0_0_0/0.04)] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] peer-checked:translate-x-[20px]"
         />
       </span>
     </label>
@@ -158,7 +158,7 @@ export function ImagePicker({
             onChange={(e) => setFilter(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && e.preventDefault()}
             placeholder="Filter, e.g. pencil"
-            className="h-9 w-full rounded-full bg-tile pl-8 pr-3 text-[14px] outline-none transition placeholder:text-ink-3 focus:bg-white focus:shadow-[0_0_0_1px_var(--color-accent),0_0_0_4px_rgb(58_47_230/0.16)]"
+            className="h-9 w-full rounded-full bg-tile pl-8 pr-3 text-[14px] outline-none transition placeholder:text-ink-3 focus:bg-paper focus:shadow-[0_0_0_1px_var(--color-accent),0_0_0_4px_rgb(232_74_39/0.16)]"
           />
         </label>
       </div>
@@ -191,7 +191,7 @@ export function ImagePicker({
                 className="object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.06]"
               />
               {on && (
-                <span className="absolute right-1.5 top-1.5 grid h-5 w-5 place-items-center rounded-full bg-accent text-white shadow-[0_1px_4px_rgb(0_0_0/0.25)]">
+                <span className="absolute right-1.5 top-1.5 grid h-5 w-5 place-items-center rounded-full bg-accent text-accent-ink shadow-[0_1px_4px_rgb(0_0_0/0.25)]">
                   <Check size={12} strokeWidth={3} />
                 </span>
               )}
@@ -230,7 +230,7 @@ export function SaveStatus({ tone, children }: { tone: "saved" | "dirty" | "idle
  */
 export function SaveBar({ children }: { children: ReactNode }) {
   return (
-    <div className="glass-strong fixed inset-x-2 bottom-2 z-40 rounded-[22px] p-3 shadow-[0_12px_40px_-8px_rgb(0_0_0/0.25),0_0_0_0.5px_rgb(0_0_0/0.08)] sm:inset-x-4 sm:bottom-4 lg:left-[304px] lg:right-6 xl:static xl:rounded-[20px] xl:bg-white xl:p-5 xl:shadow-none xl:ring-1 xl:ring-black/[0.08] xl:backdrop-blur-none">
+    <div className="glass-strong fixed inset-x-2 bottom-2 z-40 rounded-[22px] p-3 shadow-[0_12px_40px_-8px_rgb(0_0_0/0.25),0_0_0_0.5px_rgb(0_0_0/0.08)] sm:inset-x-4 sm:bottom-4 lg:left-[304px] lg:right-6 xl:static xl:rounded-[20px] xl:bg-paper xl:p-5 xl:shadow-none xl:ring-1 xl:ring-black/[0.08] xl:backdrop-blur-none">
       {children}
     </div>
   );

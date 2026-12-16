@@ -79,7 +79,7 @@ export function BuyBox({ productId, price, stock, name }: { productId: number; p
       {/* Bulk pricing */}
       <div
         className={clsx(
-          "rounded-[20px] bg-tile p-5 transition-shadow duration-500 sm:p-6",
+          "rounded-[24px] bg-tile p-5 transition-shadow duration-500 sm:p-6",
           p.bulkApplied && "shadow-[inset_0_0_0_1.5px_rgb(29_138_78/0.35)]",
         )}
         data-testid="bulk-callout"
@@ -88,7 +88,7 @@ export function BuyBox({ productId, price, stock, name }: { productId: number; p
           <span
             className={clsx(
               "grid h-10 w-10 shrink-0 place-items-center rounded-full transition-colors duration-500",
-              p.bulkApplied ? "bg-success text-white" : "bg-white text-accent shadow-[0_1px_2px_rgb(0_0_0/0.06)]",
+              p.bulkApplied ? "bg-success text-white" : "bg-paper text-accent-deep shadow-[0_1px_2px_rgb(0_0_0/0.06)]",
             )}
           >
             {p.bulkApplied ? <Check size={18} strokeWidth={2.6} /> : <Layers size={18} strokeWidth={2} />}
@@ -98,7 +98,17 @@ export function BuyBox({ productId, price, stock, name }: { productId: number; p
             <p className="t-small mt-0.5 text-ink-2">Applied automatically to this item in your cart.</p>
           </div>
         </div>
-        <dl className="mt-4 grid grid-cols-3 overflow-hidden rounded-[14px] bg-white text-center" data-tabular>
+        <div className="mt-4" aria-hidden>
+          <div className="flex gap-1">
+            {Array.from({ length: BULK_MIN_QTY }, (_, i) => (
+              <span key={i} className={clsx("h-2 flex-1 rounded-full transition-colors duration-300", i < qty ? (p.bulkApplied ? "bg-success" : "bg-accent") : "bg-ink/10")} />
+            ))}
+          </div>
+          <p className="mt-1.5 font-mono text-[12px] text-ink-3">
+            {p.bulkApplied ? "Bulk tier reached: 10% off this line" : `${Math.min(qty, BULK_MIN_QTY)} of ${BULK_MIN_QTY} for the bulk tier`}
+          </p>
+        </div>
+        <dl className="mt-4 grid grid-cols-3 overflow-hidden rounded-[14px] bg-paper text-center" data-tabular>
           <div className="px-2 py-3">
             <dt className="t-micro text-ink-3">10 × {formatINR(price)}</dt>
             <dd className="mt-0.5 text-[15px] font-medium text-ink-3 line-through decoration-ink-3/60">{formatINR(ten.gross)}</dd>

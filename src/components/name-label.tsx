@@ -25,7 +25,7 @@ export function LabelPreview({ name, compact }: { name: string; compact?: boolea
       role="img"
       aria-label={`Label preview: ${shown}`}
       className={clsx(
-        "group/label relative isolate overflow-hidden bg-white",
+        "group/label relative isolate overflow-hidden bg-paper",
         compact ? "w-full max-w-[232px] rounded-[12px]" : "w-full max-w-[340px] rounded-[16px]",
       )}
       style={{
@@ -47,7 +47,7 @@ export function LabelPreview({ name, compact }: { name: string; compact?: boolea
       <div className={clsx("relative z-[1] flex h-full items-center", compact ? "gap-2.5 px-3.5" : "gap-4 px-5 sm:px-6")}>
         <span
           className={clsx("grid shrink-0 place-items-center bg-ink text-white", compact ? "h-8 w-8 rounded-[9px]" : "h-11 w-11 rounded-[12px]")}
-          style={{ backgroundImage: "linear-gradient(160deg, #2b2873 0%, #16144a 55%, #0e0c36 100%)" }}
+          style={{ backgroundImage: "linear-gradient(160deg, #232838 0%, #11131a 55%, #0c0e14 100%)" }}
         >
           <InkWellMark size={compact ? 17 : 23} />
         </span>
@@ -103,7 +103,7 @@ export function NameLabelEditor({ variant = "drawer" }: { variant?: "drawer" | "
           className={clsx(
             "grid shrink-0 place-items-center rounded-[12px] transition-colors duration-300",
             page ? "h-11 w-11" : "h-10 w-10",
-            enabled ? "bg-accent text-white" : page ? "bg-tile text-ink-2" : "bg-white text-ink-2",
+            enabled ? "bg-accent text-accent-ink" : page ? "bg-tile text-ink-2" : "bg-paper text-ink-2",
           )}
         >
           <Tag size={page ? 19 : 17} strokeWidth={2} />
@@ -120,7 +120,7 @@ export function NameLabelEditor({ variant = "drawer" }: { variant?: "drawer" | "
           type="checkbox"
           role="switch"
           aria-label="Add personalised name labels"
-          className="relative h-[31px] w-[51px] shrink-0 cursor-pointer appearance-none rounded-full bg-black/[0.12] transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] before:absolute before:left-[2px] before:top-[2px] before:h-[27px] before:w-[27px] before:rounded-full before:bg-white before:shadow-[0_3px_8px_rgb(0_0_0/0.15),0_1px_1px_rgb(0_0_0/0.16)] before:transition-transform before:duration-300 before:ease-[cubic-bezier(0.22,1,0.36,1)] checked:bg-accent checked:before:translate-x-[20px] disabled:opacity-50"
+          className="relative h-[31px] w-[51px] shrink-0 cursor-pointer appearance-none rounded-full bg-black/[0.12] transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] before:absolute before:left-[2px] before:top-[2px] before:h-[27px] before:w-[27px] before:rounded-full before:bg-paper before:shadow-[0_3px_8px_rgb(0_0_0/0.15),0_1px_1px_rgb(0_0_0/0.16)] before:transition-transform before:duration-300 before:ease-[cubic-bezier(0.22,1,0.36,1)] checked:bg-accent checked:before:translate-x-[20px] disabled:opacity-50"
           checked={enabled}
           disabled={saving && !enabled}
           onChange={async (e) => {

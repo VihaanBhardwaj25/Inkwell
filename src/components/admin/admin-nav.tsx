@@ -53,7 +53,7 @@ export function AdminNav({ name, email, counts }: { name: string; email: string;
   return (
     <>
       {/* Phones and tablets: frosted tab bar under the global header. */}
-      <div className="glass sticky top-[52px] z-30 border-b border-hair lg:hidden">
+      <div className="glass sticky top-[var(--hdr,72px)] z-30 border-b border-hair lg:hidden">
         <LayoutGroup id="admin-tabs">
           <nav aria-label="Admin" className="flex items-center">
             <div
@@ -81,7 +81,7 @@ export function AdminNav({ name, email, counts }: { name: string; email: string;
                       <span
                         className={clsx(
                           "relative grid h-[18px] min-w-[18px] place-items-center rounded-full px-1 text-[11px] font-semibold",
-                          active ? "bg-white/20 text-white" : l.badge === "lowStock" ? "bg-warning/12 text-warning" : "bg-accent/10 text-accent",
+                          active ? "bg-paper/20 text-white" : l.badge === "lowStock" ? "bg-warning/12 text-warning" : "bg-accent/10 text-accent-deep",
                         )}
                         data-tabular
                         aria-label={badgeLabel(l.badge, n)}
@@ -102,10 +102,10 @@ export function AdminNav({ name, email, counts }: { name: string; email: string;
       </div>
 
       {/* Desktop: slim frosted sidebar. */}
-      <aside className="hidden lg:sticky lg:top-[52px] lg:block lg:h-[calc(100dvh-52px)] lg:self-start lg:py-6">
+      <aside className="hidden lg:sticky lg:top-[var(--hdr,72px)] lg:block lg:h-[calc(100dvh-var(--hdr,72px))] lg:self-start lg:py-6">
         <div className="flex h-full flex-col rounded-[24px] bg-tile/75 p-3 shadow-[inset_0_0_0_1px_rgb(0_0_0/0.04)] backdrop-blur-2xl backdrop-saturate-150">
           <div className="flex items-center gap-2.5 px-2 pb-5 pt-1.5">
-            <span className="grid h-9 w-9 place-items-center rounded-[10px] bg-accent text-white shadow-[0_1px_2px_rgb(0_0_0/0.2)]">
+            <span className="grid h-9 w-9 place-items-center rounded-[10px] bg-accent text-accent-ink shadow-[0_1px_2px_rgb(0_0_0/0.2)]">
               <InkWellMark size={17} />
             </span>
             <span className="leading-tight">
@@ -133,21 +133,21 @@ export function AdminNav({ name, email, counts }: { name: string; email: string;
                       <motion.span
                         layoutId="admin-side-pill"
                         transition={reduce ? { duration: 0 } : SPRING}
-                        className="absolute inset-0 rounded-[12px] bg-white shadow-[0_1px_2px_rgb(0_0_0/0.06),0_0_0_0.5px_rgb(0_0_0/0.06),0_4px_12px_-4px_rgb(0_0_0/0.08)]"
+                        className="absolute inset-0 rounded-[12px] bg-paper shadow-[0_1px_2px_rgb(0_0_0/0.06),0_0_0_0.5px_rgb(0_0_0/0.06),0_4px_12px_-4px_rgb(0_0_0/0.08)]"
                       />
                     )}
                     <l.icon
                       size={18}
                       strokeWidth={1.8}
                       aria-hidden
-                      className={clsx("relative transition-colors", active ? "text-accent" : "text-ink-2 group-hover:text-ink")}
+                      className={clsx("relative transition-colors", active ? "text-accent-deep" : "text-ink-2 group-hover:text-ink")}
                     />
                     <span className="relative">{l.label}</span>
                     {n > 0 && l.badge && (
                       <span
                         className={clsx(
                           "relative ml-auto grid h-5 min-w-5 place-items-center rounded-full px-1.5 text-[11px] font-semibold",
-                          l.badge === "lowStock" ? "bg-warning/12 text-warning" : "bg-accent/10 text-accent",
+                          l.badge === "lowStock" ? "bg-warning/12 text-warning" : "bg-accent/10 text-accent-deep",
                         )}
                         data-tabular
                         title={badgeLabel(l.badge, n)}
@@ -176,8 +176,8 @@ export function AdminNav({ name, email, counts }: { name: string; email: string;
             View store
           </Link>
 
-          <div className="mt-auto flex items-center gap-2.5 rounded-[14px] bg-white/60 p-2.5 shadow-[inset_0_0_0_1px_rgb(0_0_0/0.04)]">
-            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#5a35eb] to-[#3a2fe6] text-[12px] font-semibold text-white">
+          <div className="mt-auto flex items-center gap-2.5 rounded-[14px] bg-paper/60 p-2.5 shadow-[inset_0_0_0_1px_rgb(0_0_0/0.04)]">
+            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#2b59ff] to-[#2b59ff] text-[12px] font-semibold text-white">
               {initials(name)}
             </span>
             <span className="min-w-0 leading-tight">

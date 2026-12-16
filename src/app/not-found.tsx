@@ -21,7 +21,7 @@ export default function NotFound() {
           name="q"
           type="search"
           placeholder="Search InkWell"
-          className="h-12 w-full rounded-full bg-tile pl-11 pr-5 text-[17px] text-ink outline-none transition-[background-color,box-shadow] duration-200 placeholder:text-ink-3 focus:bg-white focus:shadow-[0_0_0_1px_var(--color-accent),0_0_0_5px_rgb(58_47_230/0.16)]"
+          className="h-12 w-full rounded-full bg-tile pl-11 pr-5 text-[17px] text-ink outline-none transition-[background-color,box-shadow] duration-200 placeholder:text-ink-3 focus:bg-paper focus:shadow-[0_0_0_1px_var(--color-accent),0_0_0_5px_rgb(232_74_39/0.16)]"
         />
       </form>
       <div className="mt-5 flex w-full flex-col justify-center gap-3 animate-fade-up sm:w-auto sm:flex-row" style={{ animationDelay: "260ms" }}>

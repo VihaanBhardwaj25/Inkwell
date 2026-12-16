@@ -1,9 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import { Analytics } from "@vercel/analytics/next";
-import { Familjen_Grotesk, Inter } from "next/font/google";
+import { Fraunces, JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import type { ReactNode } from "react";
 import { Toaster } from "sonner";
 import { CartDrawer } from "@/components/cart-drawer";
+import { Experience } from "@/components/experience";
 import { KitBuilderModal } from "@/components/kit-builder";
 import { SupportChat } from "@/components/support-chat";
 import { WishlistProvider } from "@/components/wishlist";
@@ -15,9 +16,12 @@ import { getCurrentUser } from "@/lib/auth";
 import { getCart } from "@/lib/cart";
 import "./globals.css";
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap", axes: ["opsz"] });
-// Headings: a grotesk with ink traps (notches where strokes meet so ink doesn't pool).
-const familjen = Familjen_Grotesk({ subsets: ["latin"], variable: "--font-familjen", display: "swap" });
+// Display: an editorial variable serif (optical size + soft ink-trap axes).
+const fraunces = Fraunces({ subsets: ["latin"], variable: "--font-fraunces", display: "swap", axes: ["opsz", "SOFT", "WONK"], style: ["normal", "italic"] });
+// UI and body: a clean geometric humanist sans.
+const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakarta", display: "swap" });
+// Prices, counts, discount maths, order IDs.
+const jbmono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jbmono", display: "swap" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://inkwell-stationery-eta.vercel.app"),
@@ -28,7 +32,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#ffffff",
+  themeColor: "#f4efe6",
   width: "device-width",
   initialScale: 1,
 };
@@ -39,7 +43,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
     ? await Promise.all([getCart(user.id), getWishlistIds(user.id), getStockAlertIds(user.id)])
     : [{ lines: [], labelName: null }, [], []];
   return (
-    <html lang="en-IN" className={`${inter.variable} ${familjen.variable}`}>
+    <html lang="en-IN" className={`${fraunces.variable} ${jakarta.variable} ${jbmono.variable}`}>
       <body className="flex min-h-dvh flex-col">
         <a
           href="#main"
@@ -58,15 +62,16 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
             <CartDrawer />
             <KitBuilderModal />
             <SupportChat />
+            <Experience />
             <Toaster
               position="bottom-center"
               offset={24}
               toastOptions={{
                 classNames: {
                   toast:
-                    "!rounded-[18px] !border-0 !bg-white/85 !backdrop-blur-2xl !text-ink !shadow-[0_12px_40px_-8px_rgb(0_0_0/0.22)] !px-4 !py-3.5 whitespace-pre-line !text-[15px] !font-medium",
-                  description: "!text-ink-2 !font-normal",
-                  actionButton: "!bg-accent !text-white !rounded-full !px-3 !font-medium",
+                    "!rounded-[20px] !border-0 !bg-night/90 !backdrop-blur-2xl !text-canvas !shadow-[0_24px_50px_-18px_rgb(17_19_26/0.6)] !px-4 !py-3.5 whitespace-pre-line !text-[15px] !font-medium",
+                  description: "!text-canvas/70 !font-normal",
+                  actionButton: "!bg-accent !text-accent-ink !rounded-full !px-3 !font-medium",
                 },
               }}
             />

@@ -328,7 +328,7 @@ const readBudget = () => window.localStorage.getItem(BUDGET_KEY);
 function MeterRow({ icon, title, value, children }: { icon: ReactNode; title: ReactNode; value?: ReactNode; children?: ReactNode }) {
   return (
     <div className="flex gap-3 py-3 first:pt-0 last:pb-0">
-      <span aria-hidden className="mt-[1px] grid h-7 w-7 shrink-0 place-items-center rounded-full bg-white text-ink-2 shadow-[0_0_0_0.5px_rgb(0_0_0/0.06)]">
+      <span aria-hidden className="mt-[1px] grid h-7 w-7 shrink-0 place-items-center rounded-full bg-paper text-ink-2 shadow-[0_0_0_0.5px_rgb(0_0_0/0.06)]">
         {icon}
       </span>
       <div className="min-w-0 flex-1">

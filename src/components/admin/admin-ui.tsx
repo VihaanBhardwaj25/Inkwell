@@ -88,7 +88,7 @@ export const DOT_CLASS: Record<DotTone, string> = {
   danger: "bg-danger",
   neutral: "bg-ink-3/60",
   accent: "bg-accent",
-  indigo: "bg-[#5a35eb]",
+  indigo: "bg-[#2b59ff]",
 };
 
 export function StatusDot({ tone, className }: { tone: DotTone; className?: string }) {

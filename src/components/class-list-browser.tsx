@@ -60,11 +60,11 @@ export function StreamSelect({ value, onChange, id = "stream" }: { value: Stream
           id={id}
           value={value}
           onChange={(e) => isStream(e.target.value) && onChange(e.target.value)}
-          className="h-11 appearance-none rounded-full bg-night py-0 pl-5 pr-11 text-[15px] font-medium text-white outline-none transition-colors hover:bg-night-2 focus-visible:shadow-[0_0_0_4px_rgb(58_47_230/0.3)]"
+          className="h-11 appearance-none rounded-full bg-night py-0 pl-5 pr-11 text-[15px] font-medium text-white outline-none transition-colors hover:bg-night-2 focus-visible:shadow-[0_0_0_4px_rgb(232_74_39/0.3)]"
           data-testid="stream-select"
         >
           {STREAMS.map((s) => (
-            <option key={s.value} value={s.value} className="bg-white text-ink">
+            <option key={s.value} value={s.value} className="bg-paper text-ink">
               {s.label}
             </option>
           ))}
@@ -106,10 +106,10 @@ export function ClassListBrowser({ lists, initialStream = "science" }: { lists: 
           <motion.article
             key={l.id}
             variants={cardIn}
-            className={clsx("group grid overflow-hidden rounded-[32px] bg-tile transition-shadow duration-300 lg:grid-cols-[1.15fr_1fr]", chosen && "shadow-[0_0_0_2px_var(--color-accent)]")}
+            className={clsx("group grid overflow-hidden rounded-[34px] bg-paper p-2.5 shadow-[inset_0_0_0_1px_var(--color-hair)] transition-shadow duration-300 hover:shadow-[var(--shadow-lift)] lg:grid-cols-[1.15fr_1fr]", chosen && "shadow-[0_0_0_2px_var(--color-accent)]")}
             data-testid="college-kit-card"
           >
-            <Link href={`/class-lists/${l.slug}`} className="relative block aspect-[4/3] lg:aspect-auto lg:min-h-[420px]" aria-label={l.name}>
+            <Link href={`/class-lists/${l.slug}`} className="relative block aspect-[4/3] overflow-hidden rounded-[26px] bg-tile lg:aspect-auto lg:min-h-[420px]" aria-label={l.name}>
               <Image
                 src={l.imageUrl}
                 alt={`Items in the ${l.name}`}
@@ -119,8 +119,8 @@ export function ClassListBrowser({ lists, initialStream = "science" }: { lists: 
                 className="object-contain p-4 transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03] sm:p-8"
               />
             </Link>
-            <div className="flex flex-col bg-white/60 p-6 sm:p-9">
-              <GradePill className="w-fit bg-white text-ink">{l.gradeLabel}</GradePill>
+            <div className="flex flex-col p-5 sm:p-8">
+              <GradePill className="w-fit bg-night font-mono !font-normal text-canvas">{l.gradeLabel}</GradePill>
               <h3 className="t-title mt-3">
                 <Link href={`/class-lists/${l.slug}`} className="hover:text-ink/75">
                   {l.name}
@@ -129,12 +129,12 @@ export function ClassListBrowser({ lists, initialStream = "science" }: { lists: 
               <p className="mt-2 text-[15px] leading-[1.5] text-ink-2 sm:text-[16px]">{l.description}</p>
               <ul className="mt-5 flex flex-wrap gap-2" aria-label={`What's in the ${l.name}`}>
                 {l.items.slice(0, 7).map((i) => (
-                  <li key={i.product.id} title={`${i.quantity} × ${i.product.brand} ${i.product.name}`} className="relative h-12 w-12 overflow-hidden rounded-[12px] bg-white shadow-[inset_0_0_0_1px_var(--color-hair)]">
+                  <li key={i.product.id} title={`${i.quantity} × ${i.product.brand} ${i.product.name}`} className="relative h-12 w-12 overflow-hidden rounded-[12px] bg-paper shadow-[inset_0_0_0_1px_var(--color-hair)]">
                     <ProductImage src={i.product.imageUrl} alt={`${i.product.brand} ${i.product.name}`} sizes="48px" />
                   </li>
                 ))}
                 {l.items.length > 7 && (
-                  <li className="grid h-12 w-12 place-items-center rounded-[12px] bg-white text-[13px] font-semibold text-ink-2 shadow-[inset_0_0_0_1px_var(--color-hair)]">+{l.items.length - 7}</li>
+                  <li className="grid h-12 w-12 place-items-center rounded-[12px] bg-paper text-[13px] font-semibold text-ink-2 shadow-[inset_0_0_0_1px_var(--color-hair)]">+{l.items.length - 7}</li>
                 )}
               </ul>
               <div className="mt-6" data-tabular>
@@ -157,7 +157,7 @@ export function ClassListBrowser({ lists, initialStream = "science" }: { lists: 
                 >
                   <Eye size={16} aria-hidden /> Preview
                 </button>
-                <button type="button" className={clsx("btn min-h-11 !px-4 !text-[15px]", chosen ? "bg-accent/10 text-accent" : "btn-light")} aria-pressed={chosen} onClick={() => toggleCompare(l.id)}>
+                <button type="button" className={clsx("btn min-h-11 !px-4 !text-[15px]", chosen ? "bg-accent/10 text-accent-deep" : "btn-light")} aria-pressed={chosen} onClick={() => toggleCompare(l.id)}>
                   {chosen ? <Check size={16} aria-hidden /> : <Columns2 size={16} aria-hidden />} Compare
                 </button>
               </div>
@@ -202,11 +202,11 @@ export function ClassListBrowser({ lists, initialStream = "science" }: { lists: 
                     className="object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]"
                   />
                 </Link>
-                <GradePill className="pointer-events-none absolute left-4 top-4 bg-white/80 text-ink backdrop-blur-xl">{l.gradeLabel}</GradePill>
+                <GradePill className="pointer-events-none absolute left-4 top-4 bg-night/85 font-mono !font-normal text-canvas backdrop-blur-xl">{l.gradeLabel}</GradePill>
                 <AnimatePresence>
                   {chosen && (
                     <motion.span
-                      className="pointer-events-none absolute right-4 top-4 grid h-7 w-7 place-items-center rounded-full bg-accent text-white shadow-[0_4px_12px_rgb(58_47_230/0.35)]"
+                      className="pointer-events-none absolute right-4 top-4 grid h-7 w-7 place-items-center rounded-full bg-accent text-accent-ink shadow-[0_4px_12px_rgb(232_74_39/0.35)]"
                       initial={{ scale: 0.4, opacity: 0 }}
                       animate={{ scale: 1, opacity: 1 }}
                       exit={{ scale: 0.4, opacity: 0 }}
@@ -254,13 +254,13 @@ export function ClassListBrowser({ lists, initialStream = "science" }: { lists: 
                     <label
                       className={clsx(
                         "inline-flex min-h-11 flex-1 cursor-pointer select-none items-center justify-center gap-2 rounded-full px-3 text-[15px] font-medium transition-colors duration-200",
-                        chosen ? "bg-accent/10 text-accent" : "bg-tile text-ink hover:bg-tile-2",
+                        chosen ? "bg-accent/10 text-accent-deep" : "bg-tile text-ink hover:bg-tile-2",
                       )}
                     >
                       <span className="relative grid h-[18px] w-[18px] place-items-center">
                         <input
                           type="checkbox"
-                          className="peer absolute inset-0 m-0 cursor-pointer appearance-none rounded-full border-[1.5px] border-ink-3 bg-white transition-colors checked:border-accent checked:bg-accent"
+                          className="peer absolute inset-0 m-0 cursor-pointer appearance-none rounded-full border-[1.5px] border-ink-3 bg-paper transition-colors checked:border-accent checked:bg-accent"
                           checked={chosen}
                           onChange={() => toggleCompare(l.id)}
                           aria-label={`Compare ${l.name}`}
@@ -324,7 +324,7 @@ export function ClassListBrowser({ lists, initialStream = "science" }: { lists: 
             exit={{ y: 110, opacity: 0 }}
             transition={{ type: "spring", stiffness: 380, damping: 36 }}
           >
-            <div className="glass-strong pointer-events-auto flex max-w-full items-center !bg-white/90 gap-1.5 rounded-full p-1.5 pl-2 shadow-float ring-1 ring-black/[0.06] sm:gap-2 sm:p-2 sm:pl-2.5">
+            <div className="glass-strong pointer-events-auto flex max-w-full items-center !bg-paper/90 gap-1.5 rounded-full p-1.5 pl-2 shadow-float ring-1 ring-black/[0.06] sm:gap-2 sm:p-2 sm:pl-2.5">
               <div className="flex shrink-0 -space-x-3">
                 <AnimatePresence initial={false}>
                   {selected.map((l) => (
@@ -523,7 +523,7 @@ function CompareTable({ lists }: { lists: ClientClassList[] }) {
       </div>
 
       {/* Sticky names */}
-      <div className="sticky top-0 z-10 -mx-4 border-b border-hair bg-white/90 px-4 pb-3 pt-3 backdrop-blur-xl backdrop-saturate-150 sm:-mx-6 sm:px-6">
+      <div className="sticky top-0 z-10 -mx-4 border-b border-hair bg-paper/90 px-4 pb-3 pt-3 backdrop-blur-xl backdrop-saturate-150 sm:-mx-6 sm:px-6">
         <div className={rowGrid}>
           <div className="hidden md:block" />
           {lists.map((l, i) => (

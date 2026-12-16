@@ -16,7 +16,7 @@ export function Receipt({ order, linkProducts = true }: { order: FullOrder; link
       <header className="flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
         <div>
           <p className="flex items-center gap-1.5 text-[19px] font-semibold leading-none tracking-[-0.035em]">
-            <InkWellMark size={20} className="text-accent" />
+            <InkWellMark size={20} className="text-accent-deep" />
             InkWell
           </p>
           <p className="t-micro mt-2 text-ink-3">Stationery &amp; Art Supplies · Pune</p>

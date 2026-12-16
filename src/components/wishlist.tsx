@@ -123,7 +123,7 @@ export function WishlistButton({ productId, name, className, size = "md", withLa
       }}
       className={clsx(
         "group/heart inline-flex items-center justify-center gap-2 rounded-full transition active:scale-90",
-        withLabel ? "btn btn-secondary min-h-[52px] px-5" : size === "sm" ? "h-9 w-9 bg-white/85 shadow-[0_2px_10px_rgb(0_0_0/0.08)] backdrop-blur-xl hover:bg-white" : "h-11 w-11 bg-white/85 shadow-[0_2px_10px_rgb(0_0_0/0.08)] backdrop-blur-xl hover:bg-white",
+        withLabel ? "btn btn-secondary min-h-[52px] px-5" : size === "sm" ? "h-9 w-9 bg-paper/85 shadow-[0_2px_10px_rgb(0_0_0/0.08)] backdrop-blur-xl hover:bg-paper" : "h-11 w-11 bg-paper/85 shadow-[0_2px_10px_rgb(0_0_0/0.08)] backdrop-blur-xl hover:bg-paper",
         className,
       )}
       data-testid="wishlist-toggle"
@@ -155,7 +155,7 @@ export function NotifyButton({ productId, compact, className }: { productId: num
       }}
       className={clsx(
         compact
-          ? clsx("inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold shadow-[0_2px_10px_rgb(0_0_0/0.08)] backdrop-blur-xl transition", on ? "bg-night text-white" : "bg-white/90 text-ink hover:bg-white")
+          ? clsx("inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold shadow-[0_2px_10px_rgb(0_0_0/0.08)] backdrop-blur-xl transition", on ? "bg-night text-white" : "bg-paper/90 text-ink hover:bg-paper")
           : clsx("btn h-14 w-full text-[17px]", on ? "btn-dark" : "btn-primary"),
         className,
       )}

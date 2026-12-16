@@ -98,7 +98,7 @@ export function HelpCenter({ sections }: { sections: FaqSection[] }) {
           onChange={(e) => setQuery(e.target.value.slice(0, 80))}
           placeholder="Search delivery, refunds, bulk discount…"
           autoComplete="off"
-          className="h-14 w-full rounded-full border border-[#d6d5e3] bg-white pl-13 pr-12 text-[17px] text-ink outline-none transition placeholder:text-ink-3 focus:border-accent focus:shadow-[0_0_0_4px_rgb(58_47_230/0.16)] [&::-webkit-search-cancel-button]:hidden"
+          className="h-14 w-full rounded-full border border-[#cfc4b2] bg-paper pl-13 pr-12 text-[17px] text-ink outline-none transition placeholder:text-ink-3 focus:border-accent focus:shadow-[0_0_0_4px_rgb(232_74_39/0.16)] [&::-webkit-search-cancel-button]:hidden"
         />
         {query && (
           <button
@@ -195,7 +195,7 @@ export function HelpCenter({ sections }: { sections: FaqSection[] }) {
                                 onClick={() => toggle(e.id)}
                                 className="group flex w-full items-center justify-between gap-6 py-5 text-left text-[17px] font-semibold tracking-[-0.016em] sm:text-[19px]"
                               >
-                                <span className="group-hover:text-accent">{e.q}</span>
+                                <span className="group-hover:text-accent-deep">{e.q}</span>
                                 <span
                                   className={clsx(
                                     "grid h-8 w-8 shrink-0 place-items-center rounded-full transition-[background-color,transform] duration-300",
@@ -241,7 +241,7 @@ export function HelpCenter({ sections }: { sections: FaqSection[] }) {
           )}
 
           <div className="relative mt-16 overflow-hidden rounded-[28px] bg-night p-8 text-white sm:mt-20 sm:p-10">
-            <div aria-hidden className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full opacity-50 blur-[80px] [background:radial-gradient(closest-side,#3a2fe6,transparent)]" />
+            <div aria-hidden className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full opacity-50 blur-[80px] [background:radial-gradient(closest-side,#2b59ff,transparent)]" />
             <div className="relative flex flex-col items-start gap-6 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <p className="t-title">Still have a question?</p>

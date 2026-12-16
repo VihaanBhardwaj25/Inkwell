@@ -123,7 +123,7 @@ export function AccountCenter({ user, emails, phones, addresses, payments }: { u
 
 function Card({ id, title, lead, icon: Icon, children, action }: { id: string; title: string; lead?: string; icon: typeof UserRound; children: ReactNode; action?: ReactNode }) {
   return (
-    <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-24 rounded-[28px] bg-white p-6 shadow-[inset_0_0_0_1px_var(--color-hair)] sm:p-8" data-testid={`account-${id}`}>
+    <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-24 rounded-[28px] bg-paper p-6 shadow-[inset_0_0_0_1px_var(--color-hair)] sm:p-8" data-testid={`account-${id}`}>
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex items-start gap-3.5">
           <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-royal-tint text-royal-deep">
@@ -544,11 +544,11 @@ function AddressesSection({ addresses, userName, defaultPhone }: { addresses: Ad
 /* ------------------------------------------------------------------------------------------ */
 
 const BRAND_STYLE: Record<string, string> = {
-  Visa: "from-[#1a1f71] to-[#3a2fe6]",
+  Visa: "from-[#1a1f71] to-[#2b59ff]",
   Mastercard: "from-[#2b2b2b] to-[#5b3a2e]",
   RuPay: "from-[#0b5d3b] to-[#0fa37a]",
   Amex: "from-[#1d4e89] to-[#2e86ab]",
-  Card: "from-[#16144a] to-[#3a2fe6]",
+  Card: "from-[#11131a] to-[#2b59ff]",
 };
 
 function expired(m: Payment) {
@@ -575,11 +575,11 @@ function PaymentsSection({ payments }: { payments: Payment[] }) {
           {payments.map((m) =>
             m.type === "card" ? (
               <li key={m.id} className="flex flex-col gap-3" data-testid="saved-card">
-                <div className={clsx("relative aspect-[1.7] overflow-hidden rounded-[20px] bg-gradient-to-br p-5 text-white shadow-[0_14px_30px_-14px_rgb(22_20_74/0.6)]", BRAND_STYLE[m.brand ?? "Card"] ?? BRAND_STYLE.Card)}>
-                  <div className="absolute -right-10 -top-12 h-40 w-40 rounded-full bg-white/10" aria-hidden />
+                <div className={clsx("relative aspect-[1.7] overflow-hidden rounded-[20px] bg-gradient-to-br p-5 text-white shadow-[0_14px_30px_-14px_rgb(17_19_26/0.6)]", BRAND_STYLE[m.brand ?? "Card"] ?? BRAND_STYLE.Card)}>
+                  <div className="absolute -right-10 -top-12 h-40 w-40 rounded-full bg-paper/10" aria-hidden />
                   <div className="flex items-start justify-between">
                     <span className="text-[15px] font-semibold tracking-[0.02em]">{m.brand}</span>
-                    {m.isDefault && <span className="rounded-full bg-white/20 px-2 py-0.5 text-[11px] font-semibold">Default</span>}
+                    {m.isDefault && <span className="rounded-full bg-paper/20 px-2 py-0.5 text-[11px] font-semibold">Default</span>}
                   </div>
                   <p className="mt-6 font-mono text-[18px] tracking-[0.18em] sm:mt-8" data-tabular>
                     •••• •••• •••• {m.last4}
@@ -605,7 +605,7 @@ function PaymentsSection({ payments }: { payments: Payment[] }) {
               </li>
             ) : (
               <li key={m.id} className="flex items-center gap-3 rounded-[20px] bg-tile p-4" data-testid="saved-upi">
-                <span className="grid h-11 w-11 place-items-center rounded-[12px] bg-white text-[12px] font-bold text-royal-deep shadow-[inset_0_0_0_1px_var(--color-hair)]">UPI</span>
+                <span className="grid h-11 w-11 place-items-center rounded-[12px] bg-paper text-[12px] font-bold text-royal-deep shadow-[inset_0_0_0_1px_var(--color-hair)]">UPI</span>
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-[15px] font-medium">{m.upiId}</p>
                   {m.isDefault ? (
@@ -687,7 +687,7 @@ function DeleteSection() {
           <p className="mt-1 text-[14px] text-ink-2">Permanently deletes your account, orders, reviews, cart and saved details. This can&apos;t be undone.</p>
         </div>
         {!open && (
-          <button type="button" className="btn btn-sm bg-white text-danger shadow-[inset_0_0_0_1px_rgb(215_0_50/0.25)] hover:bg-danger hover:text-white" onClick={() => setOpen(true)}>
+          <button type="button" className="btn btn-sm bg-paper text-danger shadow-[inset_0_0_0_1px_rgb(215_0_50/0.25)] hover:bg-danger hover:text-white" onClick={() => setOpen(true)}>
             Delete my account
           </button>
         )}

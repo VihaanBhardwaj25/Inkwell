@@ -13,7 +13,7 @@ import { formatINR } from "@/lib/money";
 
 export const metadata: Metadata = { title: "Orders" };
 
-const TH = "sticky top-[52px] z-10 bg-white py-3 text-[12px] font-medium text-ink-3 shadow-[inset_0_-1px_0_rgb(0_0_0/0.08)]";
+const TH = "sticky top-[var(--hdr,72px)] z-10 bg-paper py-3 text-[12px] font-medium text-ink-3 shadow-[inset_0_-1px_0_rgb(0_0_0/0.08)]";
 
 export default async function AdminOrders({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
   await requireAdmin("/admin/orders");
@@ -82,7 +82,7 @@ export default async function AdminOrders({ searchParams }: { searchParams: Prom
         })}
       </nav>
 
-      <div className="rounded-[20px] bg-white ring-1 ring-black/[0.08]">
+      <div className="rounded-[20px] bg-paper ring-1 ring-black/[0.08]">
         <table className="block w-full text-[14px] md:table" data-tabular data-testid="admin-orders-table">
           <thead className="hidden md:table-header-group">
             <tr className="text-left">
@@ -105,7 +105,7 @@ export default async function AdminOrders({ searchParams }: { searchParams: Prom
                 data-testid="admin-order-row"
               >
                 <td className="col-start-1 row-start-1 md:py-3.5 md:pl-5 md:pr-3 lg:pl-6">
-                  <Link href={`/admin/orders/${o.id}`} className="font-semibold text-ink hover:text-link">
+                  <Link href={`/admin/orders/${o.id}`} className="font-mono font-semibold text-ink hover:text-link">
                     {o.orderNumber}
                   </Link>
                   <span className="block text-[12px] text-ink-3">

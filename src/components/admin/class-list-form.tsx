@@ -289,7 +289,7 @@ export function ClassListForm({
                             <span
                               className={clsx(
                                 "hidden h-7 w-7 shrink-0 place-items-center rounded-full transition-colors sm:grid",
-                                i === active ? "bg-accent text-white" : "bg-tile text-ink-2",
+                                i === active ? "bg-accent text-accent-ink" : "bg-tile text-ink-2",
                               )}
                               aria-hidden
                             >
@@ -399,13 +399,13 @@ export function ClassListForm({
       </div>
 
       <aside className="min-w-0 space-y-4 xl:sticky xl:top-[76px] xl:self-start">
-        <div className="rounded-[24px] bg-white p-4 ring-1 ring-black/[0.08] xl:p-5">
+        <div className="rounded-[24px] bg-paper p-4 ring-1 ring-black/[0.08] xl:p-5">
           <p className="mb-3 text-[13px] font-medium text-ink-2">Summary</p>
           <div className="grid grid-cols-[120px_minmax(0,1fr)] items-center gap-4 sm:grid-cols-[160px_minmax(0,1fr)] xl:block">
             <div className={clsx("relative aspect-[4/3] overflow-hidden rounded-[18px] bg-tile xl:rounded-[22px]", !isActive && "opacity-60")}>
               {image && <Image key={image} src={image} alt="" fill sizes="(min-width: 1280px) 300px, 160px" className="animate-fade-up object-cover" />}
               {grade && (
-                <span className="absolute left-2.5 top-2.5 hidden max-w-[80%] truncate rounded-full bg-white/80 px-2.5 py-[3px] text-[12px] font-semibold text-ink backdrop-blur-xl sm:inline-block xl:left-3.5 xl:top-3.5">
+                <span className="absolute left-2.5 top-2.5 hidden max-w-[80%] truncate rounded-full bg-paper/80 px-2.5 py-[3px] text-[12px] font-semibold text-ink backdrop-blur-xl sm:inline-block xl:left-3.5 xl:top-3.5">
                   {grade}
                 </span>
               )}

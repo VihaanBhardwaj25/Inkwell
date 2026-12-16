@@ -15,7 +15,7 @@ import { formatINR } from "@/lib/money";
 
 export const metadata: Metadata = { title: "Products" };
 
-const TH = "sticky top-[52px] z-10 bg-white py-3 text-[12px] font-medium text-ink-3 shadow-[inset_0_-1px_0_rgb(0_0_0/0.08)]";
+const TH = "sticky top-[var(--hdr,72px)] z-10 bg-paper py-3 text-[12px] font-medium text-ink-3 shadow-[inset_0_-1px_0_rgb(0_0_0/0.08)]";
 
 export default async function AdminProducts({ searchParams }: { searchParams: Promise<{ q?: string; filter?: string }> }) {
   await requireAdmin("/admin/products");
@@ -47,7 +47,7 @@ export default async function AdminProducts({ searchParams }: { searchParams: Pr
 
       <AdminProductSearch initial={q} lowOnly={filter === "low"} counts={{ all: all.length, low: lowCount }} />
 
-      <div className="mt-4 rounded-[20px] bg-white ring-1 ring-black/[0.08]">
+      <div className="mt-4 rounded-[20px] bg-paper ring-1 ring-black/[0.08]">
         <table className="block w-full text-[14px] md:table" data-tabular data-testid="admin-products-table">
           <thead className="hidden md:table-header-group">
             <tr className="text-left">
@@ -102,7 +102,7 @@ export default async function AdminProducts({ searchParams }: { searchParams: Pr
                 <td className="col-start-3 row-start-1 self-start justify-self-end md:py-3 md:pl-3 md:pr-5 md:text-right lg:pr-6">
                   <Link
                     href={`/admin/products/${p.id}`}
-                    className="inline-flex h-8 items-center rounded-full px-3.5 text-[13px] font-medium text-link ring-1 ring-inset ring-black/[0.1] transition hover:bg-accent hover:text-white hover:ring-accent"
+                    className="inline-flex h-8 items-center rounded-full px-3.5 text-[13px] font-medium text-link ring-1 ring-inset ring-black/[0.1] transition hover:bg-accent hover:text-accent-ink hover:ring-accent"
                   >
                     Edit
                   </Link>

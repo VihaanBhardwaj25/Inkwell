@@ -50,7 +50,7 @@ export function ShopEmpty({ q }: { q: string }) {
       className="rounded-[28px] bg-tile px-6 py-16 text-center sm:py-24"
       data-testid="no-results"
     >
-      <span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-white text-ink-2 shadow-[0_1px_2px_rgb(0_0_0/0.05),0_8px_24px_-12px_rgb(0_0_0/0.15)]">
+      <span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-paper text-ink-2 shadow-[0_1px_2px_rgb(0_0_0/0.05),0_8px_24px_-12px_rgb(0_0_0/0.15)]">
         <SearchX size={26} strokeWidth={1.7} />
       </span>
       <p className="t-title mx-auto mt-6 max-w-lg">{q ? `No results for “${q}”.` : "No products match."}</p>
@@ -62,7 +62,7 @@ export function ShopEmpty({ q }: { q: string }) {
           Clear search and filters
         </Link>
         <button type="button" onClick={() => openKitBuilder(q)} className="btn btn-light shadow-[inset_0_0_0_1px_rgb(0_0_0/0.08)]">
-          <Sparkles size={16} className="text-[#5a35eb]" />
+          <Sparkles size={16} className="text-[#2b59ff]" />
           <span className="ai-text font-medium">Ask the AI Kit Builder</span>
         </button>
       </div>
@@ -74,12 +74,18 @@ export function ShopKitPrompt({ className }: { className?: string }) {
   const { openKitBuilder } = useKitModal();
   return (
     <div className={clsx("text-right", className)}>
-      <p className="t-small text-ink-2">Need a whole kit?</p>
-      <button type="button" onClick={() => openKitBuilder()} className="group mt-0.5 inline-flex items-center gap-1.5 text-[14px] font-medium">
-        <Sparkles size={14} className="text-[#5a35eb]" />
-        <span className="ai-text">Ask the AI Kit Builder</span>
-        <span aria-hidden className="text-[#7b3cf0] transition-transform duration-300 group-hover:translate-x-0.5">
-          ›
+      <button
+        type="button"
+        onClick={() => openKitBuilder()}
+        className="group inline-flex items-center gap-3 rounded-[22px] bg-night py-3 pl-3 pr-5 text-left text-canvas shadow-[0_20px_40px_-24px_rgb(17_19_26/0.7)] transition hover:-translate-y-0.5"
+        data-magnetic
+      >
+        <span className="grid h-10 w-10 place-items-center rounded-[14px] bg-cobalt text-white">
+          <Sparkles size={18} />
+        </span>
+        <span>
+          <span className="block text-[12.5px] text-canvas/60">Need a whole kit?</span>
+          <span className="block text-[15px] font-semibold text-cobalt-soft">Ask the AI Kit Builder</span>
         </span>
       </button>
     </div>

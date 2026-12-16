@@ -1,141 +1,121 @@
 "use client";
 
-import clsx from "clsx";
-import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } from "motion/react";
-import Image from "next/image";
+import { ArrowRight, Sparkles } from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from "motion/react";
 import Link from "next/link";
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { InkWellMark } from "../logo";
 import { useKitModal } from "../providers";
-
-type Piece = {
-  src: string;
-  alt: string;
-  left: string;
-  top: string;
-  width: string;
-  depth: number;
-  rotate: number;
-  z: number;
-  /** Phone placement; omit to hide the piece on small screens. */
-  m?: { left: string; top: string; width: string };
-};
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
-function Floating({ p, i, progress }: { p: Piece; i: number; progress: MotionValue<number> }) {
-  const reduce = useReducedMotion();
-  const y = useTransform(progress, [0, 1], [0, -p.depth * 160]);
-  return (
-    <motion.div
-      className={clsx(
-        "absolute left-[var(--ml)] top-[var(--mt)] w-[var(--mw)] md:left-[var(--l)] md:top-[var(--t)] md:w-[var(--w)]",
-        !p.m && "hidden md:block",
-      )}
-      style={
-        {
-          "--l": p.left,
-          "--t": p.top,
-          "--w": p.width,
-          "--ml": p.m?.left ?? p.left,
-          "--mt": p.m?.top ?? p.top,
-          "--mw": p.m?.width ?? p.width,
-          zIndex: p.z,
-          y: reduce ? 0 : y,
-        } as React.CSSProperties & Record<string, unknown>
-      }
-      initial={reduce ? false : { opacity: 0, y: 60, scale: 0.94 }}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
-      transition={{ duration: 1.2, ease: EASE, delay: 0.25 + i * 0.09 }}
-    >
-      <div className="animate-float" style={{ animationDelay: `${i * -1.3}s`, animationDuration: `${6 + i}s` }}>
-        <div className="relative aspect-square" style={{ transform: `rotate(${p.rotate}deg)` }}>
-          <Image src={p.src} alt={p.alt} fill priority={i < 3} sizes="(min-width: 768px) 40vw, 90vw" className="object-contain" />
-        </div>
-      </div>
-    </motion.div>
-  );
-}
+const WORDS = ["ink.", "graphite.", "gouache.", "a sketchbook.", "watercolour."];
 
-/**
- * Watercolour ink blooms behind the hero. Each is a pre-rendered transparent WebP (scripts/blooms.mjs),
- * multiplied over white so overlapping pigments mix like wet paint. Only `transform` animates.
- */
-const BLOOMS = [
-  { src: "/hero/bloom-ink.webp", cls: "left-[-34%] top-[2%] w-[96%] md:left-[-9%] md:top-[4%] md:w-[44%]", anim: "animate-bloom-a", opacity: "opacity-[0.5] md:opacity-[0.55]" },
-  { src: "/hero/bloom-rose.webp", cls: "right-[-44%] top-[50%] w-[96%] md:right-[-8%] md:top-[30%] md:w-[40%]", anim: "animate-bloom-b", opacity: "opacity-[0.45] md:opacity-[0.5]" },
-  { src: "/hero/bloom-saffron.webp", cls: "left-[-6%] top-[72%] w-[84%] md:left-[30%] md:top-[56%] md:w-[42%]", anim: "animate-bloom-b", opacity: "opacity-[0.55] md:opacity-[0.6]" },
-  { src: "/hero/bloom-leaf.webp", cls: "hidden md:block md:right-[5%] md:top-[-2%] md:w-[21%]", anim: "animate-bloom-a", opacity: "md:opacity-[0.42]" },
-];
-
-function InkBlooms() {
-  return (
-    <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
-      {BLOOMS.map((b, i) => (
-        <div key={b.src} className={clsx("absolute aspect-square mix-blend-multiply will-change-transform", b.cls, b.anim, b.opacity)} style={{ animationDelay: `${i * -7}s` }}>
-          <Image src={b.src} alt="" fill sizes="(min-width: 768px) 45vw, 95vw" priority={i < 2} className="object-contain" />
-        </div>
-      ))}
-    </div>
-  );
-}
-
-export function HomeHero({ pieces }: { pieces: Piece[] }) {
+/** Type-only editorial hero: the headline is the picture, on a band of fountain-pen ink. */
+export function HomeHero() {
   const ref = useRef<HTMLElement>(null);
   const { openKitBuilder } = useKitModal();
   const reduce = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
-  const textY = useTransform(scrollYProgress, [0, 1], [0, 120]);
-  const textOpacity = useTransform(scrollYProgress, [0, 0.55], [1, 0]);
+  const copyY = useTransform(scrollYProgress, [0, 1], [0, 90]);
+  const glowY = useTransform(scrollYProgress, [0, 1], [0, -120]);
+
+  const [w, setW] = useState(0);
+  useEffect(() => {
+    if (reduce) return;
+    const id = setInterval(() => setW((x) => (x + 1) % WORDS.length), 2400);
+    return () => clearInterval(id);
+  }, [reduce]);
 
   return (
-    <section ref={ref} className="relative isolate overflow-hidden bg-white pb-8 pt-14 sm:pt-20" aria-labelledby="hero-title">
-      <InkBlooms />
-      <motion.div style={reduce ? undefined : { y: textY, opacity: textOpacity }} className="relative z-10 mx-auto max-w-[980px] px-6 text-center">
-        <motion.p
-          className="text-[17px] font-semibold tracking-[-0.01em] text-rose-deep sm:text-[19px]"
-          initial={reduce ? false : { opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, ease: EASE }}
-        >
-          New term. New tools.
-        </motion.p>
-        <motion.h1
-          id="hero-title"
-          className="t-hero mt-2"
-          initial={reduce ? false : { opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 1, ease: EASE, delay: 0.05 }}
-        >
-          Write beautifully.
-        </motion.h1>
-        <motion.p
-          className="t-lead mx-auto mt-5 max-w-[620px]"
-          initial={reduce ? false : { opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 1, ease: EASE, delay: 0.15 }}
-        >
-          Pens, paper and paints from the brands India learns with. Camlin, Faber-Castell, Classmate, Pilot, Kokuyo and more.
-        </motion.p>
-        <motion.div
-          className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-4"
-          initial={reduce ? false : { opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 1, ease: EASE, delay: 0.25 }}
-        >
-          <Link href="/shop" className="btn btn-primary btn-lg min-w-[148px]">
-            Shop now
-          </Link>
-          <button type="button" onClick={() => openKitBuilder()} className="group inline-flex items-center gap-1 text-[17px] font-medium" data-testid="hero-kit-prompt">
-            <span className="ai-text">Build a kit with AI</span>
-            <span className="text-[#7b3cf0] transition-transform group-hover:translate-x-0.5">›</span>
-          </button>
+    <section ref={ref} className="relative -mt-[72px] px-2 pt-2 sm:px-3 sm:pt-3" aria-labelledby="hero-title">
+      <div className="grain relative isolate overflow-hidden rounded-[32px] bg-night text-canvas sm:rounded-[44px]">
+        {/* layered pigment glows */}
+        <motion.div aria-hidden style={reduce ? undefined : { y: glowY }} className="pointer-events-none absolute inset-0 -z-10">
+          <div className="absolute -left-[10%] top-[-25%] h-[80%] w-[55%] animate-glow rounded-full bg-[radial-gradient(closest-side,rgb(232_74_39/0.38),transparent)] blur-2xl" />
+          <div className="absolute bottom-[-30%] right-[-8%] h-[90%] w-[60%] animate-glow rounded-full bg-[radial-gradient(closest-side,rgb(43_89_255/0.26),transparent)] blur-2xl [animation-delay:-4s]" />
+          <div className="absolute bottom-[0%] left-[35%] h-[45%] w-[30%] animate-glow rounded-full bg-[radial-gradient(closest-side,rgb(185_134_42/0.22),transparent)] blur-2xl [animation-delay:-7s]" />
         </motion.div>
-      </motion.div>
 
-      <div className="relative mx-auto mt-10 h-[360px] max-w-[1240px] px-4 sm:mt-14 sm:h-[460px] md:h-[520px] lg:h-[580px]">
-        {pieces.map((p, i) => (
-          <Floating key={p.src} p={p} i={i} progress={scrollYProgress} />
-        ))}
+        <motion.div
+          style={reduce ? undefined : { y: copyY }}
+          className="relative mx-auto flex max-w-[1320px] flex-col justify-end px-6 pb-12 pt-[128px] sm:px-10 sm:pb-16 lg:min-h-[min(820px,100svh)] lg:px-14 lg:pb-20"
+        >
+          <motion.p
+            className="inline-flex w-fit items-center gap-2 rounded-full bg-canvas/[0.08] py-1.5 pl-1.5 pr-3.5 text-[13px] font-medium text-canvas/80 ring-1 ring-inset ring-canvas/10"
+            initial={reduce ? false : { opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, ease: EASE }}
+          >
+            <span className="grid h-6 w-6 place-items-center rounded-full bg-accent text-accent-ink">
+              <InkWellMark size={13} />
+            </span>
+            From our store in Pune to every pin code in India
+          </motion.p>
+
+          <h1 id="hero-title" className="mt-7 font-display text-[clamp(56px,11vw,184px)] font-[520] leading-[0.9] tracking-[-0.05em] text-canvas [font-variation-settings:'opsz'_144,'SOFT'_50,'WONK'_1]">
+            {["Every great idea", "starts in"].map((line, i) => (
+              <span key={line} className="block overflow-hidden pb-[0.05em]">
+                <motion.span
+                  className="block"
+                  initial={reduce ? false : { y: "105%" }}
+                  animate={{ y: 0 }}
+                  transition={{ duration: 1.05, ease: EASE, delay: 0.1 + i * 0.09 }}
+                >
+                  {line}
+                </motion.span>
+              </span>
+            ))}
+            <span className="relative block h-[1em] overflow-hidden" aria-live="off">
+              <span className="sr-only">ink.</span>
+              <AnimatePresence mode="popLayout" initial={false}>
+                <motion.span
+                  key={WORDS[w]}
+                  aria-hidden
+                  className="absolute left-0 top-0 block whitespace-nowrap text-accent [font-style:italic]"
+                  initial={reduce ? false : { y: "100%", opacity: 0 }}
+                  animate={{ y: 0, opacity: 1 }}
+                  exit={{ y: "-100%", opacity: 0 }}
+                  transition={{ duration: 0.7, ease: EASE }}
+                >
+                  {WORDS[w]}
+                </motion.span>
+              </AnimatePresence>
+            </span>
+          </h1>
+
+          <motion.div
+            className="mt-10 grid gap-8 border-t border-night-line pt-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end lg:gap-16"
+            initial={reduce ? false : { opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 1, ease: EASE, delay: 0.4 }}
+          >
+            <p className="max-w-[36rem] text-[18px] leading-[1.55] text-canvas/70 sm:text-[20px]">
+              Pens, paper and paints from Camlin, Faber-Castell, Classmate, Pilot and Kokuyo. Whole class lists in one tap, and 10% off any line of 10 or more.
+            </p>
+            <div className="flex flex-col gap-5 lg:items-end">
+              <div className="flex flex-wrap items-center gap-3">
+                <Link href="/shop" className="btn btn-primary btn-lg group min-w-[170px]" data-magnetic>
+                  Shop the store
+                  <ArrowRight size={18} className="transition-transform duration-300 group-hover:translate-x-1" />
+                </Link>
+                <Link href="/class-lists" className="btn btn-ghost btn-lg text-canvas !shadow-[inset_0_0_0_1.5px_rgb(244_239_230/0.3)] hover:!shadow-[inset_0_0_0_1.5px_rgb(244_239_230/0.9)]" data-magnetic>
+                  Find your class list
+                </Link>
+              </div>
+              <button
+                type="button"
+                onClick={() => openKitBuilder()}
+                className="group inline-flex w-fit items-center gap-2 text-[15px] font-semibold text-cobalt-soft"
+                data-testid="hero-kit-prompt"
+              >
+                <Sparkles size={16} />
+                Or describe what you need and let AI build the kit
+                <ArrowRight size={15} className="transition-transform group-hover:translate-x-0.5" />
+              </button>
+            </div>
+          </motion.div>
+        </motion.div>
       </div>
     </section>
   );

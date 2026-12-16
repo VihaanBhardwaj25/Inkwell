@@ -102,8 +102,8 @@ export default async function ProductPage({ params }: { params: Params }) {
         </nav>
 
         <div className="mt-3 grid gap-7 sm:mt-5 lg:grid-cols-[minmax(0,1.12fr)_minmax(0,0.88fr)] lg:gap-16">
-          <div className="lg:sticky lg:top-[76px] lg:self-start">
-            <div className={`relative aspect-square animate-fade-up overflow-hidden rounded-[28px] bg-[var(--pg-tint)] ${pigmentClass(product.category)}`}>
+          <div className="lg:sticky lg:top-[calc(var(--hdr,72px)+16px)] lg:self-start">
+            <div className={`grain relative aspect-square animate-fade-up overflow-hidden rounded-[32px] bg-[var(--pg-tint)] ${pigmentClass(product.category)}`}>
               <ProductImage src={product.imageUrl} alt={`${product.brand} ${product.name}`} sizes="(min-width: 1024px) 680px, 100vw" priority />
             </div>
           </div>
@@ -113,7 +113,7 @@ export default async function ProductPage({ params }: { params: Params }) {
               <p className="text-[15px] font-medium text-ink-2">
                 {product.brand} <span className="font-normal text-ink-3">· {catLabel}</span>
               </p>
-              <h1 className="t-headline mt-1.5" data-testid="product-name">
+              <h1 className="t-display mt-2 !text-[clamp(34px,4.2vw,58px)]" data-testid="product-name">
                 {product.name}
               </h1>
               <a href="#reviews" className="group mt-3 inline-flex min-h-8 items-center gap-2 text-[14px] text-ink-2">
@@ -124,7 +124,7 @@ export default async function ProductPage({ params }: { params: Params }) {
               </a>
 
               <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2">
-                <span className="text-[30px] font-semibold leading-none tracking-[-0.025em]" data-tabular data-testid="product-price">
+                <span className="text-[34px] font-semibold leading-none" data-tabular data-testid="product-price">
                   {formatINR(product.price)}
                 </span>
                 <StockBadge stock={product.stock} />
@@ -170,7 +170,7 @@ export default async function ProductPage({ params }: { params: Params }) {
       </div>
 
       {/* ------------------------------------------------------------ reviews */}
-      <section id="reviews" className="mt-20 scroll-mt-[64px] sm:mt-28" aria-labelledby="reviews-heading">
+      <section id="reviews" className="mt-20 scroll-mt-28 sm:mt-28" aria-labelledby="reviews-heading">
         <div className="mx-auto w-full max-w-[1240px] px-5 sm:px-6">
           <Reveal>
             <h2 id="reviews-heading" className="t-headline">
@@ -216,19 +216,20 @@ export default async function ProductPage({ params }: { params: Params }) {
                 {summary ? (
                   isAi ? (
                     <div className="relative isolate" data-testid="ai-summary">
-                      <div aria-hidden className="ai-gradient absolute inset-x-8 inset-y-6 -z-10 animate-ai-spin rounded-[28px] opacity-[0.22] blur-3xl" />
-                      <div className="ai-ring rounded-[28px] bg-white p-6 sm:p-8">
+                      <div aria-hidden className="absolute inset-x-8 inset-y-6 -z-10 animate-glow rounded-[28px] bg-cobalt opacity-30 blur-3xl" />
+                      <div className="ai-ring grain overflow-hidden rounded-[28px] bg-night/95 p-6 text-canvas backdrop-blur-xl sm:p-8">
                         <div className="flex items-center gap-3">
-                          <span className="ai-gradient grid h-8 w-8 shrink-0 animate-ai-spin place-items-center rounded-full text-white">
-                            <Sparkles size={15} strokeWidth={2.2} />
+                          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[12px] bg-cobalt text-white">
+                            <Sparkles size={16} strokeWidth={2.2} />
                           </span>
-                          <h3 className="ai-text text-[21px] font-semibold tracking-[-0.02em]">Customers say</h3>
+                          <h3 className="text-[24px] font-medium tracking-[-0.02em] text-canvas">Customers say</h3>
                         </div>
-                        <SummaryBody text={summary.summary} tags={summary.tags} chipClass="bg-tile" />
-                        <p className="t-micro mt-6 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 border-t border-hair pt-4 text-ink-3" data-testid="ai-summary-label">
-                          <Sparkles size={12} className="shrink-0 text-[#5a35eb]" aria-hidden />
-                          <span>AI-generated from customer reviews</span>
-                          <span aria-hidden>·</span>
+                        <SummaryBody text={summary.summary} tags={summary.tags} chipClass="bg-cobalt/15 !text-cobalt-soft ring-1 ring-inset ring-cobalt/30" dark />
+                        <p className="t-micro mt-6 flex flex-wrap items-center gap-x-3 gap-y-0.5 border-t border-night-line pt-4 font-mono text-canvas/55" data-testid="ai-summary-label">
+                          <span className="inline-flex items-center gap-1.5">
+                            <Sparkles size={12} className="shrink-0 text-cobalt-soft" aria-hidden />
+                            AI-generated from customer reviews
+                          </span>
                           <span>Based on {summary.reviewCount} reviews</span>
                         </p>
                       </div>
@@ -236,12 +237,12 @@ export default async function ProductPage({ params }: { params: Params }) {
                   ) : (
                     <div className="rounded-[28px] bg-tile p-6 sm:p-8" data-testid="ai-summary">
                       <div className="flex items-center gap-3">
-                        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-white text-ink-2 shadow-[0_1px_2px_rgb(0_0_0/0.06)]">
+                        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-paper text-ink-2 shadow-[0_1px_2px_rgb(0_0_0/0.06)]">
                           <MessageSquareText size={15} strokeWidth={2} />
                         </span>
                         <h3 className="text-[21px] font-semibold tracking-[-0.02em]">Customers say</h3>
                       </div>
-                      <SummaryBody text={summary.summary} tags={summary.tags} chipClass="bg-white" />
+                      <SummaryBody text={summary.summary} tags={summary.tags} chipClass="bg-paper" />
                       <p className="t-micro mt-6 border-t border-black/[0.08] pt-4 text-ink-3" data-testid="ai-summary-label">
                         Summarised automatically from customer reviews (AI offline — upgrades to an AI summary when available)
                         <span className="mt-0.5 block">Based on {summary.reviewCount} reviews</span>
@@ -252,7 +253,7 @@ export default async function ProductPage({ params }: { params: Params }) {
                   <div className="rounded-[28px] border border-dashed border-black/[0.14] p-6 sm:p-7" data-testid="ai-summary-pending">
                     <div className="flex items-start gap-4">
                       <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-tile">
-                        <Sparkles size={17} className="text-[#5a35eb]" />
+                        <Sparkles size={17} className="text-[#2b59ff]" />
                       </span>
                       <div className="min-w-0 flex-1">
                         <p className="text-[17px] font-semibold tracking-[-0.016em]">A summary is on its way.</p>
@@ -266,7 +267,7 @@ export default async function ProductPage({ params }: { params: Params }) {
                             <span
                               key={i}
                               className={
-                                i < reviewRows.length ? "h-1 flex-1 rounded-full bg-linear-to-r from-[#3a2fe6] via-[#5a35eb] to-[#7b3cf0]" : "h-1 flex-1 rounded-full bg-black/[0.08]"
+                                i < reviewRows.length ? "h-1 flex-1 rounded-full bg-linear-to-r from-[#2b59ff] via-[#2b59ff] to-[#5b7bff]" : "h-1 flex-1 rounded-full bg-black/[0.08]"
                               }
                             />
                           ))}
@@ -284,7 +285,7 @@ export default async function ProductPage({ params }: { params: Params }) {
                 {reviewRows.map((r, i) => (
                   <li key={r.id} data-testid="review">
                     <Reveal delay={Math.min(i, 4) * 0.05} y={16}>
-                      <article className="rounded-[24px] bg-white p-6 shadow-[inset_0_0_0_1px_var(--color-hair)]">
+                      <article className="rounded-[24px] bg-paper p-6 shadow-[inset_0_0_0_1px_var(--color-hair)]">
                         <div className="flex items-center justify-between gap-3">
                           <Stars value={r.rating} size={14} />
                           <time className="t-micro text-ink-3" dateTime={r.createdAt.toISOString()}>
@@ -356,16 +357,16 @@ function ServiceRow({ icon, title, children }: { icon: ReactNode; title: string;
   );
 }
 
-function SummaryBody({ text, tags, chipClass }: { text: string; tags: string[]; chipClass: string }) {
+function SummaryBody({ text, tags, chipClass, dark }: { text: string; tags: string[]; chipClass: string; dark?: boolean }) {
   return (
     <>
-      <p className="mt-4 text-[17px] leading-[1.6] text-ink" data-testid="ai-summary-text">
+      <p className={`mt-4 text-[17px] leading-[1.6] ${dark ? "text-canvas/90" : "text-ink"}`} data-testid="ai-summary-text">
         {text}
       </p>
       <ul className="mt-5 flex flex-wrap gap-2" data-testid="ai-summary-tags">
         {tags.map((t) => (
           <li key={t} className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[14px] font-medium text-ink ${chipClass}`}>
-            <Check size={13} strokeWidth={2.6} className="text-success" aria-hidden />
+            <Check size={13} strokeWidth={2.6} className={dark ? "text-cobalt-soft" : "text-success"} aria-hidden />
             {t}
           </li>
         ))}

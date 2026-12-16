@@ -66,7 +66,7 @@ function ShimmerText({ children }: { children: string }) {
       className="animate-shimmer bg-clip-text text-transparent [-webkit-background-clip:text]"
       style={{
         backgroundImage:
-          "linear-gradient(90deg, rgb(255 255 255 / 0.55) 0px, rgb(255 255 255 / 0.55) 150px, #9d97ff 200px, #c4a1ff 240px, #ff8fb1 280px, #ffd166 310px, rgb(255 255 255 / 0.55) 360px, rgb(255 255 255 / 0.55) 480px)",
+          "linear-gradient(90deg, rgb(255 255 255 / 0.55) 0px, rgb(255 255 255 / 0.55) 150px, #9db3ff 200px, #b9c8ff 240px, #c9d5ff 280px, #e3e9ff 310px, rgb(255 255 255 / 0.55) 360px, rgb(255 255 255 / 0.55) 480px)",
         backgroundSize: "480px 100%",
         animationDuration: "2.4s",
       }}
@@ -82,7 +82,7 @@ function SourceBadge({ kit }: { kit: Kit }) {
     <span
       className={clsx(
         "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-medium",
-        ai ? "bg-white/[0.08] ring-1 ring-inset ring-white/[0.12]" : "bg-white/[0.06] text-white/65",
+        ai ? "bg-paper/[0.08] ring-1 ring-inset ring-white/[0.12]" : "bg-paper/[0.06] text-white/65",
       )}
       title={kit.model ?? undefined}
       data-testid="kit-source"
@@ -246,7 +246,7 @@ export function KitBuilder({ initial = "", onAdded, variant = "modal" }: { initi
               run(query);
             }}
           >
-            <div className="relative rounded-[inherit] bg-[#0e0c36]">
+            <div className="relative rounded-[inherit] bg-[#0c0e14]">
               <label htmlFor="kit-query" className="sr-only">
                 What do you need?
               </label>
@@ -266,7 +266,7 @@ export function KitBuilder({ initial = "", onAdded, variant = "modal" }: { initi
                   }
                 }}
                 placeholder="e.g. Watercolour beginner kit under ₹1,000"
-                className="block w-full resize-none bg-transparent py-4 pl-5 pr-16 text-[17px] leading-[1.45] text-white caret-[#c4a1ff] outline-none placeholder:text-white/35 sm:px-6 sm:pb-[60px] sm:pt-5 sm:text-[20px]"
+                className="block w-full resize-none bg-transparent py-4 pl-5 pr-16 text-[17px] leading-[1.45] text-white caret-[#b9c8ff] outline-none placeholder:text-white/35 sm:px-6 sm:pb-[60px] sm:pt-5 sm:text-[20px]"
                 data-testid="kit-input"
               />
               <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-end gap-3 pb-2.5 pl-5 pr-2.5 sm:justify-between sm:pl-6">
@@ -277,7 +277,7 @@ export function KitBuilder({ initial = "", onAdded, variant = "modal" }: { initi
                   aria-label="Build my kit"
                   className={clsx(
                     "pointer-events-auto grid h-11 w-11 shrink-0 place-items-center rounded-full transition duration-300 active:scale-95",
-                    query.trim() && !pending ? "bg-white text-black hover:bg-white/90" : "bg-white/[0.12] text-white/70",
+                    query.trim() && !pending ? "bg-paper text-black hover:bg-paper/90" : "bg-paper/[0.12] text-white/70",
                     pending && "cursor-wait",
                   )}
                   data-testid="kit-submit"
@@ -318,7 +318,7 @@ export function KitBuilder({ initial = "", onAdded, variant = "modal" }: { initi
                       initial={{ opacity: 0, y: 8 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ duration: 0.5, ease: EASE, delay: 0.05 + i * 0.05 }}
-                      className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-white/[0.07] px-4 text-[15px] text-white/85 ring-1 ring-inset ring-white/[0.08] transition-colors duration-200 hover:bg-white/[0.13] hover:text-white"
+                      className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-paper/[0.07] px-4 text-[15px] text-white/85 ring-1 ring-inset ring-white/[0.08] transition-colors duration-200 hover:bg-paper/[0.13] hover:text-white"
                     >
                       <AiSparkle size={13} mono className="text-white/45" />
                       {ex}
@@ -361,7 +361,7 @@ export function KitBuilder({ initial = "", onAdded, variant = "modal" }: { initi
                     </motion.p>
                   </AnimatePresence>
                 </div>
-                <div className="mt-5 overflow-hidden rounded-[22px] bg-white/[0.04] ring-1 ring-inset ring-white/[0.06]">
+                <div className="mt-5 overflow-hidden rounded-[22px] bg-paper/[0.04] ring-1 ring-inset ring-white/[0.06]">
                   {[0, 1, 2, 3].map((i) => (
                     <motion.div
                       key={i}
@@ -398,11 +398,11 @@ export function KitBuilder({ initial = "", onAdded, variant = "modal" }: { initi
                 </motion.div>
 
                 {count === 0 ? (
-                  <motion.p variants={blockIn} className="mt-6 rounded-[18px] bg-white/[0.05] p-5 text-[15px] text-white/65">
+                  <motion.p variants={blockIn} className="mt-6 rounded-[18px] bg-paper/[0.05] p-5 text-[15px] text-white/65">
                     Nothing in stock fits that request. Try a higher budget or a broader description.
                   </motion.p>
                 ) : (
-                  <motion.ul variants={listIn} className="mt-6 overflow-hidden rounded-[22px] bg-white/[0.045] ring-1 ring-inset ring-white/[0.07]" data-testid="kit-items">
+                  <motion.ul variants={listIn} className="mt-6 overflow-hidden rounded-[22px] bg-paper/[0.045] ring-1 ring-inset ring-white/[0.07]" data-testid="kit-items">
                     {kit.items.map((item) => (
                       <motion.li key={item.productId} variants={rowIn} className="group flex gap-3.5 border-b border-white/[0.07] p-3.5 last:border-0 sm:gap-4 sm:p-4" data-testid="kit-item">
                         <Link
@@ -435,7 +435,7 @@ export function KitBuilder({ initial = "", onAdded, variant = "modal" }: { initi
                 )}
 
                 {count > 0 && (
-                  <motion.div ref={setSummaryEl} variants={blockIn} className="mt-3 rounded-[22px] bg-white/[0.07] p-5 ring-1 ring-inset ring-white/[0.08] sm:p-6">
+                  <motion.div ref={setSummaryEl} variants={blockIn} className="mt-3 rounded-[22px] bg-paper/[0.07] p-5 ring-1 ring-inset ring-white/[0.08] sm:p-6">
                     <div className="flex items-end justify-between gap-4" data-tabular>
                       <div>
                         <p className="text-[13px] text-white/55">
@@ -454,9 +454,9 @@ export function KitBuilder({ initial = "", onAdded, variant = "modal" }: { initi
                     </div>
                     {budget ? (
                       <>
-                        <div className="mt-4 h-[6px] overflow-hidden rounded-full bg-white/10" role="presentation">
+                        <div className="mt-4 h-[6px] overflow-hidden rounded-full bg-paper/10" role="presentation">
                           <motion.div
-                            className="h-full rounded-full bg-[linear-gradient(90deg,#3a2fe6,#5a35eb,#7b3cf0,#ee3f72)]"
+                            className="h-full rounded-full bg-[linear-gradient(90deg,#2b59ff,#2b59ff,#5b7bff,#9db3ff)]"
                             initial={{ width: "0%" }}
                             animate={{ width: `${Math.min(100, (kit.total / budget) * 100)}%` }}
                             transition={{ delay: 0.5, duration: 1.2, ease: EASE }}
@@ -474,7 +474,7 @@ export function KitBuilder({ initial = "", onAdded, variant = "modal" }: { initi
                         {added ? <Check size={18} strokeWidth={2.4} /> : adding ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" /> : <ShoppingBag size={18} />}
                         {addLabel}
                       </button>
-                      <button type="button" onClick={startOver} className="btn btn-lg bg-white/10 text-white hover:bg-white/[0.16]">
+                      <button type="button" onClick={startOver} className="btn btn-lg bg-paper/10 text-white hover:bg-paper/[0.16]">
                         <RotateCcw size={16} /> Start over
                       </button>
                     </div>

@@ -80,7 +80,7 @@ export function StockAdjuster({ productId, stock }: { productId: number; stock: 
     <span className={clsx("inline-flex h-8 items-center rounded-full bg-tile p-[3px] transition-opacity", pending && "opacity-60")} data-tabular>
       <button
         type="button"
-        className="grid h-[26px] w-[26px] place-items-center rounded-full text-ink-2 transition hover:bg-white hover:text-ink hover:shadow-[0_1px_2px_rgb(0_0_0/0.08)] disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:shadow-none"
+        className="grid h-[26px] w-[26px] place-items-center rounded-full text-ink-2 transition hover:bg-paper hover:text-ink hover:shadow-[0_1px_2px_rgb(0_0_0/0.08)] disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:shadow-none"
         disabled={pending || value <= 0}
         onClick={() => change(-1)}
         aria-label="Decrease stock"
@@ -95,7 +95,7 @@ export function StockAdjuster({ productId, stock }: { productId: number; stock: 
       </span>
       <button
         type="button"
-        className="flex h-[26px] items-center rounded-full px-2 text-[12px] font-semibold text-ink-2 transition hover:bg-white hover:text-ink hover:shadow-[0_1px_2px_rgb(0_0_0/0.08)] disabled:opacity-30"
+        className="flex h-[26px] items-center rounded-full px-2 text-[12px] font-semibold text-ink-2 transition hover:bg-paper hover:text-ink hover:shadow-[0_1px_2px_rgb(0_0_0/0.08)] disabled:opacity-30"
         disabled={pending}
         onClick={() => change(10)}
         aria-label="Add 10 to stock"
@@ -159,7 +159,7 @@ export function DeleteClassListButton({ id, name }: { id: number; name: string }
             </button>
             <button
               type="button"
-              className="btn btn-sm bg-danger text-white hover:bg-[#c00013]"
+              className="btn btn-sm bg-danger text-white hover:bg-[#c42a12]"
               disabled={pending}
               onClick={() =>
                 start(async () => {

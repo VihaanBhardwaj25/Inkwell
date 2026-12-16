@@ -127,7 +127,7 @@ export default async function AdminHome() {
       sub: toPack ? `${toPack} waiting to be packed` : "Nothing waiting to be packed",
       href: toPack ? "/admin/orders?status=placed" : "/admin/orders",
       icon: ShoppingBag,
-      iconClass: "bg-accent/10 text-accent",
+      iconClass: "bg-accent/10 text-accent-deep",
     },
     {
       label: "Live products",
@@ -135,7 +135,7 @@ export default async function AdminHome() {
       sub: hidden ? `${hidden} hidden from the shop` : "Every product is visible",
       href: "/admin/products",
       icon: Package,
-      iconClass: "bg-[#5a35eb]/10 text-[#5a35eb]",
+      iconClass: "bg-[#2b59ff]/10 text-[#2b59ff]",
     },
     {
       label: "Low or out of stock",
@@ -165,7 +165,7 @@ export default async function AdminHome() {
           <Link
             key={k.label}
             href={k.href}
-            className="group relative flex flex-col rounded-[20px] bg-white p-4 ring-1 ring-black/[0.08] transition duration-300 hover:shadow-card hover:ring-black/[0.1] sm:p-5"
+            className="group relative flex flex-col rounded-[20px] bg-paper p-4 ring-1 ring-black/[0.08] transition duration-300 hover:shadow-card hover:ring-black/[0.1] sm:p-5"
           >
             <div className="flex items-start justify-between gap-2">
               <span className="text-[13px] font-medium leading-snug text-ink-2 sm:text-[14px]">{k.label}</span>
@@ -215,7 +215,7 @@ export default async function AdminHome() {
                   {recent.map((o) => (
                     <tr key={o.id} className="group border-t border-hair transition-colors hover:bg-tile/50">
                       <td className="py-3 pl-5 pr-3 sm:pl-6">
-                        <Link href={`/admin/orders/${o.id}`} className="font-semibold text-ink hover:text-link">
+                        <Link href={`/admin/orders/${o.id}`} className="font-mono font-semibold text-ink hover:text-link">
                           {o.orderNumber}
                         </Link>
                         <span className="block text-[12px] text-ink-2 sm:hidden">{o.customer}</span>

@@ -24,7 +24,7 @@ export default async function OrdersPage() {
 
       {orders.length === 0 ? (
         <div className="mt-10 flex flex-col items-center rounded-[28px] bg-tile px-6 py-16 text-center sm:py-20">
-          <span className="grid h-[72px] w-[72px] place-items-center rounded-full bg-white">
+          <span className="grid h-[72px] w-[72px] place-items-center rounded-full bg-paper">
             <Package size={30} strokeWidth={1.5} className="text-ink-2" />
           </span>
           <p className="t-title mt-6">No orders yet.</p>
@@ -51,7 +51,7 @@ export default async function OrdersPage() {
                   <div className="flex items-start justify-between gap-4">
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-                        <h2 className="text-[19px] font-semibold tracking-[-0.02em] sm:text-[21px]">
+                        <h2 className="font-mono text-[18px] font-semibold tracking-[-0.02em] sm:text-[20px]">
                           {o.orderNumber}
                         </h2>
                         <StatusPill status={o.status} />
@@ -73,7 +73,7 @@ export default async function OrdersPage() {
                       <li key={k} className="relative h-16 w-16 overflow-hidden rounded-[14px] bg-tile sm:h-[76px] sm:w-[76px] sm:rounded-[16px]" title={`${i.name} × ${i.quantity}`}>
                         <ProductImage src={i.imageUrl} alt={i.name} sizes="76px" className={i.stock === 0 ? "opacity-45 grayscale" : undefined} />
                         {i.quantity > 1 && (
-                          <span className="absolute bottom-1 right-1 rounded-full bg-white/90 px-1.5 py-[1px] text-[11px] font-semibold text-ink backdrop-blur" data-tabular>
+                          <span className="absolute bottom-1 right-1 rounded-full bg-paper/90 px-1.5 py-[1px] text-[11px] font-semibold text-ink backdrop-blur" data-tabular>
                             ×{i.quantity}
                           </span>
                         )}

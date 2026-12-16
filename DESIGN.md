@@ -1,86 +1,77 @@
-# InkWell design system (v3): ink & pigment
+# InkWell design system (v4): ink studio
 
-Clean, premium and fluid: lots of white space, frosted glass for anything that floats, spring
-motion. It must not read as a copy of any big-tech store. The identity comes from what InkWell
-sells: royal-blue fountain-pen ink, and the pigments in a paint box. Colour is confident but
-placed with intent: one bold moment (the hero's watercolour blooms), and quiet pigment tints
-everywhere else.
+Bold, high-contrast, tactile and kinetic. Warm archival paper for browsing, deep fountain-pen ink
+bands for the moments that matter (home hero, AI Kit Builder, class-list header, auth showcase,
+footer), so the page has a light/dark rhythm as you scroll. Editorial serif headlines, a clean
+sans for UI, mono for every number. It must not read as an Apple clone: no stark white pages,
+no centred white hero, no mega-menu, no flat pastel boxes.
 
 ## Never use
-Handwriting fonts, ruled-paper backgrounds, highlighter swipes, washi tape or polaroids,
-cream/linen backgrounds, emoji, cartoon borders, all-caps tracked labels, pure black
-(`#000`) surfaces, Apple blue (`#0071e3`).
+Pure white (`#fff`) page or card surfaces, pure black (`#000`), Apple blue (`#0071e3`), cobalt
+outside AI features, white text on vermilion (fails contrast: use `text-accent-ink`), handwriting
+fonts, emoji, all-caps tracked labels.
 
-## Colour (defined in `src/app/globals.css`, usable as Tailwind colours)
-| Token | Value | Use |
-| --- | --- | --- |
-| `accent` / `royal` | `#3a2fe6` | Royal ink. Primary buttons, links, focus, the logo drop |
-| `night` | `#16144a` (`night-2` `#201d5e`) | Night ink. Dark sections, dark buttons, active pills |
-| `saffron` | `#ffb81c` | Paper aisle, bulk savings band |
-| `rose` | `#ee3f72` | Art aisle |
-| `leaf` | `#0fa37a` | School aisle |
-| `ink` / `ink-2` / `ink-3` | `#17163a` / `#5d5c78` / `#85849c` | Text: primary, secondary, meta |
-| `tile` / `tile-2` | `#f4f4f9` / `#e8e7f1` | Neutral surfaces |
-| `success` / `warning` / `danger` | `#0b8a5f` / `#b64400` / `#d70032` | Status |
+## Colour: 60 / 30 / 10 (tokens in `src/app/globals.css`, usable as Tailwind colours)
+| Share | Token | Value | Use |
+| --- | --- | --- | --- |
+| 60 | `canvas` | `#f4efe6` | Alabaster paper: every browsing surface |
+| 60 | `night` / `night-2` / `night-3` | `#11131a` / `#161925` / `#232838` | Ink bands, dark buttons, cart pill, toasts |
+| 30 | `tile` (kraft) / `tile-2` | `#e8dfd1` / `#ddd2c0` | Section bands, wells, secondary buttons |
+| 30 | `paper` | `#faf6ef` | Raised cards on the canvas (warm, never white) |
+| 30 | `.glass` / `.glass-strong` / `.glass-dark` | frosted alabaster / ink | Nav pill, filter dock, menus, drawers |
+| 10 | `accent` | `#e84a27` vermilion | Primary buttons, active states, bulk badges |
+| 10 | `accent-deep` / `link` | `#b8350f` | Vermilion as text on paper (5.1:1) |
+| 10 | `cobalt` / `cobalt-soft` / `cobalt-tint` | `#2b59ff` / `#9db3ff` / `#e3e9ff` | **AI only**: Kit Builder, "Customers say" |
+| | `ink` / `ink-2` / `ink-3` | `#161925` / `#4a4740` / `#6a655c` | Text: primary, secondary, meta |
 
-Each pigment has a `-tint` (surface) and `-deep` (text on that tint, AA contrast), e.g.
-`bg-rose-tint text-rose-deep`.
+Text on vermilion is `accent-ink` (`#11131a`, 4.8:1). White on cobalt is 5.3:1.
 
-**Aisles own pigments:** writing = royal, paper = saffron, art = rose, school = leaf. Use
-`pigmentClass(category)` from `src/lib/pigments.ts`. It sets `--pg`, `--pg-tint` and
-`--pg-deep`, so a product image well is `bg-[var(--pg-tint)]` with that class. Product cards,
-product pages and the home category tiles do this.
+**Aisle pigments (muted, as badges, glows and tinted wells, not loud boxes).** Token names are kept
+from v3 so every page follows: `royal` = writing slate-teal `#2f5d62`, `saffron` = paper ochre
+`#b9862a`, `rose` = art terracotta `#b4553d`, `leaf` = school forest-sage `#4e6b4b`. Each has `-tint`
+and `-deep`. Use `pigmentClass(category)` from `src/lib/pigments.ts` (sets `--pg`, `--pg-tint`,
+`--pg-deep`).
 
-**Ink blooms:** the four `public/hero/bloom-*.webp` images (made by `scripts/blooms.mjs`) are
-watercolour blooms with darker rims. Only the home hero uses them, `mix-blend-multiply`, and
-only `transform` animates. Don't scatter them on other pages.
-
-The **AI gradient** is built from the pigments (royal, violet, rose, saffron, leaf) and is only
-for AI features: `.ai-ring`, `.ai-glow`, `.ai-text` (on light), `.ai-text-dark` (on night).
+`.grain` adds a subtle paper-grain overlay to ink bands and image wells.
 
 ## Type
-- **Headings: Familjen Grotesk** (`--font-display`; every `h1`–`h4` and `.t-hero`/`.t-display`/`.t-headline`/`.t-title`). A grotesk with ink traps, the notches cut where strokes meet so ink doesn't pool. That's why it's ours.
-- **Body and UI: Inter** (`--font-sans`, optical sizing).
+- **Display: Fraunces** (`--font-display`, every `h1`–`h4` and `.t-hero`/`.t-display`/`.t-headline`/`.t-title`), a variable editorial serif. Headlines use high optical size and the soft axis; the hero's rotating word is italic.
+- **UI and body: Plus Jakarta Sans** (`--font-sans`).
+- **Numbers: JetBrains Mono** (`--font-mono`). Anything with `data-tabular` (prices, counts, discount maths) is mono; order IDs use `font-mono`.
 
 | Class | Size | Use |
 | --- | --- | --- |
-| `.t-hero` | clamp(48px, 8vw, 96px) / 1.03, 700, -0.035em | one per page max (home hero) |
-| `.t-display` | clamp(40px, 5.5vw, 64px) / 1.05, 700, -0.036em | section headlines |
-| `.t-headline` | clamp(30px, 3.6vw, 44px) / 1.1, 650, -0.028em | page titles |
-| `.t-title` | clamp(22px, 2.2vw, 28px) / 1.2, 650, -0.02em | card titles, panel headings |
-| `.t-lead` | clamp(19px, 1.6vw, 24px) / 1.4, 450, ink-2 | subheads under headlines |
-| body | 17px / 1.47, -0.01em | default |
-| `.t-small` | 14px / 1.43 | meta, captions |
-| `.t-micro` | 12px / 1.33 | legal, badges |
-Prices use `tabular-nums` (`data-tabular`). Sentence case everywhere.
+| `.t-hero` | clamp(52px, 8.4vw, 124px) / 0.94 | one per page max |
+| `.t-display` | clamp(40px, 5.6vw, 76px) / 1 | section and page headlines |
+| `.t-headline` | clamp(32px, 3.8vw, 50px) / 1.05 | smaller page titles |
+| `.t-title` | clamp(22px, 2.2vw, 28px) | card and panel headings |
+| `.t-lead` | clamp(18px, 1.5vw, 21px) / 1.5, ink-2 | subheads |
+| `.t-kicker` | 12.5px mono, ink-3 | small factual labels (counts) |
 
-## Interaction
-Everything clickable shows the pointer (hand) cursor: set globally in `globals.css`, because
-Tailwind v4 resets buttons to the arrow.
+Sentence case everywhere.
 
 ## Shape & depth
-- Cards and tiles: `rounded-[28px]` (large), `rounded-[20px]` (medium), `rounded-[14px]` (small items). Inputs `rounded-[12px]`. Buttons are pills.
-- Shadows are rare. Tiles sit flat on white. Floating layers (menus, popovers, sheets) use `shadow-float`.
-- Hairlines are `border-hair` and only where they separate content.
+- Ink bands and big tiles `rounded-[30px]`–`[44px]`; cards `rounded-[26px]`; inputs `rounded-[14px]`; buttons are pills.
+- Cards sit on the canvas as `bg-paper` with a hairline (`shadow-[inset_0_0_0_1px_var(--color-hair)]`) and lift to `shadow-[var(--shadow-lift)]` on hover.
+- Floating layers use `.glass*` + `shadow-[var(--shadow-float)]`.
 
 ## Components (in `src/components/`)
-- `ui.tsx`: `Button` (variants `primary` royal-ink pill, `secondary` tile pill, `dark` night-ink pill, `ghost`, `link`), `Sheet` (frosted side drawer), `Modal` (frosted centred dialog), `QuantityStepper`, `Stars`, `StockBadge`, `Badge`.
-- `motion.tsx`: `Reveal` (fade + 24px rise on scroll into view), `Stagger`/`StaggerItem`, `Parallax`, `CountUp`. Always `once: true`. Never animate more than needed.
-- `product-card.tsx`: image on its aisle's pigment tint, name, price, rating, quick-add.
-- `section.tsx`: `Container` (max-w 1240, px-5/6), `SectionHead` (headline + optional lead + right-aligned "link ›").
-- `site-header.tsx`: 52px frosted global nav; `site-footer.tsx`: dense link footer.
+- `site-header.tsx`: floating glass pill that compacts on scroll and writes `--hdr` (sticky bars use `top-[var(--hdr,72px)]`); a sliding ink pill marks the hovered/active link; Shop opens a compact glass panel; the mobile menu is a full-height ink sheet.
+- `experience.tsx`: Lenis smooth scroll (fine pointers only) and magnetic pull on buttons; the system cursor is untouched. Add `data-magnetic` to pull an element toward the pointer, `data-lenis-prevent` on scrollable panels.
+- `product-card.tsx`: 3D tilt on hover, quick-add that becomes a `− n +` stepper, and a 10-segment bulk meter once the item is in the cart.
+- `motion.tsx`: `Reveal`, `Stagger`/`StaggerItem`, `Parallax`, `CountUp`, `MaskReveal` (masked line reveal for headlines; `SectionHead` uses it).
+- `section.tsx`: `Container`, `SectionHead` (display headline, lead, pill link with a vermilion arrow).
+- `ui.tsx`: `Button`, `Sheet`, `Modal`, `QuantityStepper`, `Stars`, `StockBadge`, `Badge`.
 
 ## Motion
-- Easing `--ease-out: cubic-bezier(0.22, 1, 0.36, 1)`; reveals 0.7–0.9s; hovers 0.25s.
-- Springs for drawers and modals (`stiffness ~380, damping ~36`); layout animations for list changes.
-- Product images: subtle `scale(1.04)` on card hover.
-- Respect `prefers-reduced-motion`: everything still works, just no movement.
+- Easing `--ease-out: cubic-bezier(0.22, 1, 0.36, 1)`; springs for drawers, steppers and the nav pill.
+- One orchestrated moment per page (hero line reveal); ambient motion is limited to slow pigment glows and the brand marquee.
+- Respect `prefers-reduced-motion`: Lenis and the magnetic pull turn off, reveals render in place.
 
 ## Copy voice
-Short and declarative: "Write beautifully.", "Everything for the new term.",
-"Buy more. Save more." No exclamation marks, no emoji, no jokes.
+Short and declarative: "Every great idea starts in ink.", "Four aisles. One desk.", "Buy more. Save more." No exclamation marks, no emoji.
 
 ## Non-negotiables for every page
 - Keep **every `data-testid`** and every server action call exactly as they are. The E2E suite (`e2e/verify.mjs`) depends on them.
 - Keep all functionality, routes and copy semantics (labels like "Add to cart", "Buy again", "Use my location", "Fill in the test card", "AI-generated from customer reviews").
-- Mobile-first: check 390px and 1440px.
+- Mobile-first: check 390px and 1440px, no horizontal scroll.

@@ -13,9 +13,9 @@ export function Stars({ value, size = 14, className }: { value: number; size?: n
         const fill = Math.max(0, Math.min(1, value - (i - 1)));
         return (
           <span key={i} className="relative inline-block" style={{ width: size, height: size }}>
-            <Star aria-hidden size={size} className="absolute inset-0 text-[#d6d5e3]" fill="currentColor" strokeWidth={0} />
+            <Star aria-hidden size={size} className="absolute inset-0 text-[#cfc4b2]" fill="currentColor" strokeWidth={0} />
             <span className="absolute inset-0 overflow-hidden" style={{ width: `${fill * 100}%` }}>
-              <Star aria-hidden size={size} className="text-[#f5a300]" fill="currentColor" strokeWidth={0} />
+              <Star aria-hidden size={size} className="text-[#c98a12]" fill="currentColor" strokeWidth={0} />
             </span>
           </span>
         );
@@ -51,7 +51,7 @@ export function Badge({ children, tone = "neutral", className }: { children: Rea
         tone === "neutral" && "bg-tile text-ink-2",
         tone === "new" && "text-warning",
         tone === "success" && "bg-success/10 text-success",
-        tone === "accent" && "bg-accent/10 text-accent",
+        tone === "accent" && "bg-accent/10 text-accent-deep",
         tone === "dark" && "bg-ink/85 text-white backdrop-blur",
         className,
       )}
@@ -219,7 +219,7 @@ export function Sheet({
               </button>
             </div>
             <div className="flex-1 overflow-y-auto overscroll-contain">{children}</div>
-            {footer && <div className="border-t border-hair bg-white/60 p-5">{footer}</div>}
+            {footer && <div className="border-t border-hair bg-paper/60 p-5">{footer}</div>}
           </motion.div>
         </div>
       )}
@@ -279,7 +279,7 @@ export function Modal({
               onClick={onClose}
               className={clsx(
                 "absolute right-4 top-4 z-10 grid h-9 w-9 place-items-center rounded-full transition",
-                dark ? "bg-white/10 text-white/80 hover:bg-white/20" : "bg-black/[0.05] text-ink-2 hover:bg-black/[0.09] hover:text-ink",
+                dark ? "bg-paper/10 text-white/80 hover:bg-paper/20" : "bg-black/[0.05] text-ink-2 hover:bg-black/[0.09] hover:text-ink",
               )}
               aria-label="Close"
             >

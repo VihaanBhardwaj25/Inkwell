@@ -38,13 +38,13 @@ export function ClassListBuyBar({ targetId, classListId, name, price }: { target
       {show && (
         <motion.div
           key="bar"
-          className="fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)_+_12px)] z-40 sm:inset-x-0 sm:bottom-auto sm:top-[52px]"
+          className="fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)_+_12px)] z-40 sm:inset-x-0 sm:bottom-auto sm:top-[var(--hdr,72px)]"
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 16 }}
           transition={{ type: "spring", stiffness: 380, damping: 36 }}
         >
-          <div className="glass-strong flex items-center justify-between gap-3 rounded-full !bg-white/90 py-1.5 pl-5 pr-1.5 shadow-float ring-1 ring-black/[0.06] sm:rounded-none sm:border-b sm:border-hair sm:px-0 sm:py-2 sm:shadow-none sm:ring-0">
+          <div className="glass-strong flex items-center justify-between gap-3 rounded-full !bg-paper/90 py-1.5 pl-5 pr-1.5 shadow-float ring-1 ring-black/[0.06] sm:rounded-none sm:border-b sm:border-hair sm:px-0 sm:py-2 sm:shadow-none sm:ring-0">
             <div className="mx-auto flex w-full max-w-[1240px] items-center justify-between gap-3 sm:px-6">
               <div className="min-w-0 leading-tight">
                 <p className="truncate text-[14px] font-semibold sm:text-[17px] sm:tracking-[-0.018em]">{name}</p>

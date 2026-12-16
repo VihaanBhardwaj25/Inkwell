@@ -33,7 +33,7 @@ export function ReviewForm({
 
   if (!loggedIn) {
     return (
-      <div className="rounded-[28px] bg-white p-6 text-center shadow-[inset_0_0_0_1px_var(--color-hair)] sm:p-7">
+      <div className="rounded-[28px] bg-paper p-6 text-center shadow-[inset_0_0_0_1px_var(--color-hair)] sm:p-7">
         <span className="mx-auto grid h-11 w-11 place-items-center rounded-full bg-tile text-ink-2">
           <PenLine size={19} strokeWidth={1.9} />
         </span>
@@ -65,7 +65,7 @@ export function ReviewForm({
 
   const shown = hover || rating;
   return (
-    <form onSubmit={onSubmit} className="rounded-[28px] bg-white p-6 shadow-[inset_0_0_0_1px_var(--color-hair)] sm:p-7" data-testid="review-form">
+    <form onSubmit={onSubmit} className="rounded-[28px] bg-paper p-6 shadow-[inset_0_0_0_1px_var(--color-hair)] sm:p-7" data-testid="review-form">
       <p className="text-[21px] font-semibold tracking-[-0.02em]">{existing ? "Update your review" : "Write a review"}</p>
       <p className="t-small mt-1 text-ink-2">Share how it writes, feels and holds up.</p>
 
@@ -86,7 +86,7 @@ export function ReviewForm({
               >
                 <Star
                   size={28}
-                  className={clsx("transition-colors duration-200", n <= shown ? "text-[#f5a300]" : "text-[#d6d5e3]")}
+                  className={clsx("transition-colors duration-200", n <= shown ? "text-[#c98a12]" : "text-[#cfc4b2]")}
                   fill="currentColor"
                   strokeWidth={0}
                 />

@@ -115,12 +115,16 @@ export function ShopShell({ brands, total, children }: { brands: string[]; total
       <div ref={sentinel} aria-hidden className="h-px" />
       <div
         className={clsx(
-          "sticky top-[52px] z-30 transition-[background-color,box-shadow] duration-300",
-          stuck ? "glass shadow-[0_1px_0_rgb(0_0_0/0.07)]" : "bg-canvas",
+          "sticky top-[var(--hdr,72px)] z-30 px-2.5 pt-2 sm:px-4",
         )}
       >
-        <div className="mx-auto w-full max-w-[1240px] px-5 sm:px-6">
-          <div className="grid grid-cols-[minmax(0,1fr)_auto_auto] gap-x-2 py-3 md:flex md:items-center md:gap-3">
+        <div
+          className={clsx(
+            "mx-auto w-full max-w-[1240px] rounded-[26px] px-3 transition-[background-color,box-shadow] duration-300 sm:px-3 md:rounded-full",
+            stuck ? "glass shadow-[0_18px_40px_-24px_rgb(17_19_26/0.45)]" : "bg-transparent",
+          )}
+        >
+          <div className="grid grid-cols-[minmax(0,1fr)_auto_auto] gap-x-2 py-2 md:flex md:items-center md:gap-3">
             {/* Search */}
             <label className="group relative block min-w-0 md:w-[260px] md:flex-none lg:w-[300px]">
               <span className="sr-only">Search products</span>
@@ -135,7 +139,7 @@ export function ShopShell({ brands, total, children }: { brands: string[]; total
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
                 placeholder="Search products"
-                className="h-11 w-full rounded-full bg-black/[0.05] pl-11 pr-10 text-[16px] text-ink outline-none transition-[background-color,box-shadow] duration-200 placeholder:text-ink-3 hover:bg-black/[0.07] focus:bg-white focus:shadow-[inset_0_0_0_1px_var(--color-accent),0_0_0_4px_rgb(58_47_230/0.16)] md:text-[15px] [&::-webkit-search-cancel-button]:appearance-none"
+                className="h-11 w-full rounded-full bg-paper shadow-[inset_0_0_0_1px_var(--color-hair)] pl-11 pr-10 text-[16px] text-ink outline-none transition-[background-color,box-shadow] duration-200 placeholder:text-ink-3 hover:shadow-[inset_0_0_0_1px_var(--color-hair-strong)] focus:bg-paper focus:shadow-[inset_0_0_0_1px_var(--color-accent),0_0_0_4px_rgb(232_74_39/0.16)] md:text-[15px] [&::-webkit-search-cancel-button]:appearance-none"
                 data-testid="shop-search"
                 type="search"
                 enterKeyHint="search"
@@ -163,7 +167,7 @@ export function ShopShell({ brands, total, children }: { brands: string[]; total
               )}
               inert={tuckSegments ? true : undefined}
             >
-            <div role="group" aria-label="Category" className="flex h-11 items-center rounded-full bg-black/[0.05] p-1">
+            <div role="group" aria-label="Category" className="flex h-11 items-center rounded-full bg-paper shadow-[inset_0_0_0_1px_var(--color-hair)] p-1">
               {SEGMENTS.map((c) => {
                 const active = (category ?? null) === c.slug;
                 return (
@@ -180,13 +184,13 @@ export function ShopShell({ brands, total, children }: { brands: string[]; total
                     data-testid={c.slug ? `filter-category-${c.slug}` : undefined}
                     className={clsx(
                       "relative h-9 min-w-0 flex-1 rounded-full px-2 text-[14px] font-medium transition-colors duration-200 after:absolute after:-inset-y-1 after:inset-x-0 md:flex-none md:px-4",
-                      active ? "text-ink" : "text-ink-2 hover:text-ink",
+                      active ? "text-canvas" : "text-ink-2 hover:text-ink",
                     )}
                   >
                     {active && (
                       <motion.span
                         layoutId="shop-segment"
-                        className="absolute inset-0 rounded-full bg-white shadow-[0_1px_2px_rgb(0_0_0/0.06),0_3px_10px_-2px_rgb(0_0_0/0.1)]"
+                        className="absolute inset-0 rounded-full bg-night"
                         transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 36 }}
                       />
                     )}
@@ -198,7 +202,7 @@ export function ShopShell({ brands, total, children }: { brands: string[]; total
             </div>
 
             {/* Sort: a native select (great picker on iOS) wearing a pill */}
-            <label className="relative inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-black/[0.05] text-[14px] font-medium text-ink transition hover:bg-black/[0.08] focus-within:shadow-[0_0_0_3px_rgb(58_47_230/0.35)] md:ml-auto lg:w-auto lg:px-4">
+            <label className="relative inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-paper shadow-[inset_0_0_0_1px_var(--color-hair)] text-[14px] font-medium text-ink transition hover:shadow-[inset_0_0_0_1px_var(--color-hair-strong)] focus-within:shadow-[0_0_0_3px_rgb(232_74_39/0.35)] md:ml-auto lg:w-auto lg:px-4">
               <ArrowUpDown size={16} strokeWidth={2} className="text-ink-2" />
               <span className="hidden lg:inline">
                 <span className="text-ink-2">Sort by </span>
@@ -224,13 +228,13 @@ export function ShopShell({ brands, total, children }: { brands: string[]; total
             <button
               type="button"
               onClick={() => setSheetOpen(true)}
-              className="relative inline-flex h-11 w-11 shrink-0 items-center justify-center gap-2 rounded-full bg-black/[0.05] text-[14px] font-medium text-ink transition hover:bg-black/[0.08] md:w-auto md:px-4 lg:hidden"
+              className="relative inline-flex h-11 w-11 shrink-0 items-center justify-center gap-2 rounded-full bg-paper shadow-[inset_0_0_0_1px_var(--color-hair)] text-[14px] font-medium text-ink transition hover:shadow-[inset_0_0_0_1px_var(--color-hair-strong)] md:w-auto md:px-4 lg:hidden"
               aria-label={filterCount ? `Filters, ${filterCount} applied` : "Filters"}
             >
               <SlidersHorizontal size={16} strokeWidth={2} />
               <span className="hidden md:inline">Filters</span>
               {filterCount > 0 && (
-                <span className="absolute -right-0.5 -top-0.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-accent px-1 text-[11px] font-semibold leading-none text-white md:static md:h-5 md:min-w-5" data-tabular>
+                <span className="absolute -right-0.5 -top-0.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-accent px-1 text-[11px] font-semibold leading-none text-accent-ink md:static md:h-5 md:min-w-5" data-tabular>
                   {filterCount}
                 </span>
               )}
@@ -375,7 +379,7 @@ function FilterPanel({
                     <span className="relative grid h-[20px] w-[20px] shrink-0 place-items-center">
                       <input
                         type="checkbox"
-                        className="peer absolute inset-0 m-0 h-full w-full cursor-pointer appearance-none rounded-[6px] border-[1.5px] border-[#c7c7cc] bg-white transition-colors duration-200 checked:border-accent checked:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                        className="peer absolute inset-0 m-0 h-full w-full cursor-pointer appearance-none rounded-[6px] border-[1.5px] border-[#b2a690] bg-paper transition-colors duration-200 checked:border-accent checked:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                         checked={checked}
                         onChange={() => onToggleBrand(b)}
                         data-testid={`filter-brand-${b}`}
@@ -404,8 +408,8 @@ function FilterPanel({
               checked={inStock}
               onChange={onToggleStock}
             />
-            <span className="absolute inset-0 rounded-full bg-[#e3e3e8] transition-colors duration-300 peer-checked:bg-success peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent" />
-            <span className="absolute left-[2px] top-[2px] h-6 w-6 rounded-full bg-white shadow-[0_2px_5px_rgb(0_0_0/0.16),0_0_0_0.5px_rgb(0_0_0/0.04)] transition-transform duration-300 ease-[var(--ease-out)] peer-checked:translate-x-[18px]" />
+            <span className="absolute inset-0 rounded-full bg-[#ddd2c0] transition-colors duration-300 peer-checked:bg-success peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent" />
+            <span className="absolute left-[2px] top-[2px] h-6 w-6 rounded-full bg-paper shadow-[0_2px_5px_rgb(0_0_0/0.16),0_0_0_0.5px_rgb(0_0_0/0.04)] transition-transform duration-300 ease-[var(--ease-out)] peer-checked:translate-x-[18px]" />
           </span>
         </label>
       </fieldset>

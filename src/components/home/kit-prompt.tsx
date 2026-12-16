@@ -28,8 +28,8 @@ export function KitPrompt() {
         }}
         className="ai-ring ai-glow relative rounded-full"
       >
-        <div className="relative flex items-center gap-3 rounded-full bg-[#0e0c36] py-2 pl-5 pr-2">
-          <Sparkles size={20} className="shrink-0 text-[#c4a1ff]" />
+        <div className="relative flex items-center gap-3 rounded-full bg-[#0c0e14] py-2 pl-5 pr-2 ring-1 ring-inset ring-cobalt/30">
+          <Sparkles size={20} className="shrink-0 text-[#b9c8ff]" />
           <label htmlFor="home-kit" className="sr-only">
             Describe the kit you need
           </label>
@@ -57,14 +57,14 @@ export function KitPrompt() {
               )}
             </AnimatePresence>
           </div>
-          <button type="submit" aria-label="Build my kit" className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white text-night transition hover:scale-105 active:scale-95">
+          <button type="submit" aria-label="Build my kit" className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-cobalt text-white transition hover:scale-105 hover:bg-cobalt-deep active:scale-95">
             <ArrowUp size={20} strokeWidth={2.4} />
           </button>
         </div>
       </form>
       <div className="no-scrollbar -mx-5 mt-6 flex gap-2 overflow-x-auto px-5 sm:mx-0 sm:flex-wrap sm:justify-center sm:px-0">
         {KIT_EXAMPLES.slice(0, 4).map((ex) => (
-          <button key={ex} type="button" onClick={() => submit(ex)} className="shrink-0 rounded-full bg-white/[0.08] px-4 py-2 text-[14px] text-white/80 transition hover:bg-white/[0.14] hover:text-white">
+          <button key={ex} type="button" onClick={() => submit(ex)} className="shrink-0 rounded-full bg-paper/[0.08] px-4 py-2 text-[14px] text-white/80 transition hover:bg-paper/[0.14] hover:text-white">
             {ex}
           </button>
         ))}

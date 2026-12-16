@@ -98,3 +98,24 @@ export function CountUp({ to, prefix = "", suffix = "", duration = 1.4, classNam
     </span>
   );
 }
+
+/** Masked line reveal: the text slides up from behind its own baseline as it scrolls into view.
+ * The observer sits on the clipping wrapper (a clipped child never reports as visible). */
+export function MaskReveal({ children, delay = 0, className }: { children: ReactNode; delay?: number; className?: string }) {
+  const reduce = useReducedMotion();
+  return (
+    <motion.span
+      className={`block overflow-hidden pb-[0.08em] ${className ?? ""}`}
+      initial={reduce ? false : "hidden"}
+      whileInView="show"
+      viewport={{ once: true, margin: "0px 0px -40px 0px" }}
+    >
+      <motion.span
+        className="block"
+        variants={{ hidden: { y: "108%" }, show: { y: 0, transition: { duration: 0.95, ease: EASE, delay } } }}
+      >
+        {children}
+      </motion.span>
+    </motion.span>
+  );
+}

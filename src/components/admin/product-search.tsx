@@ -50,7 +50,7 @@ export function AdminProductSearch({ initial, lowOnly, counts }: { initial: stri
         <Search size={16} strokeWidth={2} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-3" aria-hidden />
         <input
           ref={inputRef}
-          className="h-10 w-full rounded-[12px] bg-tile pl-10 pr-10 text-[15px] text-ink outline-none transition-[background-color,box-shadow] duration-200 placeholder:text-ink-3 hover:bg-tile-2/70 focus:bg-white focus:shadow-[0_0_0_1px_var(--color-accent),0_0_0_4px_rgb(58_47_230/0.16)]"
+          className="h-10 w-full rounded-[12px] bg-tile pl-10 pr-10 text-[15px] text-ink outline-none transition-[background-color,box-shadow] duration-200 placeholder:text-ink-3 hover:bg-tile-2/70 focus:bg-paper focus:shadow-[0_0_0_1px_var(--color-accent),0_0_0_4px_rgb(232_74_39/0.16)]"
           placeholder="Search by name, brand or category"
           value={q}
           onChange={(e) => setQ(e.target.value)}
@@ -74,7 +74,7 @@ export function AdminProductSearch({ initial, lowOnly, counts }: { initial: stri
             <X size={13} strokeWidth={2.4} />
           </button>
         ) : (
-          <kbd className="pointer-events-none absolute right-3 top-1/2 hidden h-5 -translate-y-1/2 place-items-center rounded-[6px] bg-white px-1.5 font-sans text-[11px] font-medium text-ink-3 shadow-[0_0_0_1px_rgb(0_0_0/0.08)] sm:grid">
+          <kbd className="pointer-events-none absolute right-3 top-1/2 hidden h-5 -translate-y-1/2 place-items-center rounded-[6px] bg-paper px-1.5 font-sans text-[11px] font-medium text-ink-3 shadow-[0_0_0_1px_rgb(0_0_0/0.08)] sm:grid">
             /
           </kbd>
         )}
@@ -104,7 +104,7 @@ export function AdminProductSearch({ initial, lowOnly, counts }: { initial: stri
                   <motion.span
                     layoutId="product-filter-thumb"
                     transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 36 }}
-                    className="absolute inset-0 rounded-full bg-white shadow-[0_1px_2px_rgb(0_0_0/0.08),0_0_0_0.5px_rgb(0_0_0/0.06)]"
+                    className="absolute inset-0 rounded-full bg-paper shadow-[0_1px_2px_rgb(0_0_0/0.08),0_0_0_0.5px_rgb(0_0_0/0.06)]"
                   />
                 )}
                 <span className="relative">{s.label}</span>

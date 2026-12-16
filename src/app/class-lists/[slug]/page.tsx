@@ -121,7 +121,7 @@ export default async function ClassListPage({ params }: { params: Promise<{ slug
                         className="mix-blend-multiply transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.045]"
                       />
                       {i.quantity > 1 && (
-                        <span className="absolute left-3 top-3 rounded-full bg-white/85 px-2.5 py-1 text-[12px] font-semibold text-ink backdrop-blur-xl" data-tabular>
+                        <span className="absolute left-3 top-3 rounded-full bg-paper/85 px-2.5 py-1 text-[12px] font-semibold text-ink backdrop-blur-xl" data-tabular>
                           × {i.quantity}
                         </span>
                       )}

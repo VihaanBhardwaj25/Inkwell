@@ -97,7 +97,7 @@ export function RevenueChart({ days }: { days: RevenueDay[] }) {
                     <motion.span
                       className={clsx(
                         "absolute bottom-0 left-1/2 w-[62%] max-w-[22px] -translate-x-1/2 origin-bottom rounded-t-[4px] transition-colors duration-150",
-                        on ? "bg-[#2d22cf]" : active != null ? "bg-accent/70" : "bg-accent",
+                        on ? "bg-[#1d3fd0]" : active != null ? "bg-accent/70" : "bg-accent",
                       )}
                       style={{ height: `${h}%` }}
                       initial={reduce ? false : { scaleY: 0 }}

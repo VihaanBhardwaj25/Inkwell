@@ -341,7 +341,7 @@ export function ProductForm({
       </div>
 
       <aside className="min-w-0 space-y-4 xl:sticky xl:top-[76px] xl:self-start">
-        <div className="rounded-[24px] bg-white p-4 ring-1 ring-black/[0.08] xl:p-5">
+        <div className="rounded-[24px] bg-paper p-4 ring-1 ring-black/[0.08] xl:p-5">
           <div className="mb-3 flex items-center justify-between gap-3">
             <p className="text-[13px] font-medium text-ink-2">Storefront preview</p>
             {!v.isActive && (
@@ -372,13 +372,13 @@ export function ProductForm({
                 <span
                   className={clsx(
                     "absolute left-2.5 top-2.5 rounded-full px-2 py-0.5 text-[11px] font-semibold backdrop-blur-xl xl:left-4 xl:top-4 xl:px-2.5 xl:py-1 xl:text-[12px]",
-                    stockInfo.tone === "out" ? "bg-black/70 text-white" : "bg-white/80 text-warning",
+                    stockInfo.tone === "out" ? "bg-black/70 text-white" : "bg-paper/80 text-warning",
                   )}
                 >
                   {stockInfo.label}
                 </span>
               )}
-              <span className="absolute right-3 top-3 hidden h-9 w-9 place-items-center rounded-full bg-white/85 text-ink shadow-[0_2px_10px_rgb(0_0_0/0.08)] backdrop-blur-xl xl:grid">
+              <span className="absolute right-3 top-3 hidden h-9 w-9 place-items-center rounded-full bg-paper/85 text-ink shadow-[0_2px_10px_rgb(0_0_0/0.08)] backdrop-blur-xl xl:grid">
                 <Plus size={18} strokeWidth={2.2} />
               </span>
             </div>

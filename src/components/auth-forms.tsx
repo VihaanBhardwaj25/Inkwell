@@ -62,10 +62,10 @@ function FloatingField({
           aria-invalid={Boolean(error)}
           aria-describedby={describedBy}
           className={clsx(
-            "peer block h-[58px] w-full rounded-[12px] border bg-white px-4 pb-[7px] pt-[23px] text-[17px] leading-[1.3] text-ink outline-none transition-[border-color,box-shadow] duration-200",
+            "peer block h-[58px] w-full rounded-[12px] border bg-paper px-4 pb-[7px] pt-[23px] text-[17px] leading-[1.3] text-ink outline-none transition-[border-color,box-shadow] duration-200",
             error
               ? "border-danger shadow-[0_0_0_4px_rgb(215_0_21/0.1)]"
-              : "border-[#d6d5e3] hover:border-[#b3b2c8] focus:border-accent focus:shadow-[0_0_0_4px_rgb(58_47_230/0.16)]",
+              : "border-[#cfc4b2] hover:border-[#b2a690] focus:border-accent focus:shadow-[0_0_0_4px_rgb(232_74_39/0.16)]",
             trailing ? "pr-14" : "",
           )}
         />

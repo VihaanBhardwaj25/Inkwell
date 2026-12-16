@@ -22,7 +22,7 @@ export function StatusPill({ status }: { status: OrderStatus }) {
         "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-[5px] text-[12px] font-semibold leading-none",
         status === "placed" && "bg-ink/[0.07] text-ink",
         status === "packed" && "bg-warning/[0.08] text-warning",
-        status === "shipped" && "bg-accent/[0.08] text-accent",
+        status === "shipped" && "bg-accent/[0.08] text-accent-deep",
         status === "delivered" && "bg-success/[0.09] text-success",
         status === "cancelled" && "bg-danger/[0.08] text-danger",
       )}
@@ -66,12 +66,12 @@ export function StatusTrack({ status }: { status: OrderStatus }) {
             <span
               className={clsx(
                 "relative z-[1] grid h-5 w-5 place-items-center rounded-full transition-colors",
-                done && "bg-accent text-white",
-                current && "bg-accent text-white shadow-[0_0_0_5px_rgb(58_47_230/0.14)]",
-                !done && !current && "bg-white shadow-[inset_0_0_0_2px_var(--color-tile-2)]",
+                done && "bg-accent text-accent-ink",
+                current && "bg-accent text-accent-ink shadow-[0_0_0_5px_rgb(232_74_39/0.14)]",
+                !done && !current && "bg-paper shadow-[inset_0_0_0_2px_var(--color-tile-2)]",
               )}
             >
-              {done ? <Check size={11} strokeWidth={3.2} aria-hidden /> : current ? <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-white" /> : null}
+              {done ? <Check size={11} strokeWidth={3.2} aria-hidden /> : current ? <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-paper" /> : null}
             </span>
             <span className={clsx("mt-2.5 text-[13px] leading-tight", i <= at ? "font-semibold text-ink" : "text-ink-3")}>{LABEL[s]}</span>
           </li>

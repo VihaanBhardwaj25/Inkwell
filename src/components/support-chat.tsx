@@ -146,7 +146,7 @@ export function SupportChat() {
             exit={{ opacity: 0, scale: 0.85, y: 8 }}
             transition={SPRING}
             className={clsx(
-              "fixed right-4 z-40 flex h-13 items-center gap-2 rounded-full bg-night pl-4 pr-4 text-[15px] font-medium text-white shadow-[0_10px_30px_-8px_rgb(22_20_74/0.55)] transition-colors hover:bg-night-2 sm:right-6 sm:h-12 sm:pr-5",
+              "fixed right-4 z-40 flex h-13 items-center gap-2 rounded-full bg-night pl-4 pr-4 text-[15px] font-medium text-white shadow-[0_10px_30px_-8px_rgb(17_19_26/0.55)] transition-colors hover:bg-night-2 sm:right-6 sm:h-12 sm:pr-5",
               hasBottomBar(pathname) ? "bottom-[calc(env(safe-area-inset-bottom)+92px)] lg:bottom-6" : "bottom-[calc(env(safe-area-inset-bottom)+16px)] sm:bottom-6",
             )}
           >
@@ -171,7 +171,7 @@ export function SupportChat() {
             className="glass-strong fixed inset-x-0 bottom-0 top-[max(env(safe-area-inset-top),10px)] z-[60] flex flex-col overflow-hidden rounded-t-[28px] shadow-[var(--shadow-float)] ring-1 ring-hair sm:inset-x-auto sm:bottom-6 sm:right-6 sm:top-auto sm:h-[min(640px,calc(100dvh-96px))] sm:w-[400px] sm:rounded-[28px]"
           >
             <header className="flex items-center gap-3 border-b border-hair px-5 py-4">
-              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-accent text-white">
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-accent text-accent-ink">
                 <InkWellMark size={19} />
               </span>
               <div className="min-w-0 flex-1">
@@ -212,7 +212,7 @@ export function SupportChat() {
                       key={s}
                       type="button"
                       onClick={() => send(s)}
-                      className="rounded-full bg-white px-3.5 py-2 text-left text-[14px] text-ink shadow-[inset_0_0_0_1px_var(--color-hair)] transition hover:bg-royal-tint hover:text-royal-deep"
+                      className="rounded-full bg-paper px-3.5 py-2 text-left text-[14px] text-ink shadow-[inset_0_0_0_1px_var(--color-hair)] transition hover:bg-royal-tint hover:text-royal-deep"
                     >
                       {s}
                     </button>
@@ -257,9 +257,9 @@ export function SupportChat() {
                 e.preventDefault();
                 send(draft);
               }}
-              className="border-t border-hair bg-white/60 px-4 pb-[max(14px,env(safe-area-inset-bottom))] pt-3 sm:px-5"
+              className="border-t border-hair bg-paper/60 px-4 pb-[max(14px,env(safe-area-inset-bottom))] pt-3 sm:px-5"
             >
-              <div className="flex items-end gap-2 rounded-[22px] bg-white p-1.5 pl-4 shadow-[inset_0_0_0_1px_var(--color-hair)] focus-within:shadow-[inset_0_0_0_1.5px_var(--color-accent),0_0_0_4px_rgb(58_47_230/0.12)]">
+              <div className="flex items-end gap-2 rounded-[22px] bg-paper p-1.5 pl-4 shadow-[inset_0_0_0_1px_var(--color-hair)] focus-within:shadow-[inset_0_0_0_1.5px_var(--color-accent),0_0_0_4px_rgb(232_74_39/0.12)]">
                 <label htmlFor="support-input" className="sr-only">
                   Ask about orders, delivery, prices or products
                 </label>
@@ -285,7 +285,7 @@ export function SupportChat() {
                   data-testid="chat-send"
                   disabled={!draft.trim() || pending}
                   aria-label="Send"
-                  className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-accent text-white transition hover:bg-accent-hover disabled:cursor-not-allowed disabled:bg-tile-2 disabled:text-ink-3"
+                  className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-accent text-accent-ink transition hover:bg-accent-hover disabled:cursor-not-allowed disabled:bg-tile-2 disabled:text-ink-3"
                 >
                   <ArrowUp size={19} strokeWidth={2.4} />
                 </button>
@@ -310,7 +310,7 @@ function Bubble({ role, tone, children }: { role: "user" | "assistant"; tone?: "
       className={clsx(
         "w-fit max-w-[88%] whitespace-pre-line px-4 py-2.5 text-[15px] leading-[1.5]",
         role === "user"
-          ? "ml-auto rounded-[20px] rounded-br-[6px] bg-accent text-white"
+          ? "ml-auto rounded-[20px] rounded-br-[6px] bg-accent text-accent-ink"
           : tone === "error"
             ? "rounded-[20px] rounded-bl-[6px] bg-rose-tint text-rose-deep"
             : tone === "muted"
@@ -336,7 +336,7 @@ function ReplyExtras({ reply, onNavigate }: { reply: SupportReply; onNavigate: (
               <Link
                 href={`/orders/${o.id}`}
                 onClick={onNavigate}
-                className="flex items-center gap-3 rounded-[16px] bg-white px-3.5 py-2.5 shadow-[inset_0_0_0_1px_var(--color-hair)] transition hover:bg-tile"
+                className="flex items-center gap-3 rounded-[16px] bg-paper px-3.5 py-2.5 shadow-[inset_0_0_0_1px_var(--color-hair)] transition hover:bg-tile"
               >
                 <div className="min-w-0 flex-1">
                   <p className="text-[14px] font-semibold" data-tabular>
@@ -360,7 +360,7 @@ function ReplyExtras({ reply, onNavigate }: { reply: SupportReply; onNavigate: (
               <Link
                 href={`/products/${p.slug}`}
                 onClick={onNavigate}
-                className="flex items-center gap-3 rounded-[16px] bg-white p-2 pr-3.5 shadow-[inset_0_0_0_1px_var(--color-hair)] transition hover:bg-tile"
+                className="flex items-center gap-3 rounded-[16px] bg-paper p-2 pr-3.5 shadow-[inset_0_0_0_1px_var(--color-hair)] transition hover:bg-tile"
               >
                 <span className={clsx("relative h-12 w-12 shrink-0 overflow-hidden rounded-[12px] bg-[var(--pg-tint)]", pigmentClass(p.category))}>
                   <ProductImage src={p.imageUrl} alt="" sizes="48px" />
@@ -392,7 +392,7 @@ function ReplyExtras({ reply, onNavigate }: { reply: SupportReply; onNavigate: (
                 }
                 onNavigate();
               }}
-              className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-[13px] text-royal-deep shadow-[inset_0_0_0_1px_var(--color-hair)] transition hover:bg-royal-tint"
+              className="inline-flex items-center gap-1.5 rounded-full bg-paper px-3 py-1.5 text-[13px] text-royal-deep shadow-[inset_0_0_0_1px_var(--color-hair)] transition hover:bg-royal-tint"
             >
               <BookOpen size={13} aria-hidden /> {f.q}
             </Link>

@@ -36,7 +36,7 @@ export default async function WishlistPage() {
 
       {items.length === 0 ? (
         <div className="mt-12 flex flex-col items-center rounded-[32px] bg-tile px-6 py-16 text-center" data-testid="wishlist-empty">
-          <span className="grid h-16 w-16 place-items-center rounded-full bg-white text-rose">
+          <span className="grid h-16 w-16 place-items-center rounded-full bg-paper text-rose">
             <Heart size={28} strokeWidth={1.8} aria-hidden />
           </span>
           <p className="t-title mt-6">Nothing saved yet</p>

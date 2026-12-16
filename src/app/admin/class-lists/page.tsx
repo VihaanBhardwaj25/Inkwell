@@ -31,7 +31,7 @@ export default async function AdminClassLists() {
         }
       />
       {lists.length === 0 ? (
-        <div className="rounded-[20px] bg-white ring-1 ring-black/[0.08]">
+        <div className="rounded-[20px] bg-paper ring-1 ring-black/[0.08]">
           <EmptyState icon={<ClipboardList size={22} />} title="No class lists yet">
             Bundle the supplies a class needs so parents can buy them in one tap.
           </EmptyState>
@@ -46,7 +46,7 @@ export default async function AdminClassLists() {
                 <Link
                   href={`/admin/class-lists/${l.id}`}
                   aria-label={`Edit ${l.name}`}
-                  className="group flex h-full flex-col overflow-hidden rounded-[24px] bg-white ring-1 ring-black/[0.08] transition duration-300 hover:shadow-card hover:ring-black/[0.1]"
+                  className="group flex h-full flex-col overflow-hidden rounded-[24px] bg-paper ring-1 ring-black/[0.08] transition duration-300 hover:shadow-card hover:ring-black/[0.1]"
                 >
                   <div className="relative aspect-[16/9] overflow-hidden bg-tile">
                     <Image
@@ -56,10 +56,10 @@ export default async function AdminClassLists() {
                       sizes="(min-width: 1280px) 340px, (min-width: 640px) 45vw, 100vw"
                       className={`object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04] ${l.isActive ? "" : "opacity-60 grayscale-[0.4]"}`}
                     />
-                    <span className="absolute left-4 top-4 rounded-full bg-white/80 px-2.5 py-[3px] text-[12px] font-semibold text-ink backdrop-blur-xl">
+                    <span className="absolute left-4 top-4 rounded-full bg-paper/80 px-2.5 py-[3px] text-[12px] font-semibold text-ink backdrop-blur-xl">
                       {l.gradeLabel}
                     </span>
-                    <span className="absolute right-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-white/80 px-2.5 py-[3px] text-[12px] font-medium text-ink backdrop-blur-xl">
+                    <span className="absolute right-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-paper/80 px-2.5 py-[3px] text-[12px] font-medium text-ink backdrop-blur-xl">
                       <StatusDot tone={l.isActive ? "success" : "neutral"} />
                       {l.isActive ? "Visible" : "Hidden"}
                     </span>
@@ -96,9 +96,9 @@ export default async function AdminClassLists() {
           <li>
             <Link
               href="/admin/class-lists/new"
-              className="flex h-full min-h-[200px] flex-col items-center justify-center rounded-[24px] border border-dashed border-black/[0.14] p-6 text-center text-ink-2 transition hover:border-accent/50 hover:bg-accent/[0.03] hover:text-accent"
+              className="flex h-full min-h-[200px] flex-col items-center justify-center rounded-[24px] border border-dashed border-black/[0.14] p-6 text-center text-ink-2 transition hover:border-accent/50 hover:bg-accent/[0.03] hover:text-accent-deep"
             >
-              <span className="grid h-11 w-11 place-items-center rounded-full bg-tile transition group-hover:bg-white">
+              <span className="grid h-11 w-11 place-items-center rounded-full bg-tile transition group-hover:bg-paper">
                 <Plus size={20} aria-hidden />
               </span>
               <span className="mt-3 text-[15px] font-medium">Create a class list</span>
