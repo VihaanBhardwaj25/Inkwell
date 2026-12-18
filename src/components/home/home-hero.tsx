@@ -1,10 +1,10 @@
 "use client";
 
 import clsx from "clsx";
-import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform, type MotionValue } from "motion/react";
 import Image from "next/image";
 import Link from "next/link";
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useKitModal } from "../providers";
 
 type Piece = {
@@ -79,6 +79,41 @@ function InkBlooms() {
   );
 }
 
+const WORDS = ["ink.", "graphite.", "gouache.", "a sketchbook.", "watercolour."];
+
+/**
+ * The last word of the headline cycles through materials. One word is on screen at a time
+ * (the old one leaves before the next arrives), inside a clip box tall enough for descenders,
+ * so no neighbouring word ever peeks out. Reduced motion shows "ink." and stays put.
+ */
+function RotatingWord() {
+  const reduce = useReducedMotion();
+  const [i, setI] = useState(0);
+  useEffect(() => {
+    if (reduce) return;
+    const id = setInterval(() => setI((x) => (x + 1) % WORDS.length), 2600);
+    return () => clearInterval(id);
+  }, [reduce]);
+  return (
+    <span className="relative mt-[0.04em] block h-[1.28em] [clip-path:inset(0_-0.6em)]">
+      <span className="sr-only">{WORDS[0]}</span>
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.span
+          key={WORDS[i]}
+          aria-hidden
+          className="absolute inset-x-0 top-[0.06em] block whitespace-nowrap px-[0.08em] italic leading-[1.05] text-accent"
+          initial={{ y: "110%", opacity: 0 }}
+          animate={{ y: "0%", opacity: 1 }}
+          exit={{ y: "-110%", opacity: 0 }}
+          transition={{ duration: 0.45, ease: EASE }}
+        >
+          {WORDS[i]}
+        </motion.span>
+      </AnimatePresence>
+    </span>
+  );
+}
+
 export function HomeHero({ pieces }: { pieces: Piece[] }) {
   const ref = useRef<HTMLElement>(null);
   const { openKitBuilder } = useKitModal();
@@ -106,7 +141,9 @@ export function HomeHero({ pieces }: { pieces: Piece[] }) {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 1, ease: EASE, delay: 0.05 }}
         >
-          Write beautifully.
+          Every great idea
+          <br />
+          starts in <RotatingWord />
         </motion.h1>
         <motion.p
           className="t-lead mx-auto mt-5 max-w-[620px]"
