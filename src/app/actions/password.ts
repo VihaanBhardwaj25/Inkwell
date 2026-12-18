@@ -10,6 +10,7 @@ import { passwordResets, sessions, users } from "@/db/schema";
 import { createSession, findUserByEmail, hashPassword } from "@/lib/auth";
 import { emailConfigured, sendPasswordResetEmail, siteUrl } from "@/lib/email";
 import { passwordSchema } from "@/lib/password-rules";
+import { overLimit } from "@/lib/rate-limit";
 import { generateToken, hashToken } from "@/lib/session-token";
 
 const RESET_TTL_MS = 30 * 60_000;
@@ -18,14 +19,7 @@ export type ForgotState = { sent?: string; error?: string; fieldError?: string }
 export type ResetState = { error?: string; fieldError?: string } | undefined;
 
 // Best-effort throttle (per server instance) so the form can't be used to flood an inbox.
-const attempts = new Map<string, number[]>();
-function throttled(key: string, max: number, windowMs = 15 * 60_000) {
-  const now = Date.now();
-  const recent = (attempts.get(key) ?? []).filter((t) => now - t < windowMs);
-  recent.push(now);
-  attempts.set(key, recent);
-  return recent.length > max;
-}
+const RESET_WINDOW_MS = 15 * 60_000;
 
 /**
  * Always answers the same way whether or not the email has an account, so the form can't be used to
@@ -40,7 +34,7 @@ export async function requestPasswordReset(_prev: ForgotState, formData: FormDat
 
   const h = await headers();
   const ip = h.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
-  if (throttled(`ip:${ip}`, 8) || throttled(`email:${email}`, 3)) {
+  if ((await overLimit(`reset:ip:${ip}`, 8, RESET_WINDOW_MS)) || (await overLimit(`reset:email:${email}`, 3, RESET_WINDOW_MS))) {
     return { error: "Too many reset requests. Wait 15 minutes, then try again." };
   }
 

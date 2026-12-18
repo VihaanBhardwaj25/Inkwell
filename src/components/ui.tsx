@@ -102,7 +102,8 @@ export function QuantityStepper({
         value={value}
         disabled={disabled}
         onChange={(e) => {
-          const n = Number(e.target.value.replace(/\D/g, ""));
+          // Only the leading whole number counts: "2.5" is 2 and "1e9" is 1, never 25 or 19; "-5" is ignored.
+          const n = Number(/^\s*(\d+)/.exec(e.target.value)?.[1] ?? NaN);
           if (Number.isFinite(n) && n > 0) onChange(clamp(n));
         }}
         onFocus={(e) => e.currentTarget.select()}
