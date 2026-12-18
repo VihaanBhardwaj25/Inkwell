@@ -286,7 +286,7 @@ export function CheckoutForm({
                             aria-checked={addrChoice === a.id}
                             onClick={() => chooseAddress(a.id)}
                             className={clsx(
-                              "rounded-[16px] p-3.5 text-left transition",
+                              "min-w-0 rounded-[16px] p-3.5 text-left transition",
                               addrChoice === a.id ? "bg-royal-tint/70 shadow-[inset_0_0_0_1.5px_var(--color-royal)]" : "bg-tile hover:bg-tile-2",
                             )}
                             data-testid="saved-address"

@@ -123,7 +123,7 @@ export function ShopShell({ brands, total, children }: { brands: string[]; total
         <div className="mx-auto w-full max-w-[1240px] px-5 sm:px-6">
           <div className="grid grid-cols-[minmax(0,1fr)_auto_auto] gap-x-2 py-3 md:flex md:items-center md:gap-3">
             {/* Search */}
-            <label className="group relative block min-w-0 md:w-[260px] md:flex-none lg:w-[300px]">
+            <label className="group relative block min-w-0 md:w-[200px] md:flex-none lg:w-[300px]">
               <span className="sr-only">Search products</span>
               <span className="pointer-events-none absolute left-3.5 top-1/2 grid h-5 w-5 -translate-y-1/2 place-items-center text-ink-3">
                 {pending ? (

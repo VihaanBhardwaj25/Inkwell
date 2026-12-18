@@ -26,7 +26,10 @@ export type CatalogFilters = {
   inStock?: boolean;
 };
 
-export async function searchProducts(f: CatalogFilters): Promise<ProductCardData[]> {
+export async function searchProducts(filters: CatalogFilters): Promise<ProductCardData[]> {
+  // Postgres rejects NUL bytes in text, so strip them from anything typed into the URL.
+  const noNul = (v: string) => v.replace(/\u0000/g, "");
+  const f: CatalogFilters = { ...filters, q: filters.q && noNul(filters.q), brands: filters.brands?.map(noNul).filter(Boolean) };
   const where: SQL[] = [eq(products.isActive, true)];
   const q = f.q?.trim();
   if (q) {
