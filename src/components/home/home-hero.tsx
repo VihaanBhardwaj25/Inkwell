@@ -102,9 +102,9 @@ function RotatingWord() {
           key={WORDS[i]}
           aria-hidden
           className="absolute inset-x-0 top-[0.06em] block whitespace-nowrap px-[0.08em] italic leading-[1.05] text-accent"
-          initial={{ y: "110%", opacity: 0 }}
+          initial={{ y: "150%", opacity: 0 }}
           animate={{ y: "0%", opacity: 1 }}
-          exit={{ y: "-110%", opacity: 0 }}
+          exit={{ y: "-150%", opacity: 0 }}
           transition={{ duration: 0.45, ease: EASE }}
         >
           {WORDS[i]}
