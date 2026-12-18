@@ -46,7 +46,9 @@ export function StockSwitch({ checked, onToggle, label }: { checked: boolean; on
     const next = !on;
     setOn(next);
     if (next && !reduce) setPulseKey((k) => k + 1);
-    onToggle();
+    // Let the glide start (on the compositor) before the filter's grid re-render takes the
+    // main thread: hand the URL update over two frames later.
+    requestAnimationFrame(() => requestAnimationFrame(onToggle));
   };
 
   const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
@@ -113,7 +115,8 @@ export function StockSwitch({ checked, onToggle, label }: { checked: boolean; on
         className="pointer-events-none absolute rounded-full bg-white shadow-[0_2px_5px_rgb(0_0_0/0.16),0_1px_1px_rgb(0_0_0/0.06),0_0_0_0.5px_rgb(0_0_0/0.04)]"
         style={{ left: PAD, top: PAD, height: THUMB }}
         initial={false}
-        animate={{ x: thumbX, width: THUMB + squish }}
+        // `transform` (not `x`) so Motion can run the glide off the main thread.
+        animate={{ transform: `translateX(${thumbX}px)`, width: THUMB + squish }}
         transition={reduce ? { duration: 0 } : SWITCH_MOTION.spring}
       />
     </span>
