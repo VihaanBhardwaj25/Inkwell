@@ -1,12 +1,16 @@
 # InkWell — Stationery & Art Supplies
 
 A production-grade e-commerce store for students, schools and artists: a database-backed
-catalogue of 48 stationery and art products, ready-made class lists, a persistent cart with
+catalogue of 85 stationery and art products, ready-made class lists, a persistent cart with
 automatic bulk pricing, a simulated checkout, order history with Buy Again, an RBAC-guarded
 admin dashboard, and two AI features — the **AI Kit Builder** and **“Customers say” review
 summaries**.
 
-**Live:** https://inkwellstore.in (also https://inkwell-stationery-eta.vercel.app)
+**Live:** https://inkwellstore.in (also https://inkwell-stationery-eta.vercel.app). Public, no passcode.
+
+**Database:** Neon Postgres (serverless), accessed through Drizzle ORM.
+
+**Repo extras:** [`CLAUDE.md`](CLAUDE.md) (the rules given to Claude Code), [`DESIGN.md`](DESIGN.md) (design system), [`logs/`](logs/) (exported Claude Code sessions, redacted).
 
 | Demo account | Email | Password | What to try |
 | --- | --- | --- | --- |
@@ -39,7 +43,7 @@ These accounts aren't shown on the sign-in page; type the email and password to 
 | Class lists + “Add whole list” | `src/app/class-lists`, `addClassListToCart` |
 | Bulk discount (10+ ⇒ 10% off the line) | `src/lib/pricing.ts`, the single source of truth for client previews and server charging |
 | RBAC | `src/proxy.ts` (optimistic, signed cookie) + `requireAdmin`/`assertAdmin` in every admin page, action and API; orders are queried with `WHERE id = ? AND user_id = ?`, so another user's order is a 404 |
-| Help centre (46 FAQs, search, deep links like `/help#delivery-cost`) | `src/lib/faq.ts` (single source, numbers pulled from `pricing.ts`), `src/app/help`, `src/components/help-center.tsx` |
+| Help centre (51 FAQs, search, deep links like `/help#delivery-cost`) | `src/lib/faq.ts` (single source, numbers pulled from `pricing.ts`), `src/app/help`, `src/components/help-center.tsx` |
 | Support assistant (scope-limited) | `src/lib/support.ts`, `src/lib/support-scope.ts`, `src/components/support-chat.tsx`. Uses the Kit Builder's provider chain. Scope is enforced three ways: a deterministic gate refuses maths, code, writing tasks, general knowledge and prompt injection before any model call; the model must return `inScope` and a false verdict returns a fixed refusal; answers are checked for code and may only cite the FAQ, the live catalogue and the shopper's own orders. Offline it answers by retrieval from those same sources. |
 | Use my location | `src/components/checkout-form.tsx` + `src/app/api/geo/reverse` (Nominatim, BigDataCloud fallback) |
 | AI Kit Builder | `src/lib/kit-builder.ts`: live in-stock inventory under budget → LLM picks + reasons → server re-validates IDs, stock and budget |
@@ -48,6 +52,18 @@ These accounts aren't shown on the sign-in page; type the email and password to 
 | Reviews + “Customers say” | `src/lib/review-summary.ts`: regenerated on every review once a product has 3+ |
 | Bonus: budget & bulk-savings meter | cart drawer (`SavingsMeter`, per-line “add N more to unlock 10% off”) |
 | Bonus: class list preview drawer + side-by-side comparison | `src/components/class-list-browser.tsx` |
+
+## What I added beyond the minimum
+
+- **Custom domain:** inkwellstore.in, bought at Hostinger and pointed at Vercel DNS.
+- **College kits by stream:** science, commerce and arts kits next to the school class lists, switched with a Stream control; admins set each kit's stream.
+- **Scope-locked support chatbot** that answers store questions from the FAQ, the live catalogue and the shopper's own orders, and refuses everything else (maths, code, trivia, prompt injection).
+- **Help centre** with 51 searchable FAQs and deep links.
+- **Account centre** (`/account`): profile picture, name, sign-in email and password changes, extra emails, phone numbers, an address book, saved cards and UPI IDs, and account deletion. Checkout pre-fills from saved details.
+- **Wishlist** with header count, and **"Notify when in stock"** for sold-out items.
+- **Real emails through Resend** from a verified domain: welcome, order confirmation (copied to extra emails), password reset, security notices and back-in-stock alerts.
+- **In-house 3D product photography:** every product, kit and hero image is a three.js render made by `scripts/render3d`.
+- **Budget and bulk-savings meter** in the cart, and a 15-check browser test suite (`e2e/verify.mjs`) run against production.
 
 ## AI provider chain
 
@@ -90,12 +106,37 @@ npm run dev
 `vercel.json` runs `npm run vercel-build` = migrate → seed (idempotent: skipped when the
 catalogue exists) → `next build`, so a fresh Neon database is ready after the first deploy.
 
+## Test list
+
+Checked against the live site (https://inkwellstore.in) on 18 Dec 2026 in a real browser,
+including wrong use.
+
+| # | What I checked | Result |
+| --- | --- | --- |
+| 1 | Sign up, log out, log back in; the session survives a page reload | Pass |
+| 2 | "Add whole list" puts a full class list in the cart in one click (Class 5 Kit: 9 products, 14 pieces) | Pass |
+| 3 | Setting a line to 10 applies 10% off that line (₹450 → ₹405) in the cart and at checkout | Pass |
+| 4 | Typing a 26-character name label keeps only 20 characters and adds ₹99; placing the order decrements stock for every line and empties the cart | Pass |
+| 5 | AI Kit Builder: "under ₹1,000" returns only in-stock items totalling ₹1,000 or less, and adds them all in one click | Pass |
+| 6 | Wrong use: checkout with an empty cart is blocked (no Place order button, "Your cart is empty.") | Pass |
+| 7 | Wrong use: logging in with the wrong password is refused ("That email and password don't match.") | Pass |
+| 8 | Wrong use: signing up with an email that already has an account is refused | Pass |
+| 9 | Wrong use: a shopper opening `/admin` gets 403, a logged-out visitor is sent to log in for `/cart`, `/checkout` and `/orders`, and another user's order returns 404 | Pass |
+| 10 | Wrong use: the support chatbot refuses off-topic requests (maths, code, trivia, prompt injection) while answering store questions | Pass |
+
+Also checked: a fake password-reset link is refused and "Forgot password" gives the same answer
+for unknown emails (Pass); a search with no matches shows an empty state (Pass); an unknown
+product URL shows the store's "We can't find that page." screen (Pass), though the HTTP status is
+200 rather than 404 because the page is streamed.
+
 ## Verification
 
-`e2e/verify.mjs` drives a real browser through the whole evaluation checklist (signup and
-session, class list, bulk discount, labels + geolocation + order + stock decrement, admin
-product, RBAC, kit builder, Buy Again, 3rd/4th review summary):
+`e2e/verify.mjs` drives a real browser through 15 checks (signup and session, class list, bulk
+discount, labels + geolocation + order + stock decrement, admin product, RBAC, kit builder, Buy
+Again, 3rd/4th review summary, help centre, support chatbot, password reset, college kits,
+account settings, wishlist). Latest run: **15/15 passed against https://inkwellstore.in on
+18 Dec 2026.**
 
 ```bash
-BASE_URL=https://inkwell-stationery-eta.vercel.app node e2e/verify.mjs
+BASE_URL=https://inkwellstore.in node e2e/verify.mjs
 ```
