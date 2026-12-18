@@ -6,6 +6,7 @@ import { motion, useReducedMotion } from "motion/react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useOptimistic, useRef, useState, useTransition, type ReactNode } from "react";
 import { CATEGORIES, SORTS } from "@/lib/catalog";
+import { StockSwitch } from "./stock-switch";
 import { Sheet } from "./ui";
 
 const SEGMENTS: { slug: string | null; label: string }[] = [{ slug: null, label: "All" }, ...CATEGORIES.map((c) => ({ slug: c.slug, label: c.label }))];
@@ -395,18 +396,7 @@ function FilterPanel({
         <legend className={clsx("font-semibold text-ink", sheet ? "mb-1 text-[17px]" : "mb-2 text-[14px]")}>Availability</legend>
         <label className={clsx("flex cursor-pointer items-center justify-between gap-4 text-ink", sheet ? "min-h-[52px] text-[17px]" : "min-h-10 text-[15px]")}>
           <span>In stock only</span>
-          <span className="relative inline-flex h-[28px] w-[46px] shrink-0">
-            <input
-              type="checkbox"
-              role="switch"
-              aria-checked={inStock}
-              className="peer absolute inset-0 z-10 m-0 h-full w-full cursor-pointer opacity-0"
-              checked={inStock}
-              onChange={onToggleStock}
-            />
-            <span className="absolute inset-0 rounded-full bg-[#e3e3e8] transition-colors duration-300 peer-checked:bg-success peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent" />
-            <span className="absolute left-[2px] top-[2px] h-6 w-6 rounded-full bg-white shadow-[0_2px_5px_rgb(0_0_0/0.16),0_0_0_0.5px_rgb(0_0_0/0.04)] transition-transform duration-300 ease-[var(--ease-out)] peer-checked:translate-x-[18px]" />
-          </span>
+          <StockSwitch checked={inStock} onToggle={onToggleStock} label="In stock only" />
         </label>
       </fieldset>
 
