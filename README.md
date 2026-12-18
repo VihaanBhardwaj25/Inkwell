@@ -10,7 +10,7 @@ summaries**.
 
 **Database:** Neon Postgres (serverless), accessed through Drizzle ORM.
 
-**Repo extras:** [`CLAUDE.md`](CLAUDE.md) (the rules given to Claude Code), [`DESIGN.md`](DESIGN.md) (design system), [`logs/`](logs/) (exported Claude Code sessions, redacted).
+**Repo extras:** [`PLAN.md`](PLAN.md) (the build plan), [`CLAUDE.md`](CLAUDE.md) (the rules given to Claude Code), [`DESIGN.md`](DESIGN.md) (design system), [`logs/`](logs/) (exported Claude Code sessions, redacted).
 
 | Demo account | Email | Password | What to try |
 | --- | --- | --- | --- |
