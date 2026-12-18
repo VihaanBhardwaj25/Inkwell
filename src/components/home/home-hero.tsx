@@ -53,9 +53,9 @@ export function HomeHero() {
             From our store in Pune to every pin code in India
           </motion.p>
 
-          <h1 id="hero-title" className="mt-7 font-display text-[clamp(56px,11vw,184px)] font-[520] leading-[0.9] tracking-[-0.05em] text-canvas [font-variation-settings:'opsz'_144,'SOFT'_50,'WONK'_1]">
+          <h1 id="hero-title" className="mt-7 font-display text-[clamp(56px,11vw,184px)] font-[520] leading-[1] tracking-[-0.045em] text-canvas [font-variation-settings:'opsz'_144,'SOFT'_50,'WONK'_1]">
             {["Every great idea", "starts in"].map((line, i) => (
-              <span key={line} className="block overflow-hidden pb-[0.05em]">
+              <span key={line} className="-mb-[0.14em] block pb-[0.14em] [clip-path:inset(-0.2em_-0.5em_0_-0.5em)]">
                 <motion.span
                   className="block"
                   initial={reduce ? false : { y: "105%" }}
@@ -66,17 +66,17 @@ export function HomeHero() {
                 </motion.span>
               </span>
             ))}
-            <span className="relative block h-[1em] overflow-hidden" aria-live="off">
+            <span className="relative mt-[0.02em] block h-[1.28em] [clip-path:inset(0_-0.6em)]">
               <span className="sr-only">ink.</span>
-              <AnimatePresence mode="popLayout" initial={false}>
+              <AnimatePresence mode="wait" initial={false}>
                 <motion.span
                   key={WORDS[w]}
                   aria-hidden
-                  className="absolute left-0 top-0 block whitespace-nowrap text-accent [font-style:italic]"
-                  initial={reduce ? false : { y: "100%", opacity: 0 }}
+                  className="absolute left-0 top-[0.06em] block whitespace-nowrap pr-[0.12em] leading-[1.05] text-accent [font-style:italic]"
+                  initial={reduce ? false : { y: "150%", opacity: 0 }}
                   animate={{ y: 0, opacity: 1 }}
-                  exit={{ y: "-100%", opacity: 0 }}
-                  transition={{ duration: 0.7, ease: EASE }}
+                  exit={{ y: "-150%", opacity: 0 }}
+                  transition={{ duration: 0.45, ease: EASE }}
                 >
                   {WORDS[w]}
                 </motion.span>

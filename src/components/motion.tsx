@@ -105,7 +105,7 @@ export function MaskReveal({ children, delay = 0, className }: { children: React
   const reduce = useReducedMotion();
   return (
     <motion.span
-      className={`block overflow-hidden pb-[0.08em] ${className ?? ""}`}
+      className={`-mb-[0.14em] block pb-[0.14em] [clip-path:inset(-0.2em_-0.5em_0_-0.5em)] ${className ?? ""}`}
       initial={reduce ? false : "hidden"}
       whileInView="show"
       viewport={{ once: true, margin: "0px 0px -40px 0px" }}
